@@ -259,7 +259,7 @@ button,input{font:inherit;color:inherit;letter-spacing:inherit}
 .tool{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 9px 0 6px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);font:500 12.5px/1 var(--font);letter-spacing:-.01em;white-space:nowrap}
 .tool-g{flex:none;display:grid;place-items:center;width:16px;height:16px;color:var(--ink-2)}
 .tool-g svg,.tool-g img{display:block;width:16px;height:16px;object-fit:contain}
-.tool-g img{filter:grayscale(1)}                  /* a supplied mark is shown in grey, whatever its own colours */
+.tool-g img{filter:grayscale(1);opacity:.8}       /* a supplied mark is shown in grey, whatever its own colours */
 .slide.is-in .tool{animation:rise .7s var(--ease) both;animation-delay:calc(var(--d,0ms) + var(--k,0) * 70ms)}
 
 /* ---------- About me: who is talking, and the line that led here ---------- */
@@ -1408,6 +1408,7 @@ function imgData(img, w, h) {
   const k = cut ? Math.max(4, Math.min(8, 96 / Math.max(w, h))) : Math.min(2.5, Math.max(nw / w, nh / h)), cv = document.createElement('canvas');
   cv.width = Math.max(1, Math.round(w * k)); cv.height = Math.max(1, Math.round(h * k));
   const ctx = cv.getContext('2d'); if (/grayscale/.test(cs.filter)) ctx.filter = 'grayscale(1)';
+  const op = parseFloat(cs.opacity); if (op > 0 && op < 1) ctx.globalAlpha = op;
   const iw = nw || w, ih = nh || h, r = w / h, ir = iw / ih;
   if (fit === 'cover' && nw && nh) {
     let sx = 0, sy = 0, sw = nw, sh = nh; if (ir > r) { sw = nh * r; sx = (nw - sw) / 2; } else { sh = nw / r; sy = (nh - sh) / 2; }
