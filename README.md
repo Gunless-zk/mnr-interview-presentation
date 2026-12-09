@@ -57,11 +57,19 @@ node build.mjs          # Node 18 以上，不需要安装依赖
 - PPT 里的字体默认用 Arial（每台电脑都有，版面不会跑）。想用 Raleway / Open Sans，把 `deck.config.json` 的 `pptxFonts` 改掉即可，但对方电脑没装这两个字体时会被替换。
 - **Print or PDF**：浏览器打印，每页一张幻灯片，可以另存为 PDF。
 
-## 样式
+## 样式和动效
 
-颜色和字体取自 Ontario Design System（Raleway Modified + Open Sans，灰阶、系统色、强调色）。没有使用 Ontario 的 logo 和字标，这是候选人自己的演示，不是政府官方页面。
+- 演示本身参考 zikangdeng.com：Inter 字体、黑白灰、括号小标签、细线和圆点、黑灰双色大标题、黑色胶囊按钮。
+- 招聘海报那一页单独按 Ontario 的视觉规范做。
+- 动效：解锁时黑色圆形铺满再打开；翻页是圆形从中心扩散，上一页下沉变暗；标题逐词或逐字升起；细线画出、圆点弹出、图片遮罩展开。
+- 所有入场动效只在当前页播放，静止状态就是完成状态，所以导出的 PPT、PDF 和缩略图都是完整画面。系统开了“减少动态效果”时动效自动关闭。
+
+## 图片和视频
+
+- 幻灯片里写 `src="@img/文件名.jpg"`，build 时从 `src/img/` 内联进页面并一起加密。
+- `public/media/` 放视频（不加密，单独的文件）。
 
 ## 第三方内容
 
-- 字体：Raleway Modified、Open Sans（SIL Open Font License，见 `src/fonts/OFL.txt`），来自 `@ongov/ontario-design-system-global-styles`
+- 字体：Inter（SIL Open Font License，见 `src/fonts/Inter-LICENSE.txt`）；Raleway Modified、Open Sans（SIL Open Font License，见 `src/fonts/OFL.txt`，海报页用），来自 `@ongov/ontario-design-system-global-styles`
 - PptxGenJS 4.0.1（MIT，见 `public/vendor/pptxgenjs-LICENSE.txt`）

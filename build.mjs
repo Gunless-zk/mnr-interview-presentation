@@ -13,7 +13,11 @@ const cfg = JSON.parse(read('deck.config.json'));
 if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(cfg.unlock)) throw new Error('deck.config.json: "unlock" must look like 2026-12-16T11:00');
 
 // Slide content: drop HTML comments (authoring notes) before encrypting.
-const slides = read('src/slides.html').replace(/<!--[\s\S]*?-->/g, '').trim();
+// Images written as src="@img/name.jpg" are inlined from src/img/, so the page stays one self-contained file
+// and the pictures are encrypted along with the text.
+const mime = { jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp', svg: 'image/svg+xml' };
+const slides = read('src/slides.html').replace(/<!--[\s\S]*?-->/g, '').trim()
+  .replace(/@img\/([\w.-]+)/g, (m, name) => `data:${mime[name.split('.').pop().toLowerCase()]};base64,${readFileSync(join(root, 'src/img', name)).toString('base64')}`);
 const count = (slides.match(/<section\b[^>]*class="[^"]*\bslide\b/g) || []).length;
 
 const salt = randomBytes(16), iv = randomBytes(12);
@@ -24,10 +28,10 @@ const payload = JSON.stringify({ i: cfg.iterations, s: salt.toString('base64'), 
 
 // Fonts are embedded so the page is one self-contained file that also works offline.
 const fonts = [
-  ['Raleway Modified', 700, 'raleway-modified-700.woff2'],
-  ['Open Sans', 400, 'open-sans-400.woff2'],
-  ['Open Sans', 600, 'open-sans-600.woff2'],
-  ['Open Sans', 700, 'open-sans-700.woff2']
+  ['Inter', 400, 'inter-latin-400-normal.woff2'],
+  ['Inter', 500, 'inter-latin-500-normal.woff2'],
+  ['Inter', 600, 'inter-latin-600-normal.woff2'],
+  ['Inter', 700, 'inter-latin-700-normal.woff2']
 ].map(([family, weight, file]) =>
   `@font-face{font-family:"${family}";font-weight:${weight};font-style:normal;font-display:swap;src:url(data:font/woff2;base64,${readFileSync(join(root, 'src/fonts', file)).toString('base64')}) format("woff2")}`
 ).join('\n');
