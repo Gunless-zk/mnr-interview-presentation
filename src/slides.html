@@ -9,6 +9,7 @@
   - <em> inside a heading is its second, grey part (two-tone headings).
   - class="step" = appears on the next click (same data-step number = together).
   - Images: src="@img/name.jpg" is inlined from src/img/ at build time.
+  - A line "@partial/name.svg" is replaced by that file from src/partials/ (generated drawings).
   - Always wrap text in its own element (p, h2, h3, li, span). Do not mix loose text with block elements.
   - Speaker notes: <aside class="notes">…</aside>. Not shown on screen; exported to the PowerPoint notes pane.
 -->
@@ -50,7 +51,50 @@
   <aside class="notes">Open: name, the role, and what the next ten minutes cover: three bodies of work, then one new recruitment poster.</aside>
 </section>
 
-<!-- 2. Overview -->
+<!-- 2. About me: who is talking, and the line that led here. The first word of the heading changes
+     (Hi, / Bonjour, / 你好，): the three languages I work in. Exports keep "Hi,". -->
+<section class="slide ab" data-section="About me" data-label="About me">
+  <div class="ab-l">
+    <p class="kick a-fade" style="--d:350ms">Zikang Deng · Toronto and Sault Ste. Marie</p>
+    <h2 class="ab-title a-rise" style="--d:420ms"><em class="greet" data-greet="Hi,|Bonjour,|你好，">Hi,</em><br>I’m Zikang.</h2>
+    <p class="ab-lead a-rise" style="--d:620ms">I work where marketing meets UX: I start from what people say and do, then make something they can use.</p>
+    <dl class="kvs">
+      <div class="a-rise" style="--d:780ms"><dt>Now</dt><dd>Forestry Marketing Intern, Ministry of Natural Resources (Ontario Wood).</dd></div>
+      <div class="a-rise" style="--d:850ms"><dt>Education</dt><dd>Master of Information, University of Toronto (user experience design).</dd></div>
+      <div class="a-rise" style="--d:920ms"><dt>Certificates</dt><dd>AODA (2026). Drone pilot, Transport Canada (2024).</dd></div>
+      <div class="a-rise" style="--d:990ms"><dt>Languages</dt><dd>English, Mandarin and French.</dd></div>
+      <div class="a-rise" style="--d:1060ms"><dt>Tools</dt><dd>Photoshop, Lightroom, DaVinci Resolve, Final Cut Pro, Figma, Canva, HTML and CSS.</dd></div>
+    </dl>
+  </div>
+  <div class="ab-photo a-reveal" style="--d:500ms"><img src="@img/portrait.jpg" alt="Black-and-white portrait of Zikang Deng, in glasses, looking to the right."></div>
+
+  <div class="jr">
+    <i class="hair a-drawx" style="--d:900ms"></i>
+    <div class="jr-stop" style="left:0">
+      <i class="dot a-pop" style="--d:1250ms"></i><p class="jr-y a-fade" style="--d:1300ms">2024</p>
+      <p class="jr-n a-rise" style="--d:1300ms">Yostar</p><p class="jr-s a-rise" style="--d:1360ms">Ran a North American social channel for a mobile game</p>
+    </div>
+    <div class="jr-stop" style="left:238px">
+      <i class="dot a-pop" style="--d:1400ms"></i><p class="jr-y a-fade" style="--d:1450ms">2024 to 2025</p>
+      <p class="jr-n a-rise" style="--d:1450ms">U of T Varsity Blues</p><p class="jr-s a-rise" style="--d:1510ms">Photographed 30 games for the team’s channels</p>
+    </div>
+    <div class="jr-stop" style="left:476px">
+      <i class="dot a-pop" style="--d:1550ms"></i><p class="jr-y a-fade" style="--d:1600ms">Since 2024</p>
+      <p class="jr-n a-rise" style="--d:1600ms">Frontier Messenger</p><p class="jr-s a-rise" style="--d:1660ms">Co-founded it; two events of about 500 people each</p>
+    </div>
+    <div class="jr-stop" style="left:714px">
+      <i class="dot a-pop" style="--d:1700ms"></i><p class="jr-y a-fade" style="--d:1750ms">2025</p>
+      <p class="jr-n a-rise" style="--d:1750ms">Hypergryph</p><p class="jr-s a-rise" style="--d:1810ms">Planned Arknights’ Traditional Chinese operations</p>
+    </div>
+    <div class="jr-stop" style="left:952px">
+      <i class="dot dot--fire a-pop" style="--d:1850ms"></i><p class="jr-y a-fade" style="--d:1900ms">Since June 2026</p>
+      <p class="jr-n a-rise" style="--d:1900ms">Ministry of Natural Resources</p><p class="jr-s a-rise" style="--d:1960ms">Ontario Wood, in Sault Ste. Marie: where I am now</p>
+    </div>
+  </div>
+  <aside class="notes">Thirty seconds on who is talking. I work where marketing meets UX: I start from what people say and do, then make something they can use. Today I am a Forestry Marketing Intern at the Ministry of Natural Resources, on the Ontario Wood brand. The line at the bottom is how I got here; three of its stops are the three bodies of work in this deck.</aside>
+</section>
+
+<!-- 3. Overview -->
 <section class="slide ov" data-section="Overview" data-label="Overview">
   <div class="ov-head">
     <h2 class="title" data-split style="--d:400ms">Three bodies of work, <em>one new poster</em></h2>
@@ -90,7 +134,48 @@
   <aside class="notes">Three bodies of work, then the poster. For every product I will cover the same points: the product, the audience and demographics, the technology and platforms, and how it was distributed.</aside>
 </section>
 
-<!-- 3. Ontario Wood: point-of-sale catalogue.
+<!-- 4. Ontario Wood: the brand, its three users, and where its 463 partners are (one dot each, drawn west to east).
+     The three figures under the map are the three products on the next three slides.
+     The map is generated: python3 tools/build-ow-map.py <portfolio repo> writes src/partials/ow-map.svg. -->
+<section class="slide ow" data-section="Ontario Wood" data-stop="1" data-label="Ontario Wood: a government brand, run as a product">
+  <div class="pd-l">
+    <p class="kick a-fade" style="--d:350ms">Part 1 · Ministry of Natural Resources · since June 2026</p>
+    <h2 class="pd-title" data-split style="--d:400ms">A government brand,<br><em>run as a product</em></h2>
+    <p class="ow-lead a-rise" style="--d:700ms">Ontario Wood is the province’s mark for wood products that are grown locally, sourced sustainably and crafted with care. I look after its day-to-day design.</p>
+    <p class="ow-h a-fade" style="--d:850ms">Three kinds of user, three questions</p>
+    <dl class="kvs ow-users">
+      <div class="a-rise" style="--d:900ms"><dt>Shopper</dt><dd>“Who makes this near me?”</dd></div>
+      <div class="a-rise" style="--d:980ms"><dt>Partner business</dt><dd>“How do I show my customers this is Ontario wood?”</dd></div>
+      <div class="a-rise" style="--d:1060ms"><dt>Ministry team</dt><dd>“How does this go out right, whoever is at the desk?”</dd></div>
+    </dl>
+    <p class="ow-foot a-fade" style="--d:1600ms">The next three slides are three products I designed for them.</p>
+  </div>
+
+  <div class="ow-r">
+    <div class="pm">
+      @partial/ow-map.svg
+      <span class="pm-city a-fade" style="left:232px;top:131px;--d:2200ms">Thunder Bay</span>
+      <span class="pm-city a-fade" style="left:471px;top:184px;--d:2200ms">Sudbury</span>
+      <span class="pm-city a-fade" style="left:521px;top:337px;--d:2200ms">Toronto</span>
+      <span class="pm-city a-fade" style="left:612px;top:222px;--d:2200ms">Ottawa</span>
+      <i class="pm-desk" style="left:365.2px;top:202px"></i>
+      <p class="pm-desk-l a-fade" style="right:310px;top:182px;--d:2500ms">Sault Ste. Marie<br>where I work</p>
+      <div class="pm-big">
+        <p class="pm-n a-rise" style="--d:500ms" data-count="463">463</p>
+        <p class="pm-t a-rise" style="--d:650ms">partners in 239 towns, on one searchable map</p>
+        <p class="pm-leg a-fade" style="--d:2300ms"><i></i><span>One dot is one partner</span></p>
+      </div>
+    </div>
+    <ol class="ow-next" data-list="none">
+      <li class="a-rise" style="--d:1300ms"><p class="ow-k">Product 1 · Catalogue</p><p class="ow-v" data-count="30">30</p><p class="ow-d">partner materials in one catalogue</p></li>
+      <li class="a-rise" style="--d:1400ms"><p class="ow-k">Product 2 · Social posts</p><p class="ow-v" data-count="100" data-suffix="+">100+</p><p class="ow-d">graphics and 15 videos, on four platforms</p></li>
+      <li class="a-rise" style="--d:1500ms"><p class="ow-k">Product 3 · Brand film</p><p class="ow-v">2:00</p><p class="ow-d">the brand guidelines as a film, in ten parts</p></li>
+    </ol>
+  </div>
+  <aside class="notes">Ontario Wood is the province’s mark for locally grown, sustainably sourced wood products. Since June 2026 I have looked after its day-to-day design, and I treat the program as a product with three kinds of user: the shopper, the partner business and the ministry team. Each dot is one of the 463 partners, in 239 towns. The next three slides are three products I designed for them: the catalogue, the social posts and the brand film.</aside>
+</section>
+
+<!-- 5. Ontario Wood: point-of-sale catalogue.
      Default view: before and after, one line to drag between them (the compare module from zikangdeng.com).
      Right arrow lights point 1, then point 2. "All 22 pages" switches to a reader that turns the pages. -->
 <section class="slide pd" data-section="Ontario Wood" data-stop="1" data-views="compare" data-label="Point-of-sale catalogue">
@@ -149,4 +234,95 @@
     <div class="rd-strip"><button type="button" aria-label="Go to page 1"><img src="@img/cat-p01.jpg" alt="Page 1. Cover. The Ontario Wood logo, the five sections of the catalogue, and “Catalog 2026: point-of-sale materials”."></button><button type="button" aria-label="Go to page 2"><img src="@img/cat-p02.jpg" alt="Page 2. Table of contents: five sections with their page ranges, beside a photo of a tree tag hanging on a spruce branch."></button><button type="button" aria-label="Go to page 3"><img src="@img/cat-p03.jpg" alt="Page 3. Why Ontario Wood. Three materials shown as white embossed objects, the reason the collection exists, and “Available at no cost”."></button><button type="button" aria-label="Go to page 4"><img src="@img/cat-p04.jpg" alt="Page 4. How to order, in three steps: browse the collection, choose quantities, add your details. In-stock products arrive within 15 business days."></button><button type="button" aria-label="Go to page 5"><img src="@img/cat-p05.jpg" alt="Page 5. Section 01, Stickers. A full-page photo of an “I choose local” bumper sticker on a car."></button><button type="button" aria-label="Go to page 6"><img src="@img/cat-p06.jpg" alt="Page 6. Stickers: five items, each with its item number, size and quantity per roll or package. All in stock."></button><button type="button" aria-label="Go to page 7"><img src="@img/cat-p07.jpg" alt="Page 7. Stickers, ordering table: product, item number, size and stock status for the five stickers."></button><button type="button" aria-label="Go to page 8"><img src="@img/cat-p08.jpg" alt="Page 8. Section 02, Tree tags. A full-page photo of a wreath tag hanging on a spruce branch."></button><button type="button" aria-label="Go to page 9"><img src="@img/cat-p09.jpg" alt="Page 9. Shelf danglers and tags: two shelf danglers and a round product tag."></button><button type="button" aria-label="Go to page 10"><img src="@img/cat-p10.jpg" alt="Page 10. Waterproof tree tags, in English and in French."></button><button type="button" aria-label="Go to page 11"><img src="@img/cat-p11.jpg" alt="Page 11. Tree and product tags: the “Buy Ontario Christmas tree” tag and a rectangular product tag."></button><button type="button" aria-label="Go to page 12"><img src="@img/cat-p12.jpg" alt="Page 12. Counter and shelf, ordering table: seven items with stock status."></button><button type="button" aria-label="Go to page 13"><img src="@img/cat-p13.jpg" alt="Page 13. Section 03, Banners. Two wood-grain banners: “You're supporting 150,000+ jobs” and “Sustains over 260 communities across Ontario”."></button><button type="button" aria-label="Go to page 14"><img src="@img/cat-p14.jpg" alt="Page 14. Banners and signs: an aluminum sign, three banners and roadside signage in English and in French. Two banners are out of stock."></button><button type="button" aria-label="Go to page 15"><img src="@img/cat-p15.jpg" alt="Page 15. Banners and signs, ordering table: six items with item number, size and stock status."></button><button type="button" aria-label="Go to page 16"><img src="@img/cat-p16.jpg" alt="Page 16. Section 04, Floor decals. A wood-grain decal that reads “For every tree harvested, 3 take root”."></button><button type="button" aria-label="Go to page 17"><img src="@img/cat-p17.jpg" alt="Page 17. Floor decals and window clings: three decals, out of stock, and three window clings, in stock."></button><button type="button" aria-label="Go to page 18"><img src="@img/cat-p18.jpg" alt="Page 18. Floor decals and window clings, ordering table: six items with item number, size and stock status."></button><button type="button" aria-label="Go to page 19"><img src="@img/cat-p19.jpg" alt="Page 19. Section 05, Other materials. A “Look for the leaf” desk stand."></button><button type="button" aria-label="Go to page 20"><img src="@img/cat-p20.jpg" alt="Page 20. Counter displays and cards: a brochure holder, a price card, a card and a tent card."></button><button type="button" aria-label="Go to page 21"><img src="@img/cat-p21.jpg" alt="Page 21. Desk stands and stationery: a desk stand and a graph pad."></button><button type="button" aria-label="Go to page 22"><img src="@img/cat-p22.jpg" alt="Page 22. Other materials, ordering table: six items with item number, size and stock status."></button></div>
   </div>
   <aside class="notes">Before: six pages of pictures and one “Order now” button, with nothing on how ordering works or how long it takes. After: 22 pages a partner can order from. Right arrow lights point 1 (three steps to order and a QR code to the form), then point 2 (15 business days for anything in stock). Drag the line to show more of either side. “All 22 pages” opens the whole catalogue to leaf through.</aside>
+</section>
+
+<!-- 6. Ontario Wood: social posts. The wall is twelve published posts; columns drift in opposite directions.
+     Right arrow lights the three rules of the pattern, one at a time. Exports show eight posts in a still grid. -->
+<section class="slide pd" data-section="Ontario Wood" data-stop="1" data-label="Social posts in plain language">
+  <div class="pd-l">
+    <p class="kick a-fade" style="--d:350ms">Product 2 of 3 · Social media</p>
+    <h2 class="pd-title" data-split style="--d:400ms">Social posts<br><em>in plain language</em></h2>
+    <dl class="kvs">
+      <div class="a-rise" style="--d:700ms"><dt>Product</dt><dd>More than 100 graphics and 15 videos that turn technical forestry information into posts people can read in a scroll.</dd></div>
+      <div class="a-rise" style="--d:780ms"><dt>Audience</dt><dd>Ontario shoppers looking for locally made wood products, and partner businesses.</dd></div>
+      <div class="a-rise" style="--d:860ms"><dt>Demographics</dt><dd><p>@ontariowood: 3,354 followers and 1,699 posts (November 17, 2026).</p><p class="todo-line"><span class="todo">To confirm</span><span>which platform; age and region</span></p></dd></div>
+      <div class="a-rise" style="--d:940ms"><dt>Technology</dt><dd><p>Instagram, Facebook, X and Pinterest.</p><p class="todo-line"><span class="todo">To confirm</span><span>platform list; software used</span></p></dd></div>
+      <div class="a-rise" style="--d:1020ms"><dt>Distribution</dt><dd>Organic posts, in English and French. Each one passes review, an accessibility check and approval first.</dd></div>
+    </dl>
+  </div>
+
+  <div class="sw" data-lights>
+    <div class="sw-wall a-rise" data-wall style="--d:500ms">
+      <i class="sw-fade is-t" data-export="skip"></i><i class="sw-fade is-b" data-export="skip"></i>
+      <div class="sw-col">
+        <div class="sw-post"><img src="@img/post-08.jpg" alt="Post: Happy World Lake Day! A canoe and a wooden paddle on a calm lake."></div>
+        <div class="sw-post"><img src="@img/post-03.jpg" alt="Post: tradeshows. A visitor talks to an exhibitor at a booth with a banner that reads “Our products are proudly made with Ontario Wood.”"></div>
+        <div class="sw-post"><img src="@img/post-04.jpg" alt="Post: 15 years of Ontario Wood, with the Ontario Wood logo."></div>
+      </div>
+      <div class="sw-col">
+        <div class="sw-post"><img src="@img/post-02.jpg" alt="Post: locally made products. A round wooden sign reads “Ontario Wood, choose local.”"></div>
+        <div class="sw-post"><img src="@img/post-10.jpg" alt="Post: Cottage Life Fall Show, November 13 to 15, 2026. An Ontario Wood banner above the show floor."></div>
+        <div class="sw-post"><img src="@img/post-07.jpg" alt="Post: Find an Ontario Christmas tree farm near you. Rows of young evergreens."></div>
+      </div>
+      <div class="sw-col">
+        <div class="sw-post"><img src="@img/post-01.jpg" alt="Post: Happy Canada Day! Two wooden Muskoka chairs on a dock by a lake."></div>
+        <div class="sw-post"><img src="@img/post-06.jpg" alt="Post: Christmas Tree Farmers of Ontario annual field day. A speaker addresses a group outdoors."></div>
+        <div class="sw-post"><img src="@img/post-09.jpg" alt="Post: Ontario Wood paddles for a great adventure. Three wooden paddles hang on a wall."></div>
+      </div>
+      <div class="sw-col">
+        <div class="sw-post"><img src="@img/post-05.jpg" alt="Post: Happy National Book Lovers Day. Wooden built-in bookshelves."></div>
+        <div class="sw-post"><img src="@img/post-12.jpg" alt="Post: Montreal Wood Convention, April 20 to 22, 2027. Speakers on a stage in front of an audience."></div>
+        <div class="sw-post"><img src="@img/post-11.jpg" alt="Post: Last day to explore. Find local to take home! An exhibitor at a timber-framed booth."></div>
+      </div>
+      <span class="sw-handle">@ontariowood · published posts</span>
+    </div>
+    <p class="pts-h a-fade" style="--d:1000ms">The pattern every post follows</p>
+    <ol class="pts a-rise" data-list="none" style="--d:1050ms">
+      <li data-pt="0"><i>1</i><span>Plain words first: nothing a shopper has to look up.</span></li>
+      <li data-pt="1"><i>2</i><span>The words on the picture are repeated in the caption.</span></li>
+      <li data-pt="2"><i>3</i><span>The link says where it goes.</span></li>
+    </ol>
+  </div>
+  <aside class="notes">Most people meet Ontario Wood in a feed, so the design problem is translation: the source is technical forestry information and the reader is scrolling on a phone. More than 100 graphics and 15 videos so far. Right arrow lights the three rules of the pattern: plain words first; the words on the picture repeated in the caption, so a screen reader gets them too; and a link that says where it goes. Every post passes review, an accessibility check and approval before it is published.</aside>
+</section>
+
+<!-- 7. Ontario Wood: brand guidelines film. A 14-second excerpt (0:52 to 1:06 of the two-minute film) plays muted on a loop;
+     the marker under it shows where the excerpt sits in the film's ten parts. Click the picture to pause.
+     Exports show the still. The clip is public/media/brand-film-loop.mp4 (not encrypted with the slides). -->
+<section class="slide pd" data-section="Ontario Wood" data-stop="1" data-label="Brand guidelines film">
+  <div class="pd-l">
+    <p class="kick a-fade" style="--d:350ms">Product 3 of 3 · Video</p>
+    <h2 class="pd-title" data-split style="--d:400ms">Brand guidelines film<br><em>two minutes, ten parts</em></h2>
+    <dl class="kvs">
+      <div class="a-rise" style="--d:700ms"><dt>Product</dt><dd>The Ontario Wood brand guidelines as a two-minute film in ten parts. Guidelines get opened for one rule at a time, so each rule can be found and watched in seconds.</dd></div>
+      <div class="a-rise" style="--d:780ms"><dt>Audience</dt><dd><p class="todo-line"><span class="todo">To confirm</span><span>partners, ministry colleagues, or both</span></p></dd></div>
+      <div class="a-rise" style="--d:860ms"><dt>Demographics</dt><dd><p class="todo-line"><span class="todo">To confirm</span><span>who uses the guidelines, and how many</span></p></dd></div>
+      <div class="a-rise" style="--d:940ms"><dt>Technology</dt><dd><p>Edited in DaVinci Resolve: 13 video tracks and 88 clips.</p><p class="todo-line"><span class="todo">To confirm</span><span>3D and motion software</span></p></dd></div>
+      <div class="a-rise" style="--d:1020ms"><dt>Distribution</dt><dd><p class="todo-line"><span class="todo">To confirm</span><span>where it is published</span></p></dd></div>
+    </dl>
+  </div>
+
+  <div class="fl" data-film data-from="52" data-total="120" data-parts="0,37.5,43.6,52.7,61.6,65.5,74.2,81.9,90.1,112">
+    <div class="fl-screen a-rise" style="--d:500ms" role="button" aria-label="Brand film excerpt. Click to pause or play.">
+      <img src="@img/film-poster.jpg" alt="A frame from the Ontario Wood brand guidelines film.">
+      <video src="media/brand-film-loop.mp4" muted loop playsinline preload="none" data-export="skip" aria-hidden="true"></video>
+      <span class="fl-badge">Excerpt · 0:52 to 1:06 · no sound</span>
+      <span class="fl-state" data-export="skip">Paused</span>
+    </div>
+    <div class="fl-bar a-fade" style="--d:900ms" aria-hidden="true"><i class="fl-win" style="left:43.333%;width:11.667%"></i><i class="fl-head" style="left:43.333%"></i></div>
+    <p class="fl-meta a-fade" style="--d:950ms"><span>The film’s ten parts, to scale. The marker follows the excerpt.</span><span class="fl-time">0:52 / 2:00</span></p>
+    <ol class="fl-parts a-rise" data-list="none" style="--d:1050ms">
+      <li data-part="0"><b>01</b><span>Logo</span></li>
+      <li data-part="1"><b>02</b><span>Colour</span></li>
+      <li data-part="2"><b>03</b><span>Typography</span></li>
+      <li data-part="3"><b>04</b><span>Community</span></li>
+      <li data-part="4"><b>05</b><span>Vision</span></li>
+      <li data-part="5"><b>06</b><span>Brand pyramid</span></li>
+      <li data-part="6"><b>07</b><span>Brand boundaries</span></li>
+      <li data-part="7"><b>08</b><span>The source</span></li>
+      <li data-part="8"><b>09</b><span>Applications</span></li>
+      <li data-part="9"><b>10</b><span>Questions</span></li>
+    </ol>
+  </div>
+  <aside class="notes">The brand guidelines are a document people open for one rule at a time, so I turned them into a two-minute film in ten parts, in the order of the guidelines. What plays here is a 14-second excerpt with no sound: the end of Typography, Community, Vision and the start of the Brand pyramid. I edited it in DaVinci Resolve. Click the picture to pause it.</aside>
 </section>

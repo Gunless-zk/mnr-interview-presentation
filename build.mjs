@@ -16,7 +16,9 @@ if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(cfg.unlock)) throw new Error('deck.c
 // Images written as src="@img/name.jpg" are inlined from src/img/, so the page stays one self-contained file
 // and the pictures are encrypted along with the text.
 const mime = { jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp', svg: 'image/svg+xml' };
+// A line "@partial/name.svg" is replaced by that file from src/partials/ (generated drawings that would drown the slide text).
 const slides = read('src/slides.html').replace(/<!--[\s\S]*?-->/g, '').trim()
+  .replace(/@partial\/([\w.-]+)/g, (m, name) => read(join('src/partials', name)).trim())
   .replace(/@img\/([\w.-]+)/g, (m, name) => `data:${mime[name.split('.').pop().toLowerCase()]};base64,${readFileSync(join(root, 'src/img', name)).toString('base64')}`);
 const count = (slides.match(/<section\b[^>]*class="[^"]*\bslide\b/g) || []).length;
 

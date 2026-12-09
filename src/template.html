@@ -254,6 +254,107 @@ button,input{font:inherit;color:inherit;letter-spacing:inherit}
 .kvs dd p + .todo-line{margin-top:4px}
 .todo{flex:none;padding:1px 8px;border-radius:999px;background:#FBE3DB;color:var(--fire-2);font:600 11.5px/1.5 var(--font)}
 
+/* ---------- About me: who is talking, and the line that led here ---------- */
+.ab-l{position:absolute;left:56px;top:100px;width:752px}
+.ab-title{margin-top:10px;font:var(--dw) 50px/1.04 var(--display);letter-spacing:var(--dt)}
+.ab-title em{color:var(--mut)}
+.greet{display:inline-block;transition:opacity .32s ease,transform .5s var(--ease)}
+.greet.is-out{opacity:0;transform:translateY(-16px)}
+.greet.is-pre{opacity:0;transform:translateY(16px);transition:none}
+.static .greet{display:inline;opacity:1!important;transform:none!important}
+.ab-lead{margin-top:14px;max-width:590px;font:400 18px/1.5 var(--font);letter-spacing:-.015em;color:var(--ink-2)}
+.ab-l .kvs{margin-top:20px}
+.ab-l .kvs > div{grid-template-columns:118px 1fr;padding:9px 0 10px}
+.ab-photo{position:absolute;right:56px;top:100px;width:372px;height:425px;border-radius:10px;overflow:hidden;background:var(--soft)}
+.jr{position:absolute;left:56px;right:56px;top:574px;height:84px}
+.jr .hair{left:0;right:0;top:0}
+.jr-stop{position:absolute;top:0;width:218px}
+.jr-stop .dot{left:0;top:-4px}
+.jr-y{position:absolute;left:0;top:-25px;font:500 12.5px/1 var(--font);color:var(--mut);font-variant-numeric:tabular-nums;white-space:nowrap}
+.jr-n{padding-top:16px;font:600 15px/1.25 var(--font);letter-spacing:-.015em;white-space:nowrap}
+.jr-s{margin-top:4px;font:400 13px/1.4 var(--font);letter-spacing:-.005em;color:var(--mut)}
+.jr-tag{position:absolute;left:0;top:-29px;margin-left:var(--tx,0px);padding:3px 8px;border-radius:999px;background:var(--ink);color:#fff;font:600 11px/1.3 var(--font);white-space:nowrap}
+
+/* ---------- Ontario Wood opener: the brand, its three users, and where its partners are ---------- */
+.ow-lead{margin-top:16px;font:400 16px/1.5 var(--font);letter-spacing:-.012em;color:var(--ink-2)}
+.ow-h{margin-top:22px;font:600 13px/1.2 var(--font);color:var(--mut)}
+.ow-users{margin-top:10px}
+.ow-users dd{font-size:15px;color:var(--ink)}
+.ow-r{position:absolute;left:540px;right:56px;top:96px;bottom:70px}
+.pm{position:absolute;left:14px;top:0;width:664px;height:412px}
+.pm-svg{display:block;width:100%;height:100%;overflow:hidden}
+.slide.is-in .pm-shore{animation:fade 1.4s ease both .25s}
+.slide.is-in .pm-land{animation:fade 1.2s ease both .4s}
+.slide.is-in .pm-dots circle{transform-box:fill-box;transform-origin:50% 50%;animation:pmdot .55s cubic-bezier(.34,1.56,.64,1) both;animation-delay:calc(750ms + var(--i) * 3.4ms)}
+@keyframes pmdot{from{opacity:0;transform:scale(0)}}
+.pm-big{position:absolute;left:-14px;top:258px;width:262px}
+.pm-n{font:700 92px/.86 var(--font);letter-spacing:-.06em;font-variant-numeric:tabular-nums}
+.pm-t{margin-top:12px;font:400 14.5px/1.42 var(--font);letter-spacing:-.01em;color:var(--ink-2)}
+.pm-leg{margin-top:8px;display:flex;align-items:center;gap:7px;font:400 12.5px/1.3 var(--font);color:var(--mut)}
+.pm-leg i{flex:none;display:block;width:6px;height:6px;border-radius:50%;background:var(--ink);opacity:.55}
+.ow-foot{margin-top:20px;font:400 14px/1.45 var(--font);letter-spacing:-.008em;color:var(--mut)}
+.pm-city{position:absolute;font:500 11.5px/1 var(--font);color:var(--mut);white-space:nowrap}
+.pm-desk{position:absolute;width:11px;height:11px;margin:-5.5px 0 0 -5.5px;border-radius:50%;background:var(--fire);box-shadow:0 0 0 3px var(--paper)}
+.pm-desk::after{content:"";position:absolute;inset:0;border-radius:50%;border:1.5px solid var(--fire);opacity:0}
+.slide.is-in .pm-desk{animation:pop .7s cubic-bezier(.34,1.56,.64,1) both 2.3s}
+.slide.is-in .pm-desk::after{animation:ping 2.6s ease-out infinite 3s}
+@keyframes ping{0%{opacity:.8;transform:scale(1)}70%,100%{opacity:0;transform:scale(3.6)}}
+.pm-desk-l{position:absolute;font:600 11.5px/1.25 var(--font);color:var(--fire-2);white-space:nowrap;text-align:right}
+.ow-next{position:absolute;left:0;right:0;top:432px;display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.ow-next li{position:relative;padding-top:13px;border-top:1px solid var(--ink)}
+.ow-k{font:500 12.5px/1 var(--font);color:var(--mut)}
+.ow-v{margin-top:10px;font:700 40px/1 var(--font);letter-spacing:-.05em;font-variant-numeric:tabular-nums}
+.ow-d{margin-top:8px;font:400 13.5px/1.4 var(--font);letter-spacing:-.008em;color:var(--ink-2)}
+
+/* ---------- Numbered points that light up one by one (right arrow, or point at one) ---------- */
+.pts-h{font:600 12.5px/1 var(--font);color:var(--mut)}
+.pts{margin-top:10px;display:grid;grid-template-columns:repeat(3,1fr);gap:0 18px}
+.pts li{display:grid;grid-template-columns:20px 1fr;gap:9px;align-items:start;font:400 13.5px/1.42 var(--font);letter-spacing:-.008em;color:var(--ink-2);cursor:default;transition:opacity .3s ease,color .3s ease}
+.pts li i{display:block;width:20px;height:20px;border-radius:50%;background:var(--ink);color:#fff;font:600 11.5px/20px var(--font);font-style:normal;text-align:center;transition:background .3s ease}
+[data-lights].has-hot .pts li:not(.is-hot){opacity:.35}
+.pts li.is-hot{color:var(--ink)}
+.pts li.is-hot i{background:var(--fire)}
+.static .pts li{opacity:1!important}
+
+/* ---------- Social posts: a wall of published posts, columns drifting in opposite directions ---------- */
+.sw{position:absolute;left:540px;right:56px;top:96px;bottom:70px}
+.sw-wall{position:absolute;left:0;right:0;top:0;height:426px;padding:0 10px;display:grid;grid-template-columns:repeat(4,1fr);gap:10px;border-radius:10px;overflow:hidden;background:var(--dark)}
+.sw-col{display:flex;flex-direction:column;gap:10px;padding-bottom:10px;height:max-content}
+.sw-post{flex:none;aspect-ratio:4/5;border-radius:5px;overflow:hidden;background:#222}
+.slide.is-in .sw-col{animation:swup 46s linear infinite}
+.slide.is-in .sw-col:nth-child(even){animation-name:swdown}
+@keyframes swup{from{transform:translateY(0)}to{transform:translateY(-50%)}}
+@keyframes swdown{from{transform:translateY(-50%)}to{transform:translateY(0)}}
+.sw-fade{position:absolute;left:0;right:0;height:54px;z-index:1;pointer-events:none}
+.sw-fade.is-t{top:0;background:linear-gradient(#0C0C0C,rgba(12,12,12,0))}
+.sw-fade.is-b{bottom:0;background:linear-gradient(rgba(12,12,12,0),#0C0C0C)}
+.sw-handle{position:absolute;left:14px;bottom:12px;z-index:2;padding:6px 12px;border-radius:999px;background:rgba(12,12,12,.78);color:#fff;font:500 12.5px/1 var(--font)}
+.static .sw-wall{padding-top:10px}
+.static .sw-col > :nth-child(n+3),.static .sw-fade{display:none}
+.sw .pts-h{position:absolute;left:0;top:446px}
+.sw .pts{position:absolute;left:0;right:0;top:458px}
+
+/* ---------- Brand film: a muted excerpt on a loop, and where it sits in the film's ten parts ---------- */
+.fl{position:absolute;left:540px;right:56px;top:96px;bottom:70px}
+.fl-screen{position:absolute;left:0;right:0;top:0;height:385px;border-radius:10px;overflow:hidden;background:#000;cursor:pointer}
+.fl-screen video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .5s ease}
+.fl-screen.is-playing video{opacity:1}
+.fl-badge{position:absolute;left:12px;bottom:12px;z-index:1;padding:6px 12px;border-radius:999px;background:rgba(12,12,12,.78);color:#fff;font:500 12.5px/1 var(--font)}
+.fl-state{position:absolute;right:12px;bottom:12px;z-index:1;padding:6px 12px;border-radius:999px;background:rgba(12,12,12,.78);color:#fff;font:500 12.5px/1 var(--font);opacity:0;transition:opacity .3s ease}
+.fl-screen.is-paused .fl-state{opacity:1}
+.fl-bar{position:absolute;left:0;right:0;top:405px;height:10px}
+.fl-seg{position:absolute;top:0;height:10px;border-radius:2px;background:var(--line);transition:background .3s ease}
+.fl-seg.is-now{background:var(--ink)}
+.fl-win{position:absolute;top:-5px;height:20px;border-left:1px solid var(--ink);border-right:1px solid var(--ink);background:rgba(11,11,11,.06)}
+.fl-head{position:absolute;top:-7px;width:2px;height:24px;margin-left:-1px;background:var(--fire)}
+.fl-head::after{content:"";position:absolute;left:-4px;top:-5px;width:10px;height:10px;border-radius:50%;background:var(--fire)}
+.fl-meta{position:absolute;left:0;right:0;top:432px;display:flex;justify-content:space-between;font:500 12.5px/1 var(--font);color:var(--mut);font-variant-numeric:tabular-nums}
+.fl-parts{position:absolute;left:0;right:0;top:462px;display:grid;grid-template-columns:repeat(5,1fr);gap:8px 12px}
+.fl-parts li{display:grid;grid-template-columns:20px 1fr;gap:5px;align-items:baseline;padding-top:7px;border-top:1px solid var(--line);font:400 12.5px/1.3 var(--font);letter-spacing:-.012em;white-space:nowrap;color:var(--mut);transition:color .3s ease,border-color .3s ease}
+.fl-parts li b{font:500 11.5px/1.3 var(--font);font-variant-numeric:tabular-nums}
+.fl-parts li.is-now{color:var(--ink);border-top-color:var(--ink);font-weight:600}
+.fl-parts li.is-now b{color:var(--fire-2)}
+
 /* ---------- Views: a slide can hold two panels and a switch between them ---------- */
 .vt-row{position:absolute;left:540px;top:29px;display:flex;align-items:center;gap:4px}
 .vt{height:30px;padding:0 12px;border:1px solid var(--line);border-radius:999px;background:none;color:var(--ink-2);font:500 13px/1 var(--font);cursor:pointer;transition:background .25s ease,color .25s ease,border-color .25s ease}
@@ -369,6 +470,13 @@ button,input{font:inherit;color:inherit;letter-spacing:inherit}
   .step{opacity:1!important;transform:none!important}
   .rd-strip button{opacity:1!important;transform:none!important}
   .vt-row{display:none!important}
+  .greet{opacity:1!important;transform:none!important}
+  .sw-wall{padding-top:10px}
+  .sw-col{transform:none!important}
+  .sw-col > :nth-child(n+3),.sw-fade{display:none!important}
+  .pts li{opacity:1!important}
+  .pts li i{background:var(--ink)!important}
+  .fl-screen video,.fl-state{display:none!important}
   .slide[data-views="compare"] [data-view-panel="compare"]{display:block!important}
   .slide[data-views="compare"] [data-view-panel]:not([data-view-panel="compare"]){display:none!important}
   .ba-stage{--cut:50%!important}
@@ -613,7 +721,17 @@ function startDeck(html) {
     const groups = new Map();
     $$('.step', s).forEach((e, k) => { const key = e.dataset.step ? +e.dataset.step : 1000 + k; (groups.get(key) || groups.set(key, []).get(key)).push(e); });
     s._steps = [...groups.entries()].sort((a, b) => a[0] - b[0]).map(g => g[1]);
-    s._at = 0; s._hooks = []; s._shown = [];
+    s._at = 0; s._hooks = []; s._shown = []; s._hidden = [];
+    $$('[data-greet]', s).forEach(e => { const g = makeGreet(e); s._shown.push(g.start); s._hidden.push(g.stop); });
+    $$('[data-wall] .sw-col', s).forEach(col => [...col.children].forEach(c => { const d = c.cloneNode(true); d.setAttribute('aria-hidden', 'true'); d.dataset.export = 'skip'; $$('img', d).forEach(i => { i.alt = ''; }); col.append(d); }));   // each column twice, so the loop has no seam
+    $$('[data-film]', s).forEach(f => { const film = makeFilm(f); s._shown.push(film.start); s._hidden.push(film.stop); });
+    $$('[data-lights]', s).forEach(r => {
+      const items = $$('[data-pt]', r), n = Math.max(-1, ...items.map(e => +e.dataset.pt)) + 1, base = s._steps.length; let stepHot = null;
+      const light = k => { r.classList.toggle('has-hot', k != null); items.forEach(e => e.classList.toggle('is-hot', +e.dataset.pt === k)); };
+      for (let k = 0; k < n; k++) s._steps.push([]);
+      s._hooks.push(k => { stepHot = k > base && k - base <= n ? k - base - 1 : null; light(stepHot); });
+      items.forEach(e => { e.addEventListener('pointerenter', ev => { if (ev.pointerType === 'mouse') light(+e.dataset.pt); }); e.addEventListener('pointerleave', ev => { if (ev.pointerType === 'mouse') light(stepHot); }); });
+    });
     // Interactive pieces can add their own steps (an empty group each) and react as the count changes
     $$('[data-compare]', s).forEach(c => {
       const cmp = makeCompare(c), base = s._steps.length, n = $$('.ba-note.is-after li', c).length;
@@ -667,6 +785,7 @@ function show(i, atEnd) {
   stage.classList.remove('is-wiping'); void stage.offsetWidth; stage.classList.add('is-wiping');
   deck.slides.forEach(s => { if (s !== prev) s.classList.remove('is-leaving'); });
   if (prev && prev !== next && prev.classList.contains('is-active')) {
+    (prev._hidden || []).forEach(f => f());
     prev.classList.remove('is-active', 'is-in'); prev.classList.add('is-leaving');
     prev.setAttribute('aria-hidden', 'true'); prev.inert = true;
     clearTimeout(deck.leaveTimer); deck.leaveTimer = setTimeout(() => prev.classList.remove('is-leaving'), 950);
@@ -738,7 +857,7 @@ viewport.addEventListener('pointerup', e => {
   if (!down) return; const dx = e.clientX - down.x, dy = e.clientY - down.y; down = null;
   if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) { swiped = true; setTimeout(() => { swiped = false; }, 350); dx < 0 ? next() : prev(); }
 });
-stage.addEventListener('click', e => { if (swiped) { swiped = false; return; } if (e.target.closest('a,button,[data-reader],[data-compare]')) return; next(); });
+stage.addEventListener('click', e => { if (swiped) { swiped = false; return; } if (e.target.closest('a,button,[data-reader],[data-compare],.fl-screen')) return; next(); });
 $('#bar').addEventListener('click', e => { if (e.detail > 0) stage.focus({ preventScroll: true }); });
 $('#b-prev').addEventListener('click', prev);
 $('#b-next').addEventListener('click', next);
@@ -763,6 +882,11 @@ function staticCopy(s) {
   $$('.step', c).forEach(e => e.classList.add('is-on'));
   $$('[data-count]', c).forEach(e => { e.textContent = e.dataset.final; });
   $$('.tip', c).forEach(e => e.remove());
+  $$('video', c).forEach(v => v.remove());
+  $$('[data-greet]', c).forEach(e => { e.textContent = e.dataset.greet.split('|')[0]; e.classList.remove('is-out', 'is-pre'); });
+  $$('[data-film]', c).forEach(filmPaint);
+  $$('.fl-screen', c).forEach(e => e.classList.remove('is-playing', 'is-paused'));
+  $$('[data-lights]', c).forEach(e => e.classList.remove('has-hot'));
   $$('[data-reader]', c).forEach(r => readerSet(r, +(r.dataset.static || 0)));
   if (c.dataset.views) $$('[data-view-panel]', c).forEach(pn => { pn.hidden = pn.dataset.viewPanel !== c.dataset.views; });
   $$('.ba-stage', c).forEach(st => { st.style.setProperty('--cut', '50%'); st.classList.remove('is-end-l', 'is-end-r', 'is-glide'); });
@@ -792,6 +916,51 @@ window.addEventListener('resize', () => { if (!$('#overview').hidden) sizeThumbs
 $('#b-over').addEventListener('click', openOverview);
 $('#b-over-close').addEventListener('click', closeOverview);
 $('#b-pdf').addEventListener('click', () => window.print());
+
+/* ================= Greeting =================
+   One word of a heading changes on a timer: data-greet="Hi,|Bonjour,|你好，". Copies and exports keep the first. */
+function makeGreet(e) {
+  const words = e.dataset.greet.split('|'); let i = 0, timers = [];
+  const put = k => { i = k; e.textContent = words[k]; };
+  const stop = () => { timers.forEach(t => { clearTimeout(t); clearInterval(t); }); timers = []; e.classList.remove('is-out', 'is-pre'); put(0); };
+  const turn = () => {
+    e.classList.add('is-out');
+    timers.push(setTimeout(() => { put((i + 1) % words.length); e.classList.remove('is-out'); e.classList.add('is-pre'); void e.offsetWidth; e.classList.remove('is-pre'); }, 340));
+  };
+  return { start() { stop(); if (reduced() || words.length < 2) return; timers.push(setTimeout(() => { turn(); timers.push(setInterval(turn, 2800)); }, 3000)); }, stop };
+}
+
+/* ================= Film excerpt =================
+   A short muted clip on a loop. data-from = the second of the whole film the clip starts at, data-total = the
+   film's length, data-parts = the second each part starts at. The marker under the picture follows the clip
+   along the whole film, and the part it is in lights up. Click the picture to pause or play. */
+const mmss = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
+function filmPaint(root, t) {
+  const from = +root.dataset.from, total = +root.dataset.total, starts = root.dataset.parts.split(',').map(Number), at = from + (t || 0);
+  let now = 0; starts.forEach((st, k) => { if (at >= st) now = k; });
+  const head = $('.fl-head', root), time = $('.fl-time', root);
+  if (head) head.style.left = (at / total) * 100 + '%';
+  if (time) time.textContent = `${mmss(at)} / ${mmss(total)}`;
+  $$('[data-part]', root).forEach(e => e.classList.toggle('is-now', +e.dataset.part === now));
+}
+function makeFilm(root) {
+  const v = $('video', root), scr = $('.fl-screen', root), total = +root.dataset.total, starts = root.dataset.parts.split(',').map(Number);
+  const bar = $('.fl-bar', root); let raf = 0, on = false;
+  starts.forEach((st, k) => {                                 // the ten parts, to scale
+    const end = k + 1 < starts.length ? starts[k + 1] : total, seg = el('i', 'fl-seg');
+    seg.dataset.part = k; seg.style.left = `calc(${(st / total) * 100}% + 1.5px)`; seg.style.width = `calc(${((end - st) / total) * 100}% - 3px)`;
+    bar.prepend(seg);
+  });
+  const loop = () => { filmPaint(root, v.currentTime || 0); if (on) raf = requestAnimationFrame(loop); };
+  v.addEventListener('playing', () => { scr.classList.add('is-playing'); scr.classList.remove('is-paused'); });
+  v.addEventListener('pause', () => { if (on) scr.classList.add('is-paused'); });
+  scr.addEventListener('click', () => { if (v.paused) v.play().catch(() => {}); else v.pause(); stage.focus({ preventScroll: true }); });
+  filmPaint(root, 0);
+  return {
+    start() { on = true; scr.classList.remove('is-paused'); try { v.currentTime = 0; } catch {} v.play().catch(() => {}); cancelAnimationFrame(raf); raf = requestAnimationFrame(loop); },
+    stop() { on = false; cancelAnimationFrame(raf); v.pause(); scr.classList.remove('is-playing', 'is-paused'); filmPaint(root, 0); }
+  };
+}
 
 /* ================= Before and after =================
    Two layers lie one over the other and a line cuts between them. Drag the line (or focus it and use the
@@ -886,8 +1055,8 @@ function makeReader(root) {
   return root._reader;
 }
 // Printing shows each reader on its chosen spread, then puts it back
-window.addEventListener('beforeprint', () => $$('[data-reader]', stage).forEach(r => { r._was = +r.dataset.spread || 0; readerSet(r, +(r.dataset.static || 0)); }));
-window.addEventListener('afterprint', () => $$('[data-reader]', stage).forEach(r => readerSet(r, r._was || 0)));
+window.addEventListener('beforeprint', () => { $$('[data-reader]', stage).forEach(r => { r._was = +r.dataset.spread || 0; readerSet(r, +(r.dataset.static || 0)); }); deck.slides.forEach(s => (s._hidden || []).forEach(f => f())); });
+window.addEventListener('afterprint', () => { $$('[data-reader]', stage).forEach(r => readerSet(r, r._was || 0)); const s = deck.slides[deck.i]; if (s) (s._shown || []).forEach(f => f()); });
 
 /* ================= Charts (SVG) ================= */
 const NS = 'http://www.w3.org/2000/svg';

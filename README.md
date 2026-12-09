@@ -7,6 +7,8 @@
 | 路径 | 作用 |
 |---|---|
 | `public/index.html` | 成品页面，Cloudflare 只托管 `public/` 这个文件夹 |
+| `src/partials/` | 生成的图（目前只有第 4 页的地图），构建时并入幻灯片 |
+| `tools/` | 生成这些图的脚本 |
 | `public/vendor/pptxgen.bundle.js` | 导出 PowerPoint 用的库（点“Download PowerPoint”时才加载） |
 | `src/slides.html` | **幻灯片内容**，改内容只改这个文件，文件开头有写法说明 |
 | `src/template.html` | 页面外壳：密码门、播放引擎、样式、图表、导出 |
@@ -67,6 +69,26 @@ node build.mjs          # Node 18 以上，不需要安装依赖
 - 招聘海报那一页单独按 Ontario 的视觉规范做。
 - 动效：解锁时黑色圆形铺满再打开；翻页是一道细边扫过，下一页紧跟着展开；标题逐词升起；封面作品卡片飞入后缓慢漂浮；路线从左到右画出，圆点依次出现。
 - 所有入场动效只在当前页播放，静止状态就是完成状态，所以导出的 PPT、PDF 和缩略图都是完整画面。系统开了“减少动态效果”时动效自动关闭。
+
+## 目前的页面（7 页）
+
+| # | 页面 | 会动的地方 |
+| --- | --- | --- |
+| 1 | Cover | 作品卡片飞入后漂浮 |
+| 2 | About me | 标题第一行在 Hi, / Bonjour, / 你好， 之间切换；底部是一条经历线 |
+| 3 | Overview | 四站路线 |
+| 4 | Ontario Wood：a government brand, run as a product | 463 个 partner 的点从西到东出现，数字滚动 |
+| 5 | Point-of-sale catalogue | 新旧对比（可拖动），另有整本翻页视图 |
+| 6 | Social posts in plain language | 帖子墙四列反向滚动；按 → 依次点亮三条写法 |
+| 7 | Brand guidelines film | 14 秒片段静音循环，下方的标记显示它在全片十个部分里的位置；点画面暂停 |
+
+导出的 PPT 和 PDF 里，这些都是静止的完成画面（标题固定为 Hi,，帖子墙是 8 张的网格，影片是一张剧照）。
+
+## 第 4 页的地图
+
+`src/partials/ow-map.svg` 是生成出来的：`python3 tools/build-ow-map.py <作品集仓库路径>`（需要 shapely）。
+它读作品集仓库里的两份数据：安大略底图（Overture Maps / OpenStreetMap）和 ministry 公开的 partner 名单（463 行）。
+名单更新后重新跑一次，再 `node build.mjs`。幻灯片里用一行 `@partial/ow-map.svg` 引入。
 
 ## Catalogue 那一页的两个视图
 
