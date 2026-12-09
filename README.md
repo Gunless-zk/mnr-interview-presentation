@@ -53,6 +53,7 @@ node build.mjs          # Node 18 以上，不需要安装依赖
 | 第一页 / 最后一页 | Home / End |
 | 全屏 | F |
 | 全部幻灯片 | G（Esc 关闭） |
+| 放大镜（有放大镜按钮的页面） | Z |
 
 触屏上左右滑动翻页。网址后面的 `#7` 表示第 7 页。
 
@@ -78,7 +79,7 @@ node build.mjs          # Node 18 以上，不需要安装依赖
 | 2 | About me | 标题第一行在 Hi, / Bonjour, / 你好， 之间切换；底部是一条经历线 |
 | 3 | Overview | 四站路线 |
 | 4 | Ontario Wood：a government brand, run as a product | 463 个 partner 的点从西到东出现，数字滚动 |
-| 5 | Point-of-sale catalogue | 新旧对比（可拖动），另有整本翻页视图 |
+| 5 | Point-of-sale catalogue | 新旧对比（可拖动），另有整本翻页视图；放大镜（Z） |
 | 6 | Social posts in plain language | 帖子墙四列反向滚动；按 → 依次点亮三条写法 |
 | 7 | Brand guidelines film | 14 秒片段静音循环，下方的标记显示它在全片十个部分里的位置；点画面暂停 |
 
@@ -94,6 +95,7 @@ node build.mjs          # Node 18 以上，不需要安装依赖
 
 - **Before and after**（默认）：照个人网站上的对比模块做的。旧版和新版叠在一起，中间一条线，拖动它可以多看任意一边；图上和下方说明里的编号一一对应。按 → 依次点亮第 1、第 2 个要点。
 - **All 22 pages**：整本 catalogue 的翻页阅读器，点右页翻下一页、点左页翻回去，也可以点分区名或底部的小页直接跳。
+- **放大镜**：两个视图按钮右边的圆形按钮（或按 Z）。打开后，鼠标移到 catalogue 上会出现一个跟着鼠标走的镜片，把镜片下的内容放大 2.2 倍，两个视图都能用；再点一次或离开这一页就关掉。
 - 导出的 PPT 和 PDF 里固定是 Before and after、线在正中的画面。
 
 ## 图片和视频

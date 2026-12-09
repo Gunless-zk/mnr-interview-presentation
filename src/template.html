@@ -360,6 +360,20 @@ button,input{font:inherit;color:inherit;letter-spacing:inherit}
 .vt{height:30px;padding:0 12px;border:1px solid var(--line);border-radius:999px;background:none;color:var(--ink-2);font:500 13px/1 var(--font);cursor:pointer;transition:background .25s ease,color .25s ease,border-color .25s ease}
 .vt:hover{border-color:var(--ink)}
 .vt.is-on{border-color:var(--ink);background:var(--ink);color:#fff}
+
+/* ---------- Magnifier: a switch beside the views; while it is on, a lens follows the pointer over the work ---------- */
+.lz{width:30px;height:30px;margin-left:8px;padding:0;display:grid;place-items:center;border:1px solid var(--line);border-radius:50%;background:none;color:var(--ink-2);cursor:pointer;transition:background .25s ease,color .25s ease,border-color .25s ease}
+.lz:hover{border-color:var(--ink)}
+.lz.is-on{border-color:var(--fire);background:var(--fire);color:#fff}
+.lz-hint{margin-left:8px;font:500 12.5px/1 var(--font);color:var(--mut);opacity:0;transform:translateX(-6px);transition:opacity .3s ease,transform .4s var(--ease);pointer-events:none;white-space:nowrap}
+.lz.is-on + .lz-hint{opacity:1;transform:none}
+.slide.is-lens [data-zoom],.slide.is-lens [data-zoom] *{cursor:crosshair}
+.lens{position:absolute;left:0;top:0;z-index:6;width:216px;height:216px;border-radius:50%;overflow:hidden;isolation:isolate;pointer-events:none;background:var(--paper);box-shadow:0 0 0 3px #fff,0 0 0 4px rgba(0,0,0,.28),0 22px 44px -12px rgba(0,0,0,.55);will-change:transform;animation:lens-in .28s var(--ease) both}
+@keyframes lens-in{from{opacity:0;scale:.6}}
+.lens-scene{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
+.lens-scene *{animation:none!important;transition:none!important}
+.lens-scene .ba-pin,.lens-scene .ba-tag,.lens-scene .ba-knob{display:none!important}
+.lens::after{content:"";position:absolute;inset:0;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12),inset 0 0 26px rgba(0,0,0,.1)}
 [data-view-panel]{animation:fade .5s ease both}
 
 /* ---------- Before and after: two layers, one line between them (after the compare module on zikangdeng.com) ---------- */
@@ -469,7 +483,7 @@ button,input{font:inherit;color:inherit;letter-spacing:inherit}
   .slide:last-of-type{break-after:auto;page-break-after:auto}
   .step{opacity:1!important;transform:none!important}
   .rd-strip button{opacity:1!important;transform:none!important}
-  .vt-row{display:none!important}
+  .vt-row,.lens{display:none!important}
   .greet{opacity:1!important;transform:none!important}
   .sw-wall{padding-top:10px}
   .sw-col{transform:none!important}
@@ -723,6 +737,7 @@ function startDeck(html) {
     s._steps = [...groups.entries()].sort((a, b) => a[0] - b[0]).map(g => g[1]);
     s._at = 0; s._hooks = []; s._shown = []; s._hidden = [];
     $$('[data-greet]', s).forEach(e => { const g = makeGreet(e); s._shown.push(g.start); s._hidden.push(g.stop); });
+    if ($('[data-lens-toggle]', s)) { s._lens = makeLens(s); s._hidden.push(() => s._lens.set(false)); }
     $$('[data-wall] .sw-col', s).forEach(col => [...col.children].forEach(c => { const d = c.cloneNode(true); d.setAttribute('aria-hidden', 'true'); d.dataset.export = 'skip'; $$('img', d).forEach(i => { i.alt = ''; }); col.append(d); }));   // each column twice, so the loop has no seam
     $$('[data-film]', s).forEach(f => { const film = makeFilm(f); s._shown.push(film.start); s._hidden.push(film.stop); });
     $$('[data-lights]', s).forEach(r => {
@@ -847,6 +862,7 @@ document.addEventListener('keydown', e => {
     case 'Home': show(0); break;
     case 'End': show(deck.slides.length - 1, true); break;
     case 'f': case 'F': toggleFull(); break;
+    case 'z': case 'Z': { const lens = deck.slides[deck.i]._lens; if (!lens) return; lens.toggle(); break; }
     default: return;
   }
   e.preventDefault();
@@ -883,6 +899,7 @@ function staticCopy(s) {
   $$('[data-count]', c).forEach(e => { e.textContent = e.dataset.final; });
   $$('.tip', c).forEach(e => e.remove());
   $$('video', c).forEach(v => v.remove());
+  $$('.lens', c).forEach(e => e.remove()); c.classList.remove('is-lens'); $$('[data-lens-toggle]', c).forEach(b => b.classList.remove('is-on'));
   $$('[data-greet]', c).forEach(e => { e.textContent = e.dataset.greet.split('|')[0]; e.classList.remove('is-out', 'is-pre'); });
   $$('[data-film]', c).forEach(filmPaint);
   $$('.fl-screen', c).forEach(e => e.classList.remove('is-playing', 'is-paused'));
@@ -916,6 +933,53 @@ window.addEventListener('resize', () => { if (!$('#overview').hidden) sizeThumbs
 $('#b-over').addEventListener('click', openOverview);
 $('#b-over-close').addEventListener('click', closeOverview);
 $('#b-pdf').addEventListener('click', () => window.print());
+
+/* ================= Magnifier =================
+   A slide with a [data-lens-toggle] button gets a lens. While the switch is on, the lens follows the pointer over
+   any [data-zoom] element of that slide and shows what is under it, enlarged (data-zoom-by on the button, 2.2 by
+   default). The lens holds a copy of that element, moved and scaled so the point under the pointer sits at its
+   centre; the copy is made again whenever the element changes (another spread, the other view), and the line of
+   a before/after frame is kept in step. Z switches it on and off. */
+function makeLens(slide) {
+  const btn = $('[data-lens-toggle]', slide), Z = +(btn.dataset.zoomBy || 2.2);
+  const lens = el('div', 'lens'), scene = el('div', 'lens-scene');
+  lens.dataset.export = 'skip'; lens.setAttribute('aria-hidden', 'true'); lens.hidden = true; lens.append(scene); slide.append(lens);
+  let on = false, at = null, root = null, copy = null, sig = '', raf = 0;
+  const signature = r => { const rd = r.closest('[data-reader]'), leaf = $('.rd-leaf', r), book = $('.rd-book', r); return rd ? `${rd.dataset.spread}|${leaf && leaf.hidden}|${book && book.className}` : 'frame'; };
+  const build = r => {
+    root = r; sig = signature(r); copy = r.cloneNode(true);
+    ['id', 'tabindex', 'role', 'aria-label', 'data-zoom'].forEach(a => copy.removeAttribute(a));
+    Object.assign(copy.style, { position: 'absolute', left: '0', top: '0', right: 'auto', bottom: 'auto', margin: '0', width: r.offsetWidth + 'px', height: r.offsetHeight + 'px', opacity: '1', transform: 'none' });
+    scene.textContent = ''; scene.append(copy);
+    scene.style.width = r.offsetWidth + 'px'; scene.style.height = r.offsetHeight + 'px';
+  };
+  const hide = () => { cancelAnimationFrame(raf); raf = 0; lens.hidden = true; };
+  const paint = () => {
+    raf = 0;
+    if (!on || !at || !at.root.isConnected || at.root.closest('[hidden]')) return hide();
+    const r = at.root; if (r !== root || signature(r) !== sig) build(r);
+    if (r.matches('.ba-stage')) copy.style.setProperty('--cut', getComputedStyle(r).getPropertyValue('--cut'));
+    const sr = slide.getBoundingClientRect(), rr = r.getBoundingClientRect(), k = sr.width / slide.offsetWidth || 1, R = 108;
+    const x = (at.x - sr.left) / k, y = (at.y - sr.top) / k, rx = (at.x - rr.left) / k, ry = (at.y - rr.top) / k;
+    lens.style.transform = `translate(${(x - R).toFixed(1)}px,${(y - R).toFixed(1)}px)`;
+    scene.style.transform = `translate(${(R - rx * Z).toFixed(1)}px,${(R - ry * Z).toFixed(1)}px) scale(${Z})`;
+    lens.hidden = false;
+    raf = requestAnimationFrame(paint);                 // keep going: the frame's line and the pages can move under a still pointer
+  };
+  const set = v => {
+    on = !!v; btn.classList.toggle('is-on', on); btn.setAttribute('aria-pressed', on); slide.classList.toggle('is-lens', on);
+    if (!on) hide(); else if (at && !raf) raf = requestAnimationFrame(paint);
+  };
+  slide.addEventListener('pointermove', e => {
+    const r = e.target.closest ? e.target.closest('[data-zoom]') : null;
+    at = r && slide.contains(r) ? { x: e.clientX, y: e.clientY, root: r } : null;
+    if (!on) return;
+    if (!at) hide(); else if (!raf) raf = requestAnimationFrame(paint);
+  });
+  slide.addEventListener('pointerleave', () => { at = null; hide(); });
+  btn.addEventListener('click', e => { set(!on); if (e.detail > 0) stage.focus({ preventScroll: true }); });
+  return { set, toggle: () => set(!on), on: () => on };
+}
 
 /* ================= Greeting =================
    One word of a heading changes on a timer: data-greet="Hi,|Bonjour,|你好，". Copies and exports keep the first. */
