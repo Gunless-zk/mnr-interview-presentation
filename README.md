@@ -116,6 +116,10 @@ Ontario Wood 这部分的讲法：我设计并开发了 partner portal；portal 
 五个行标题前面各有一个会动的小图标，取自 `Partner-Portal-Icon-Motion.html`。
 页面出现时从上到下各播一次，鼠标移到那一行再播一次。图标和动效规则都在 `src/template.html` 里（`<template id="kv-icons">` 和它上面的样式），行标题只要写这五个名字之一就会自动带上。
 
+## 社媒页的平台图标
+
+第 7 页左栏底部 “Published on” 后面的四个图标（Instagram、Facebook、X、Pinterest）在 `src/img/platforms/`，是从 Zikang 提供的那张图里裁出来的位图（96 px，四角透明）。要换就放同名文件。
+
 ## 软件标签上的图标
 
 Technology 一栏的软件标签（Figma、Blender 等）默认配的是示意性的小图形，不是各家的官方标志。
