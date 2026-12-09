@@ -6,7 +6,7 @@
 
 | 路径 | 作用 |
 |---|---|
-| `public/index.html` | 成品页面，Cloudflare 只需要托管 `public/` 这个文件夹 |
+| `public/index.html` | 成品页面，Cloudflare 只托管 `public/` 这个文件夹 |
 | `public/vendor/pptxgen.bundle.js` | 导出 PowerPoint 用的库（点“Download PowerPoint”时才加载） |
 | `src/slides.html` | **幻灯片内容**，改内容只改这个文件，文件开头有写法说明 |
 | `src/template.html` | 页面外壳：密码门、播放引擎、样式、图表、导出 |
@@ -28,15 +28,18 @@ node build.mjs          # Node 18 以上，不需要安装依赖
 提交并推送 public/index.html（以及改过的 src 文件）
 ```
 
-## 托管到 Cloudflare Pages
+## 托管：Cloudflare Worker，推送即部署
 
-- Framework preset：None
-- Build command：留空
-- Build output directory：`public`
+- 地址：https://mnr-interview-presentation.jasondengzikang.workers.dev
+- Worker 名称：`mnr-interview-presentation`，只托管 `public/` 这个文件夹，没有服务端代码。
+- 仓库已经接到 Workers Builds：**推到 `main` 后 Cloudflare 自动部署**，一般一分钟内生效，不需要手动上传。
+- Cloudflare 上的部署命令是 `npx cf deploy ./public`（Build command 留空，因为 `public/index.html` 是随仓库提交的成品）。
+- 想在本机手动部署：`npm run deploy`（需要先 `npx cf auth login`）。
+- 以后要换成自己的域名：Cloudflare 后台 → Workers & Pages → `mnr-interview-presentation` → Settings → Domains & Routes → Add → Custom domain。
 
 `public/_headers` 已经加了 `noindex`，搜索引擎不会收录。
 
-**仓库请保持私有**：`src/slides.html` 是明文内容，`deck.config.json` 里有解锁时间。Cloudflare Pages 可以直接连私有仓库。
+**仓库请保持私有**：`src/slides.html` 是明文内容，`deck.config.json` 里有解锁时间，仓库公开的话日期密码就形同虚设。Workers Builds 可以直接连私有仓库。
 
 ## 播放时的操作
 
