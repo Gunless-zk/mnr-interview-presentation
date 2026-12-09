@@ -1145,7 +1145,12 @@ function makeFilm(root) {
   filmPaint(root);
   return {
     toggle, stop: idle,
-    ready() { if (!loaded) { loaded = true; v.preload = 'auto'; try { v.load(); } catch {} } },      // fetch the clip once the slide is up, so a click plays at once
+    // Fetch the whole clip once the slide is up and play it from memory: a click then plays at once, and moving
+    // along the clip works even where the host does not answer byte-range requests (Workers static assets do not).
+    ready() {
+      if (loaded) return; loaded = true;
+      fetch(v.getAttribute('src')).then(r => (r.ok ? r.blob() : Promise.reject())).then(b => { if (!live) v.src = URL.createObjectURL(b); }).catch(() => { v.preload = 'auto'; });
+    },
     open(o) { root.classList.toggle('is-open', !!o); fold.setAttribute('aria-expanded', !!o); }
   };
 }
