@@ -1,0 +1,260 @@
+<!--
+  Slide content. This file is encrypted into public/index.html by build.mjs; it is never served as-is.
+
+  Authoring rules (they keep the PowerPoint export faithful):
+  - One <section class="slide"> per slide. data-section sets the small label above the title and data-label the name
+    shown in the control bar (defaults to the title). data-master="off" removes the top band and footer.
+  - Add class="step" to anything that should appear on the next click. Same data-step number = appear together.
+  - Add class="enter" (optionally style="--i:2") for elements that animate in by themselves when the slide opens.
+  - Numbers that count up: <p data-count="45" data-suffix="%">45%</p> (the text is the final value).
+  - Charts: <div class="chart" data-chart='{"type":"bar|hbar|line", ...}'></div>. Exported as native, editable charts.
+  - Always wrap text in its own element (p, h2, h3, li, td, span). Do not mix loose text with block elements.
+  - Speaker notes: <aside class="notes">…</aside>. Not shown on screen; exported to the PowerPoint notes pane.
+  - Remove the <span class="ph">…</span> marker once a slide has real content.
+-->
+
+<!-- 1. Cover -->
+<section class="slide slide--dark" data-master="off" data-label="Title">
+  <div class="cover">
+    <div class="cover__rule enter"></div>
+    <p class="cover__k enter" style="--i:1">Interview presentation</p>
+    <h1 class="cover__t enter" style="--i:2">Presentation topic goes here</h1>
+    <p class="cover__s enter" style="--i:3">Communications and Digital Media Specialist · Ministry of Natural Resources · Job ID 250755</p>
+  </div>
+  <div class="cover__meta enter" style="--i:5">
+    <p><strong>Zikang Deng</strong></p>
+    <p>December 16, 2026</p>
+  </div>
+  <span class="ph">Template · placeholder content</span>
+  <aside class="notes">Opening. Introduce yourself and state the topic in one sentence.</aside>
+</section>
+
+<!-- 2. Agenda -->
+<section class="slide" data-section="Overview">
+  <header class="head"><h2 class="title">What this presentation covers</h2></header>
+  <div class="body">
+    <div class="agenda">
+      <div class="agenda__row step"><p class="agenda__n">01</p><p class="agenda__t">Context</p><p class="agenda__d">The situation and why it matters now.</p></div>
+      <div class="agenda__row step"><p class="agenda__n">02</p><p class="agenda__t">Audience and objectives</p><p class="agenda__d">Who we need to reach and what should change.</p></div>
+      <div class="agenda__row step"><p class="agenda__n">03</p><p class="agenda__t">Approach</p><p class="agenda__d">The strategy, key messages and channels.</p></div>
+      <div class="agenda__row step"><p class="agenda__n">04</p><p class="agenda__t">Plan and timeline</p><p class="agenda__d">What happens, in what order, and who approves it.</p></div>
+      <div class="agenda__row step"><p class="agenda__n">05</p><p class="agenda__t">Measuring results</p><p class="agenda__d">How we will know it worked.</p></div>
+    </div>
+  </div>
+  <span class="ph">Template · placeholder content</span>
+  <aside class="notes">Walk through the five parts. Each row appears on a click.</aside>
+</section>
+
+<!-- 3. Section divider -->
+<section class="slide slide--section" data-master="off" data-label="Section: Context">
+  <div class="sec">
+    <p class="sec__n enter">01</p>
+    <div class="sec__rule enter" style="--i:1"></div>
+    <h2 class="sec__t enter" style="--i:2">Context</h2>
+    <p class="sec__d enter" style="--i:3">One line on what this section answers.</p>
+  </div>
+  <span class="ph">Template · placeholder content</span>
+  <aside class="notes">Section divider. Use one before each major part.</aside>
+</section>
+
+<!-- 4. Text with key message -->
+<section class="slide" data-section="Context">
+  <header class="head"><h2 class="title">Slide title states the main point in one sentence</h2></header>
+  <div class="body">
+    <div class="cols cols--wide">
+      <div class="stack">
+        <p class="lead">A short lead paragraph that sets up the slide in plain language.</p>
+        <ul class="points">
+          <li class="step">First supporting point, kept to one or two lines.</li>
+          <li class="step">Second supporting point, with a <strong>key phrase in bold</strong>.</li>
+          <li class="step">Third supporting point that leads into the next slide.</li>
+        </ul>
+      </div>
+      <div class="callout step">
+        <p class="k">Key message</p>
+        <p>The one thing the audience should remember from this slide.</p>
+      </div>
+    </div>
+  </div>
+  <span class="ph">Template · placeholder content</span>
+  <aside class="notes">Text layout: lead paragraph, three points that appear one at a time, and a key message callout.</aside>
+</section>
+
+<!-- 5. Three cards -->
+<section class="slide" data-section="Audience and objectives">
+  <header class="head"><h2 class="title">Who we need to reach and what should change</h2></header>
+  <div class="body">
+    <div class="cols cols--3">
+      <div class="card step"><p class="k">Audience</p><h3>Primary audience</h3><p>Who they are, what they need, and where they already get information.</p></div>
+      <div class="card step"><p class="k">Objective</p><h3>Communications objective</h3><p>The specific, measurable change in awareness, understanding or action.</p></div>
+      <div class="card step"><p class="k">Message</p><h3>Core message</h3><p>The plain-language message, written the way the audience would say it.</p></div>
+    </div>
+  </div>
+  <span class="ph">Template · placeholder content</span>
+  <aside class="notes">Three-card layout for audience, objective and message.</aside>
+</section>
+
+<!-- 6. Headline numbers -->
+<section class="slide" data-section="Context">
+  <header class="head"><h2 class="title">Headline numbers that frame the problem</h2></header>
+  <div class="body">
+    <div class="stats">
+      <div class="stat step"><p class="stat__v" data-count="45" data-suffix="%">45%</p><p class="stat__l">First figure label</p><p class="stat__n">What this number means, in one line.</p></div>
+      <div class="stat step"><p class="stat__v" data-count="12400">12,400</p><p class="stat__l">Second figure label</p><p class="stat__n">What this number means, in one line.</p></div>
+      <div class="stat step"><p class="stat__v" data-count="3.5" data-decimals="1" data-suffix="×">3.5×</p><p class="stat__l">Third figure label</p><p class="stat__n">What this number means, in one line.</p></div>
+    </div>
+    <p class="src">Sample figures for layout only. Replace with sourced data and name the source here.</p>
+  </div>
+  <span class="ph">Template · sample data</span>
+  <aside class="notes">Numbers count up when they appear. Every figure needs a named source.</aside>
+</section>
+
+<!-- 7. Chart with insight -->
+<section class="slide" data-section="Context">
+  <header class="head"><h2 class="title">A chart title that says what the data shows</h2></header>
+  <div class="body">
+    <div class="cols cols--wide">
+      <div class="chartbox">
+        <p class="chart__t">Measure by channel (sample data)</p>
+        <div class="chart" data-chart='{"type":"bar","title":"Measure by channel, sample data","categoryLabel":"Channel","unit":"%","max":100,"categories":["Channel A","Channel B","Channel C","Channel D","Channel E"],"series":[{"name":"Measure","values":[42,68,55,31,74]}]}'></div>
+        <p class="src">Sample data for layout only. Replace with sourced data and name the source here.</p>
+      </div>
+      <div class="stack">
+        <div class="callout step"><p class="k">What it means</p><p>The insight the chart supports, in one or two sentences.</p></div>
+        <ul class="points step"><li>A supporting observation.</li><li>What this means for the plan.</li></ul>
+      </div>
+    </div>
+  </div>
+  <span class="ph">Template · sample data</span>
+  <aside class="notes">Bars animate in. Hover a bar for its value. In PowerPoint this is a native chart you can edit.</aside>
+</section>
+
+<!-- 8. Section divider -->
+<section class="slide slide--section" data-master="off" data-label="Section: Approach">
+  <div class="sec">
+    <p class="sec__n enter">03</p>
+    <div class="sec__rule enter" style="--i:1"></div>
+    <h2 class="sec__t enter" style="--i:2">Approach</h2>
+    <p class="sec__d enter" style="--i:3">One line on what this section answers.</p>
+  </div>
+  <span class="ph">Template · placeholder content</span>
+  <aside class="notes">Section divider.</aside>
+</section>
+
+<!-- 9. Three pillars -->
+<section class="slide" data-section="Approach">
+  <header class="head"><h2 class="title">Three parts of the approach</h2></header>
+  <div class="body">
+    <div class="pillars">
+      <div class="pillar step">
+        <div class="pillar__icon"><svg width="40" height="40" viewBox="0 0 44 44" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18v8h6l12 8V10L12 18H6z"/><path d="M31 16a8 8 0 0 1 0 12"/></svg></div>
+        <p class="k">Pillar one</p><h3>Clear, plain-language messages</h3><p>What this part delivers and why it matters to the audience.</p>
+      </div>
+      <div class="pillar step">
+        <div class="pillar__icon"><svg width="40" height="40" viewBox="0 0 44 44" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="16" cy="14" r="6"/><path d="M4 36c0-7 5-11 12-11s12 4 12 11"/><circle cx="32" cy="16" r="4.5"/><path d="M33 25c4.5.4 7 3.500 7 9"/></svg></div>
+        <p class="k">Pillar two</p><h3>The right channels for each audience</h3><p>What this part delivers and why it matters to the audience.</p>
+      </div>
+      <div class="pillar step">
+        <div class="pillar__icon"><svg width="40" height="40" viewBox="0 0 44 44" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 38h32"/><path d="M11 32V22M22 32V12M33 32V17"/></svg></div>
+        <p class="k">Pillar three</p><h3>Measure, learn and adjust</h3><p>What this part delivers and why it matters to the audience.</p>
+      </div>
+    </div>
+  </div>
+  <span class="ph">Template · placeholder content</span>
+  <aside class="notes">Three pillars, one per click.</aside>
+</section>
+
+<!-- 10. Table -->
+<section class="slide" data-section="Approach">
+  <header class="head"><h2 class="title">Channel plan at a glance</h2></header>
+  <div class="body">
+    <table class="tbl">
+      <thead><tr><th>Channel</th><th>Purpose</th><th>Format</th><th>Cadence</th></tr></thead>
+      <tbody>
+        <tr class="step"><td>Channel one</td><td>What this channel is for</td><td>Format or content type</td><td>How often</td></tr>
+        <tr class="step"><td>Channel two</td><td>What this channel is for</td><td>Format or content type</td><td>How often</td></tr>
+        <tr class="step"><td>Channel three</td><td>What this channel is for</td><td>Format or content type</td><td>How often</td></tr>
+        <tr class="step"><td>Channel four</td><td>What this channel is for</td><td>Format or content type</td><td>How often</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <span class="ph">Template · placeholder content</span>
+  <aside class="notes">Table layout. Rows appear one at a time.</aside>
+</section>
+
+<!-- 11. Timeline -->
+<section class="slide" data-section="Plan and timeline">
+  <header class="head"><h2 class="title">Four phases from planning to reporting</h2></header>
+  <div class="body">
+    <div class="tl">
+      <div class="tl__track"></div>
+      <div class="tl__phase step"><div class="tl__dot"></div><p class="tl__when">Weeks 1 to 2</p><h3>Plan</h3><p class="tl__d">Research, objectives, approvals needed.</p></div>
+      <div class="tl__phase step"><div class="tl__dot"></div><p class="tl__when">Weeks 3 to 4</p><h3>Produce</h3><p class="tl__d">Content in English and French, accessibility checks.</p></div>
+      <div class="tl__phase step"><div class="tl__dot"></div><p class="tl__when">Weeks 5 to 8</p><h3>Publish</h3><p class="tl__d">Launch, monitor and respond.</p></div>
+      <div class="tl__phase step"><div class="tl__dot"></div><p class="tl__when">Week 9</p><h3>Report</h3><p class="tl__d">Results against objectives, lessons learned.</p></div>
+    </div>
+  </div>
+  <span class="ph">Template · placeholder content</span>
+  <aside class="notes">Timeline layout. Each phase appears on a click.</aside>
+</section>
+
+<!-- 12. Trend chart -->
+<section class="slide" data-section="Measuring results">
+  <header class="head"><h2 class="title">How results will be tracked over time</h2></header>
+  <div class="body">
+    <div class="cols cols--wide">
+      <div class="chartbox">
+        <p class="chart__t">Measure by month (sample data)</p>
+        <div class="chart" data-chart='{"type":"line","title":"Measure by month, sample data","categoryLabel":"Month","categories":["Jan","Feb","Mar","Apr","May","Jun"],"series":[{"name":"Series A","values":[120,180,260,310,420,560]},{"name":"Series B","values":[90,110,150,170,210,240]}]}'></div>
+        <p class="src">Sample data for layout only. Replace with sourced data and name the source here.</p>
+      </div>
+      <div class="stack">
+        <div class="card step"><p class="k">Indicator</p><h3>What we will measure</h3><p>The indicator, its target and where the data comes from.</p></div>
+        <div class="card step"><p class="k">Review</p><h3>When we will review it</h3><p>Reporting cadence and who sees the results.</p></div>
+      </div>
+    </div>
+  </div>
+  <span class="ph">Template · sample data</span>
+  <aside class="notes">Line chart draws itself. Hover to read values by month.</aside>
+</section>
+
+<!-- 13. Risks -->
+<section class="slide" data-section="Plan and timeline">
+  <header class="head"><h2 class="title">Risks and how they will be managed</h2></header>
+  <div class="body">
+    <div class="risk">
+      <p class="k risk__h">Risk</p><p class="k risk__h">Mitigation</p>
+      <p class="risk__c step" data-step="1">A risk to the plan, stated plainly.</p><p class="risk__c step" data-step="1">What will be done to prevent or respond to it.</p>
+      <p class="risk__c step" data-step="2">A risk to the plan, stated plainly.</p><p class="risk__c step" data-step="2">What will be done to prevent or respond to it.</p>
+      <p class="risk__c step" data-step="3">A risk to the plan, stated plainly.</p><p class="risk__c step" data-step="3">What will be done to prevent or respond to it.</p>
+    </div>
+  </div>
+  <span class="ph">Template · placeholder content</span>
+  <aside class="notes">Each click shows a risk together with its mitigation.</aside>
+</section>
+
+<!-- 14. Key message -->
+<section class="slide slide--tint" data-master="off" data-label="Key message">
+  <div class="statement">
+    <div class="statement__rule enter"></div>
+    <p class="statement__t enter" style="--i:1">The single most important message of the presentation, in one sentence.</p>
+    <p class="statement__d enter" style="--i:3">A supporting line that connects it to the role.</p>
+  </div>
+  <span class="ph">Template · placeholder content</span>
+  <aside class="notes">Pause here. Say the key message once, slowly.</aside>
+</section>
+
+<!-- 15. Closing -->
+<section class="slide slide--dark" data-master="off" data-label="Thank you">
+  <div class="cover">
+    <div class="cover__rule enter"></div>
+    <h2 class="cover__t enter" style="--i:1">Thank you</h2>
+    <p class="cover__s enter" style="--i:2">I would be glad to answer your questions.</p>
+  </div>
+  <div class="cover__meta enter" style="--i:4">
+    <p><strong>Zikang Deng</strong></p>
+    <p>zikang.deng@icloud.com · zikangdeng.com</p>
+  </div>
+  <span class="ph">Template · placeholder content</span>
+  <aside class="notes">Close and invite questions.</aside>
+</section>

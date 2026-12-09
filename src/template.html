@@ -1,0 +1,881 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%231A1A1A'/%3E%3Crect x='6' y='20' width='20' height='5' fill='%2339B54A'/%3E%3C/svg%3E">
+<title>{{pageTitle}}</title>
+<style>
+/*__FONTS__*/
+</style>
+<style>
+/* Design plan
+   Look: Ontario Design System tokens (greyscale, system and accent colours, Raleway Modified + Open Sans).
+   Layout: a responsive gate first; then one 1280x720 stage scaled to fit the window, slides swapped in place like PowerPoint.
+   No Ontario logo or wordmark: this is a candidate's presentation, not a government page. */
+:root{
+  --black:#1A1A1A; --white:#FFFFFF; --g5:#F2F2F2; --g20:#CCCCCC; --g40:#999999; --g60:#666666; --g70:#4D4D4D;
+  --link:#0066CC; --link-hover:#00478F; --link-active:#002142; --focus:#009ADB;
+  --alert:#CD0000; --warning:#FFD440; --warning-light:#FEF6DC;
+  --accent:#2B8737; --accent-main:#39B54A; --accent-light:#D1EFD4;
+  --s1:#0369AC; --s2:#C64A1C; --s3:#92278F; --s4:#2B8737;
+  --font-display:"Raleway Modified","Open Sans","Helvetica Neue",Helvetica,Arial,sans-serif;
+  --font-body:"Open Sans","Helvetica Neue",Helvetica,Arial,sans-serif;
+  color-scheme:light;
+}
+*,*::before,*::after{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--white);color:var(--black);font:400 18px/1.6 var(--font-body);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+button,input{font:inherit;color:inherit}
+[hidden]{display:none!important}
+:focus-visible{outline:4px solid var(--focus);outline-offset:2px}
+.sr-only{position:absolute!important;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+
+/* ---------- Gate ---------- */
+.gate{min-height:100%;display:flex;flex-direction:column;background:var(--white)}
+.gate__band{background:var(--black);color:var(--white);padding:16px 32px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px 24px;font:700 16px/1.4 var(--font-display);letter-spacing:.02em}
+.gate__band span:last-child{font:400 15px/1.5 var(--font-body);color:var(--g20);letter-spacing:0}
+.gate__main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:72px;align-items:center;width:100%;max-width:1160px;margin:0 auto;padding:48px 32px 64px}
+.gate__rule{width:72px;height:8px;background:var(--accent);margin-bottom:28px}
+.gate__kicker{margin:0 0 14px;font:700 15px/1.3 var(--font-body);letter-spacing:.1em;text-transform:uppercase;color:var(--g70)}
+.gate h1{margin:0 0 18px;font:700 clamp(32px,4.6vw,54px)/1.12 var(--font-display);letter-spacing:.01em;text-wrap:balance}
+.gate__org{margin:0 0 32px;font-size:20px;line-height:1.5;color:var(--g70)}
+.gate__lead{margin:0 0 6px;max-width:32em}
+.gate__by{margin:0;color:var(--g70)}
+.cal{width:372px;max-width:100%;background:var(--white);border:1px solid var(--g20);border-radius:4px;padding:22px 22px 24px}
+.cal__title{margin:0 0 4px;font:700 20px/1.3 var(--font-display);letter-spacing:.01em}
+.cal__hint{margin:0 0 14px;font-size:15px;line-height:1.5;color:var(--g70)}
+.cal__nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.cal__month{margin:0;font:600 17px/1 var(--font-body)}
+.cal__btn{width:40px;height:40px;display:grid;place-items:center;border:0;border-radius:4px;background:none;color:var(--g70);cursor:pointer}
+.cal__btn:hover{background:var(--g5);color:var(--black)}
+.cal__dow,.cal__grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
+.cal__dow span{padding:8px 0;text-align:center;font-size:14px;line-height:1;color:var(--g60)}
+.day{position:relative;aspect-ratio:1;min-width:0;border:0;border-radius:4px;background:none;color:var(--black);font:400 16px/1 var(--font-body);font-variant-numeric:tabular-nums;cursor:pointer}
+.day:hover{background:var(--g5)}
+.day.is-out{color:var(--g60)}
+.day.is-today::after{content:"";position:absolute;left:50%;bottom:6px;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:currentColor}
+.day.is-selected{background:var(--black);color:var(--white);font-weight:700}
+.cal__time{display:flex;align-items:center;gap:14px;margin-top:14px;padding-top:16px;border-top:1px solid var(--g20)}
+.cal__time label{font-size:16px;font-weight:600;white-space:nowrap}
+.timefield{position:relative;flex:1;min-width:0}
+.timefield svg{position:absolute;left:12px;top:50%;margin-top:-9px;color:var(--g70);pointer-events:none}
+.timefield input{width:100%;height:46px;padding:0 10px 0 40px;border:2px solid var(--black);border-radius:4px;background:var(--white);font-size:17px;font-variant-numeric:tabular-nums}
+.timefield input::-webkit-calendar-picker-indicator{display:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:10px 24px;border:2px solid transparent;border-radius:4px;background:var(--link);color:var(--white);font:600 18px/1.2 var(--font-body);cursor:pointer}
+.btn:hover{background:var(--link-hover)}
+.btn:active{background:var(--link-active)}
+.btn[disabled]{opacity:.6;cursor:progress}
+.cal .btn{width:100%;margin-top:18px}
+.cal__error{display:flex;gap:10px;align-items:flex-start;margin:14px 0 0;padding:10px 12px;border-left:4px solid var(--alert);background:#FCEFF0;color:var(--black);font-size:15px;line-height:1.5}
+.cal__error strong{color:var(--alert)}
+.cal.is-wrong{animation:shake .36s ease}
+@keyframes shake{20%{transform:translateX(-7px)}45%{transform:translateX(6px)}70%{transform:translateX(-4px)}100%{transform:none}}
+@media (max-width:900px){
+  .gate__main{grid-template-columns:minmax(0,1fr);gap:36px;align-items:start;padding:36px 20px 48px}
+  .gate__band{padding:14px 20px}
+  .cal{width:100%;max-width:420px}
+}
+
+/* ---------- Presentation shell ---------- */
+.app{position:fixed;inset:0;background:#000;--bar-h:52px}
+.viewport{position:absolute;inset:0 0 var(--bar-h) 0;overflow:hidden;background:var(--black);touch-action:pan-y}
+.app.is-full .viewport{bottom:0}
+.stage:focus{outline:none}
+.stage{position:absolute;left:50%;top:50%;width:1280px;height:720px;margin:-360px 0 0 -640px;background:var(--white);transform:scale(var(--scale,1));transform-origin:50% 50%;cursor:default}
+.bar{position:absolute;left:0;right:0;bottom:0;height:var(--bar-h);display:flex;align-items:center;gap:4px;padding:0 12px;background:#000;color:var(--white);z-index:3}
+.bar__btn{height:38px;min-width:38px;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0 10px;border:0;border-radius:4px;background:none;color:var(--white);font:600 14px/1 var(--font-body);cursor:pointer;white-space:nowrap}
+.bar__btn:hover{background:#333}
+.bar__btn[disabled]{opacity:.45;cursor:default}
+.bar__btn[disabled]:hover{background:none}
+.bar__count{min-width:72px;text-align:center;font:600 14px/1 var(--font-body);font-variant-numeric:tabular-nums}
+.bar__label{margin-left:12px;color:var(--g20);font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.bar__gap{flex:1;min-width:8px}
+.bar__status{font-size:14px;color:var(--g20);white-space:nowrap;margin-right:6px}
+.progress{position:absolute;left:0;bottom:var(--bar-h);height:4px;width:0;background:var(--accent-main);z-index:3;transition:width .3s ease}
+.app.is-full .progress{bottom:0}
+.app.is-full .bar{opacity:0;transform:translateY(100%);transition:opacity .2s ease,transform .2s ease}
+.app.is-full.is-awake .bar,.app.is-full .bar:focus-within{opacity:1;transform:none}
+.app.is-full:not(.is-awake) .stage{cursor:none}
+@media (max-width:860px){.bar__txt,.bar__label{display:none}}
+.overview{position:absolute;inset:0;z-index:5;overflow:auto;padding:28px 32px 40px;background:var(--black);color:var(--white)}
+.overview__head{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:22px}
+.overview__head h2{margin:0;font:700 24px/1.2 var(--font-display)}
+.overview__grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:22px}
+.thumb{box-shadow:0 0 0 1px var(--g70);position:relative;display:block;width:100%;aspect-ratio:16/9;padding:0;border:0;border-radius:2px;background:var(--white);overflow:hidden;cursor:pointer}
+.thumb.is-current{outline:4px solid var(--accent-main);outline-offset:3px}
+.thumb__in{position:absolute;left:0;top:0;width:1280px;height:720px;transform-origin:0 0;pointer-events:none;text-align:left}
+.thumb__n{position:absolute;left:6px;bottom:6px;padding:4px 7px;border-radius:2px;background:#000;color:var(--white);font:600 12px/1 var(--font-body)}
+#export-root{position:fixed;left:-20000px;top:0;width:1280px;height:720px;overflow:hidden;visibility:hidden;pointer-events:none}
+#export-root .slide{visibility:visible}
+
+/* ---------- Slide master ---------- */
+.slide{position:absolute;inset:0;display:flex;flex-direction:column;overflow:hidden;background:var(--white);color:var(--black);font:400 22px/1.5 var(--font-body);opacity:0;visibility:hidden;transition:opacity .4s ease,visibility 0s linear .4s}
+.slide.is-active{opacity:1;visibility:visible;transition:opacity .4s ease}
+.slide :where(p,h1,h2,h3,ul,ol,figure,table){margin:0}
+.slide a{color:var(--link)}
+.notes{display:none}
+.topband{flex:none;height:12px;background:var(--black)}
+.head{flex:none;padding:38px 72px 0}
+.tagrow{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.tagbar{flex:none;width:36px;height:6px;background:var(--accent)}
+.tag{font:700 15px/1.2 var(--font-body);letter-spacing:.1em;text-transform:uppercase;color:var(--g70)}
+.title{max-width:1010px;font:700 40px/1.2 var(--font-display);letter-spacing:.01em;text-wrap:balance}
+.body{flex:1;min-height:0;display:flex;flex-direction:column;gap:22px;padding:28px 72px 0}
+.foot{flex:none;height:52px;margin:0 72px;display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--g20);font-size:14px;line-height:1.2;color:var(--g60)}
+.foot__r{display:flex;align-items:center;gap:22px}
+.foot__n{font-weight:700;color:var(--black);font-variant-numeric:tabular-nums}
+.ph{position:absolute;top:34px;right:72px;padding:7px 10px;border-radius:2px;background:var(--warning);color:var(--black);font:700 12px/1 var(--font-body);letter-spacing:.08em;text-transform:uppercase}
+
+/* Steps (click to reveal) and entrance motion */
+.step{opacity:0;transform:translateY(14px);transition:opacity .45s ease,transform .5s cubic-bezier(.2,.7,.2,1)}
+.step.is-on{opacity:1;transform:none}
+.slide.is-in .enter{animation:rise .6s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--i,0) * 90ms + 120ms)}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.static,.static *{transition:none!important;animation:none!important}
+.static.slide,.static .slide{opacity:1!important;visibility:visible!important}
+.static .step{opacity:1!important;transform:none!important}
+
+/* ---------- Slide components ---------- */
+.lead{max-width:920px;font-size:26px;line-height:1.45}
+.points{list-style:none;padding:0;display:flex;flex-direction:column;gap:14px}
+.points li{position:relative;padding-left:32px}
+.points li::before{content:"";position:absolute;left:0;top:.52em;width:12px;height:12px;background:var(--accent)}
+.cols{display:grid;gap:32px;align-items:start}
+.cols--2{grid-template-columns:1fr 1fr}
+.cols--3{grid-template-columns:repeat(3,1fr)}
+.cols--wide{grid-template-columns:1.4fr 1fr}
+.stack{display:flex;flex-direction:column;gap:20px}
+.card{display:flex;flex-direction:column;gap:10px;padding:22px 26px 26px;background:var(--g5);border-top:8px solid var(--accent)}
+.card h3,.pillar h3,.tl h3{font:700 24px/1.25 var(--font-display);letter-spacing:.01em}
+.card p,.pillar p{font-size:19px;line-height:1.5}
+.k{font:700 14px/1.2 var(--font-body);letter-spacing:.1em;text-transform:uppercase;color:var(--g70)}
+.callout{display:flex;flex-direction:column;gap:8px;padding:22px 26px 24px;background:var(--accent-light);border-left:8px solid var(--accent)}
+.callout p{font-size:21px;line-height:1.5}
+.src{font-size:15px;line-height:1.4;color:var(--g60)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:32px}
+.stat{display:flex;flex-direction:column;gap:6px;padding-top:18px;border-top:8px solid var(--black)}
+.stat__v{font:700 78px/1.05 var(--font-display)}
+.stat__l{font-size:22px;font-weight:600;line-height:1.35}
+.stat__n{font-size:17px;line-height:1.45;color:var(--g70)}
+.agenda{display:flex;flex-direction:column}
+.agenda__row{display:grid;grid-template-columns:76px 330px 1fr;align-items:baseline;gap:16px;padding:17px 0;border-bottom:1px solid var(--g20)}
+.agenda__n{font:700 30px/1.1 var(--font-display);color:var(--accent)}
+.agenda__t{font:700 26px/1.2 var(--font-display);letter-spacing:.01em}
+.agenda__d{font-size:20px;line-height:1.4;color:var(--g70)}
+.pillars{display:grid;grid-template-columns:repeat(3,1fr);gap:36px}
+.pillar{display:flex;flex-direction:column;gap:10px}
+.pillar__icon{width:76px;height:76px;margin-bottom:8px;display:flex;align-items:center;justify-content:center;border-radius:50%;background:var(--accent);color:var(--white)}
+.tbl{width:100%;border-collapse:collapse;font-size:20px;line-height:1.4}
+.tbl th{padding:0 18px 10px 0;border-bottom:3px solid var(--black);text-align:left;font:700 14px/1.2 var(--font-body);letter-spacing:.1em;text-transform:uppercase;color:var(--g70)}
+.tbl td{padding:15px 18px 15px 0;border-bottom:1px solid var(--g20);vertical-align:top}
+.tbl td:first-child{font-weight:700}
+.tl{position:relative;display:grid;grid-template-columns:repeat(4,1fr);gap:30px;padding-top:44px}
+.tl__track{position:absolute;left:0;right:0;top:9px;height:4px;background:var(--g20)}
+.tl__phase{position:relative;display:flex;flex-direction:column;gap:8px}
+.tl__dot{position:absolute;left:0;top:-44px;width:22px;height:22px;border-radius:50%;background:var(--accent)}
+.tl__when{font:700 14px/1.2 var(--font-body);letter-spacing:.1em;text-transform:uppercase;color:var(--g70)}
+.tl p.tl__d{font-size:18px;line-height:1.5}
+.risk{display:grid;grid-template-columns:1fr 1fr;gap:0 32px}
+.risk__h{padding-bottom:10px;border-bottom:3px solid var(--black)}
+.risk__c{padding:16px 0;border-bottom:1px solid var(--g20);font-size:20px;line-height:1.45}
+/* Full-bleed slides */
+.slide--dark{background:var(--black);color:var(--white)}
+.slide--section{background:var(--accent);color:var(--white)}
+.slide--tint{background:var(--accent-light)}
+.cover{flex:1;display:flex;flex-direction:column;justify-content:center;padding:40px 96px 0}
+.cover__rule{width:96px;height:10px;margin-bottom:34px;background:var(--accent-main)}
+.cover__k{margin-bottom:18px;font:700 17px/1.2 var(--font-body);letter-spacing:.12em;text-transform:uppercase;color:var(--g20)}
+.cover__t{max-width:1020px;font:700 66px/1.08 var(--font-display);letter-spacing:.005em;text-wrap:balance}
+.cover__s{max-width:880px;margin-top:26px;font-size:24px;line-height:1.45;color:var(--g20)}
+.cover__meta{flex:none;display:flex;justify-content:space-between;align-items:flex-end;padding:0 96px 54px;font-size:20px;line-height:1.4}
+.cover__meta p:last-child{color:var(--g20)}
+.sec{flex:1;display:flex;flex-direction:column;justify-content:center;padding:0 96px}
+.sec__n{font:700 150px/1 var(--font-display)}
+.sec__rule{width:96px;height:10px;margin:22px 0 26px;background:var(--white)}
+.sec__t{font:700 58px/1.1 var(--font-display);letter-spacing:.005em}
+.sec__d{max-width:820px;margin-top:16px;font-size:24px;line-height:1.45}
+.statement{flex:1;display:flex;flex-direction:column;justify-content:center;gap:24px;padding:0 96px}
+.statement__rule{width:96px;height:10px;background:var(--accent)}
+.statement__t{max-width:1000px;font:700 50px/1.18 var(--font-display);letter-spacing:.005em;text-wrap:balance}
+.statement__d{max-width:820px;font-size:24px;line-height:1.45}
+
+/* ---------- Charts ---------- */
+.chartbox{display:flex;flex-direction:column;gap:10px}
+.chart__t{font-size:20px;font-weight:700;line-height:1.3}
+.chart{position:relative;width:100%;height:330px}
+.chart svg{display:block;overflow:visible}
+.chart text{font-family:var(--font-body);font-size:15px;fill:var(--g70)}
+.chart .val{font-weight:700;fill:var(--black)}
+.chart .grid{stroke:var(--g20);stroke-width:1}
+.chart .base{stroke:var(--g60);stroke-width:1}
+.chart .mark{transform-box:fill-box;transform-origin:50% 100%;transform:scaleY(0)}
+.chart .mark--h{transform-origin:0 50%;transform:scaleX(0)}
+.chart .fade{opacity:0}
+.chart .line{fill:none;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:var(--len);stroke-dashoffset:var(--len)}
+.slide.is-in .chart .mark{transform:none;transition:transform .9s cubic-bezier(.2,.7,.2,1);transition-delay:calc(var(--i,0) * 80ms + 250ms)}
+.slide.is-in .chart .fade{opacity:1;transition:opacity .4s ease;transition-delay:calc(var(--i,0) * 80ms + 900ms)}
+.slide.is-in .chart .line{stroke-dashoffset:0;transition:stroke-dashoffset 1.3s ease .25s}
+.static .chart .mark{transform:none!important}
+.static .chart .fade{opacity:1!important}
+.static .chart .line{stroke-dashoffset:0!important}
+.chart .hit{fill:transparent}
+.chart .cross{stroke:var(--g60);stroke-width:1;opacity:0}
+.legend{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:16px;line-height:1.3;color:var(--g70)}
+.legend span{display:inline-flex;align-items:center;gap:8px}
+.legend i{width:14px;height:14px;border-radius:2px;flex:none}
+.tip{position:absolute;z-index:2;display:none;min-width:120px;padding:8px 12px;border-radius:4px;background:var(--black);color:var(--white);font-size:15px;line-height:1.45;pointer-events:none;white-space:nowrap;transform:translate(-50%,calc(-100% - 12px))}
+.tip b{font-weight:700}
+.tip i{display:inline-block;width:10px;height:10px;margin-right:8px;border-radius:2px}
+
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* Print or save as PDF: one slide per page */
+@media print{
+  @page{size:1280px 720px;margin:0}
+  html,body{height:auto;background:#fff}
+  .gate,.bar,.progress,.overview,#export-root{display:none!important}
+  .app,.viewport{position:static;inset:auto;background:none;overflow:visible}
+  .stage{position:static;margin:0;transform:none;height:auto}
+  .slide{position:relative;inset:auto;width:1280px;height:720px;opacity:1!important;visibility:visible!important;break-after:page;page-break-after:always}
+  .slide:last-child{break-after:auto;page-break-after:auto}
+  .step{opacity:1!important;transform:none!important}
+  .chart .mark{transform:none!important}
+  .chart .fade{opacity:1!important}
+  .chart .line{stroke-dashoffset:0!important}
+  *{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+
+<main class="gate" id="gate">
+  <div class="gate__band"><span>{{presenter}}</span><span>Interview presentation · Job ID {{jobId}}</span></div>
+  <div class="gate__main">
+    <div>
+      <div class="gate__rule"></div>
+      <p class="gate__kicker">Interview presentation</p>
+      <h1>{{job}}</h1>
+      <p class="gate__org">{{org}} · Job ID {{jobId}}</p>
+      <p class="gate__lead">This presentation is protected. Select the interview date and time to open it.</p>
+      <p class="gate__by">Presented by {{presenter}}</p>
+    </div>
+    <form class="cal" id="cal" novalidate>
+      <h2 class="cal__title">Interview date and time</h2>
+      <p class="cal__hint" id="cal-hint">Use the date and time on the interview invitation.</p>
+      <div class="cal__nav">
+        <button type="button" class="cal__btn" id="cal-prev" aria-label="Previous month"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4 6 9l5 5"/></svg></button>
+        <p class="cal__month" id="cal-month" aria-live="polite"></p>
+        <button type="button" class="cal__btn" id="cal-next" aria-label="Next month"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 4 5 5-5 5"/></svg></button>
+      </div>
+      <div class="cal__dow" aria-hidden="true"><span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span></div>
+      <div class="cal__grid" id="cal-grid" role="group" aria-label="Interview date" aria-describedby="cal-hint"></div>
+      <div class="cal__time">
+        <label for="cal-time">Enter time</label>
+        <div class="timefield">
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="9" r="7"/><path d="M9 5v4l2.5 2"/></svg>
+          <input type="time" id="cal-time" value="12:00" step="60" required>
+        </div>
+      </div>
+      <button type="submit" class="btn" id="cal-go">View presentation</button>
+      <p class="cal__error" id="cal-error" role="alert" hidden></p>
+    </form>
+  </div>
+</main>
+
+<div class="app" id="app" hidden>
+  <div class="viewport" id="viewport">
+    <div class="stage" id="stage"></div>
+  </div>
+  <div class="progress" id="progress"></div>
+  <nav class="bar" id="bar" aria-label="Presentation controls">
+    <button type="button" class="bar__btn" id="b-prev" aria-label="Previous" title="Previous (Left arrow)"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4 6 9l5 5"/></svg></button>
+    <span class="bar__count" id="b-count" aria-hidden="true"></span>
+    <button type="button" class="bar__btn" id="b-next" aria-label="Next" title="Next (Right arrow or Space)"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 4 5 5-5 5"/></svg></button>
+    <span class="bar__label" id="b-label"></span>
+    <span class="bar__gap"></span>
+    <span class="bar__status" id="b-status" role="status"></span>
+    <button type="button" class="bar__btn" id="b-over" title="All slides (G)"><svg width="18" height="18" viewBox="0 0 18 18" fill="currentColor" aria-hidden="true"><rect x="2" y="2" width="6" height="6" rx="1"/><rect x="10" y="2" width="6" height="6" rx="1"/><rect x="2" y="10" width="6" height="6" rx="1"/><rect x="10" y="10" width="6" height="6" rx="1"/></svg><span class="bar__txt">All slides</span></button>
+    <button type="button" class="bar__btn" id="b-full" title="Full screen (F)"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7V3h4M11 3h4v4M15 11v4h-4M7 15H3v-4"/></svg><span class="bar__txt">Full screen</span></button>
+    <button type="button" class="bar__btn" id="b-pptx" title="Download as an editable PowerPoint file"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3v8M5.5 8 9 11.5 12.5 8M3 15h12"/></svg><span class="bar__txt">Download PowerPoint</span></button>
+    <button type="button" class="bar__btn" id="b-pdf" title="Print, or save as PDF"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7V3h8v4M5 13H3V8h12v5h-2M5 11h8v4H5z"/></svg><span class="bar__txt">Print or PDF</span></button>
+  </nav>
+  <div class="overview" id="overview" hidden>
+    <div class="overview__head"><h2>All slides</h2><button type="button" class="bar__btn" id="b-over-close">Close (Esc)</button></div>
+    <div class="overview__grid" id="overview-grid"></div>
+  </div>
+  <div class="sr-only" id="live" aria-live="polite"></div>
+</div>
+<div id="export-root" aria-hidden="true"></div>
+
+<script id="payload" type="application/json">/*__PAYLOAD__*/</script>
+<script id="deck-config" type="application/json">/*__CONFIG__*/</script>
+<script>
+(() => {
+'use strict';
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const CFG = JSON.parse($('#deck-config').textContent);
+const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+const store = {
+  get(k) { try { return sessionStorage.getItem(k); } catch { return null; } },
+  set(k, v) { try { sessionStorage.setItem(k, v); } catch {} }
+};
+
+/* ================= Gate: pick the interview date and time ================= */
+const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+const pad = n => String(n).padStart(2, '0');
+const iso = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const today = new Date();
+const cal = { view: new Date(today.getFullYear(), today.getMonth(), 1), selected: null, focus: iso(today) };
+const grid = $('#cal-grid');
+
+function drawCal(moveFocus) {
+  const y = cal.view.getFullYear(), m = cal.view.getMonth();
+  $('#cal-month').textContent = `${MONTHS[m]} ${y}`;
+  const start = new Date(y, m, 1 - new Date(y, m, 1).getDay());
+  grid.textContent = '';
+  for (let i = 0; i < 42; i++) {
+    const d = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i);
+    const key = iso(d), b = document.createElement('button');
+    b.type = 'button'; b.className = 'day'; b.textContent = d.getDate(); b.dataset.date = key;
+    if (d.getMonth() !== m) b.classList.add('is-out');
+    if (key === iso(today)) b.classList.add('is-today');
+    const on = key === cal.selected;
+    if (on) b.classList.add('is-selected');
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    b.setAttribute('aria-label', d.toLocaleDateString('en-CA', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }) + (key === iso(today) ? ', today' : ''));
+    b.tabIndex = key === cal.focus ? 0 : -1;
+    grid.append(b);
+  }
+  if (!$('.day[tabindex="0"]', grid)) $('.day:not(.is-out)', grid).tabIndex = 0;
+  if (moveFocus) { const t = $(`.day[data-date="${cal.focus}"]`, grid); if (t) t.focus(); }
+}
+function parseKey(k) { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d); }
+function focusDate(d) { cal.focus = iso(d); cal.view = new Date(d.getFullYear(), d.getMonth(), 1); drawCal(true); }
+grid.addEventListener('click', e => {
+  const b = e.target.closest('.day'); if (!b) return;
+  cal.selected = cal.focus = b.dataset.date;
+  const d = parseKey(b.dataset.date); cal.view = new Date(d.getFullYear(), d.getMonth(), 1);
+  drawCal(true); gateError('');
+});
+grid.addEventListener('keydown', e => {
+  const b = e.target.closest('.day'); if (!b) return;
+  const d = parseKey(b.dataset.date);
+  const move = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }[e.key];
+  if (move) d.setDate(d.getDate() + move);
+  else if (e.key === 'PageUp') d.setMonth(d.getMonth() - 1);
+  else if (e.key === 'PageDown') d.setMonth(d.getMonth() + 1);
+  else if (e.key === 'Home') d.setDate(d.getDate() - d.getDay());
+  else if (e.key === 'End') d.setDate(d.getDate() + 6 - d.getDay());
+  else return;
+  e.preventDefault(); focusDate(d);
+});
+$('#cal-prev').addEventListener('click', () => { cal.view.setMonth(cal.view.getMonth() - 1); drawCal(); });
+$('#cal-next').addEventListener('click', () => { cal.view.setMonth(cal.view.getMonth() + 1); drawCal(); });
+drawCal();
+
+function gateError(msg) {
+  const el = $('#cal-error');
+  if (!msg) { el.hidden = true; el.textContent = ''; return; }
+  el.textContent = ''; const s = document.createElement('strong'); s.textContent = 'Error:'; el.append(s, ' ' + msg); el.hidden = false;
+  const c = $('#cal'); c.classList.remove('is-wrong'); void c.offsetWidth; c.classList.add('is-wrong');
+}
+
+const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+async function decryptDeck(pass) {
+  const P = JSON.parse($('#payload').textContent);
+  const material = await crypto.subtle.importKey('raw', new TextEncoder().encode(pass), 'PBKDF2', false, ['deriveKey']);
+  const key = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt: b64(P.s), iterations: P.i, hash: 'SHA-256' }, material, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+  const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64(P.v) }, key, b64(P.c));
+  return new TextDecoder().decode(plain);
+}
+async function unlock(pass, quiet) {
+  if (!(window.crypto && crypto.subtle)) { if (!quiet) gateError('This page needs a secure (https) connection to open.'); return false; }
+  let html;
+  try { html = await decryptDeck(pass); } catch { return false; }
+  store.set('deck.unlock', pass);
+  $('#gate').hidden = true; $('#app').hidden = false;
+  startDeck(html);
+  return true;
+}
+$('#cal').addEventListener('submit', async e => {
+  e.preventDefault();
+  const time = $('#cal-time').value;
+  if (!cal.selected) return gateError('Select the interview date.');
+  if (!time) return gateError('Enter the interview time.');
+  const go = $('#cal-go'); go.disabled = true; go.textContent = 'Checking…';
+  const ok = await unlock(`${cal.selected}T${time.slice(0, 5)}`);
+  go.disabled = false; go.textContent = 'View presentation';
+  if (!ok && !$('#gate').hidden && $('#cal-error').hidden) gateError('That date and time do not match the interview. Check the invitation and try again.');
+});
+const saved = store.get('deck.unlock');
+if (saved) unlock(saved, true);
+
+/* ================= Deck engine ================= */
+const stage = $('#stage'), app = $('#app'), viewport = $('#viewport');
+const deck = { slides: [], i: 0, ready: false };
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+
+function startDeck(html) {
+  stage.innerHTML = html;                       // content is authored by the deck owner and authenticated by AES-GCM
+  deck.slides = $$('.slide', stage);
+  const n = deck.slides.length;
+  deck.slides.forEach((s, i) => {
+    const label = s.dataset.label || ($('.title', s) || $('h1,h2', s) || {}).textContent || '';
+    s.dataset.label = label.trim();
+    s.setAttribute('role', 'group'); s.setAttribute('aria-roledescription', 'slide');
+    s.setAttribute('aria-label', `Slide ${i + 1} of ${n}: ${s.dataset.label}`);
+    if (s.dataset.master !== 'off') {
+      s.prepend(el('div', 'topband'));
+      const head = $('.head', s);
+      if (head && s.dataset.section) { const row = el('div', 'tagrow'); row.append(el('span', 'tagbar'), el('p', 'tag', s.dataset.section)); head.prepend(row); }
+      const foot = el('div', 'foot'), r = el('span', 'foot__r');
+      r.append(el('span', '', CFG.presenter), el('span', 'foot__n', `${i + 1} / ${n}`));
+      foot.append(el('span', '', `${CFG.job} · Job ID ${CFG.jobId}`), r);
+      s.append(foot);
+    }
+    const groups = new Map();
+    $$('.step', s).forEach((e, k) => { const key = e.dataset.step ? +e.dataset.step : 1000 + k; (groups.get(key) || groups.set(key, []).get(key)).push(e); });
+    s._steps = [...groups.entries()].sort((a, b) => a[0] - b[0]).map(g => g[1]);
+    s._at = 0;
+    $$('[data-count]', s).forEach(e => { e.dataset.final = e.textContent; });
+    s.setAttribute('aria-hidden', 'true'); s.inert = true;
+  });
+  fit();
+  $$('[data-chart]', stage).forEach(drawChart);
+  deck.ready = true;
+  const fromHash = parseInt(location.hash.slice(1), 10);
+  show(Number.isFinite(fromHash) ? fromHash - 1 : 0);
+  stage.tabIndex = -1; stage.focus({ preventScroll: true });
+}
+
+function fit() {
+  const s = Math.min(viewport.clientWidth / 1280, viewport.clientHeight / 720);
+  stage.style.setProperty('--scale', s > 0 ? s : 1);
+  deck.scale = s > 0 ? s : 1;
+}
+new ResizeObserver(fit).observe(viewport);
+
+function setSteps(s, k) {
+  s._at = k;
+  s._steps.forEach((group, j) => group.forEach(e => {
+    const on = j < k, was = e.classList.contains('is-on');
+    e.classList.toggle('is-on', on);
+    if (on && !was && s.classList.contains('is-active')) $$('[data-count]', e).concat(e.matches('[data-count]') ? [e] : []).forEach(countUp);
+  }));
+}
+function show(i, atEnd) {
+  i = Math.max(0, Math.min(deck.slides.length - 1, i));
+  const prev = deck.slides[deck.i], next = deck.slides[i];
+  if (prev && prev !== next) { prev.classList.remove('is-active', 'is-in'); prev.setAttribute('aria-hidden', 'true'); prev.inert = true; }
+  deck.i = i;
+  next.classList.remove('is-in');
+  setSteps(next, atEnd ? next._steps.length : 0);
+  next.classList.add('is-active'); next.removeAttribute('aria-hidden'); next.inert = false;
+  void next.offsetWidth; next.classList.add('is-in');
+  $$('[data-count]', next).forEach(e => { const st = e.closest('.step'); if (!st || st.classList.contains('is-on')) countUp(e); });
+  ui();
+}
+function next() { const s = deck.slides[deck.i]; if (s._at < s._steps.length) setSteps(s, s._at + 1); else if (deck.i < deck.slides.length - 1) show(deck.i + 1); }
+function prev() { const s = deck.slides[deck.i]; if (s._at > 0) setSteps(s, s._at - 1); else if (deck.i > 0) show(deck.i - 1, true); }
+
+function ui() {
+  const n = deck.slides.length, s = deck.slides[deck.i];
+  $('#b-count').textContent = `${deck.i + 1} / ${n}`;
+  $('#b-label').textContent = s.dataset.label;
+  $('#b-prev').disabled = deck.i === 0 && s._at === 0;
+  $('#b-next').disabled = deck.i === n - 1 && s._at >= s._steps.length;
+  $('#progress').style.width = `${((deck.i + 1) / n) * 100}%`;
+  $('#live').textContent = `Slide ${deck.i + 1} of ${n}: ${s.dataset.label}`;
+  try { history.replaceState(null, '', '#' + (deck.i + 1)); } catch {}
+}
+
+function countUp(e) {
+  const end = parseFloat(e.dataset.count); if (!Number.isFinite(end)) return;
+  cancelAnimationFrame(e._raf);
+  if (reduced()) { e.textContent = e.dataset.final; return; }
+  const dec = +(e.dataset.decimals || 0), pre = e.dataset.prefix || '', suf = e.dataset.suffix || '';
+  const fmt = new Intl.NumberFormat('en-CA', { minimumFractionDigits: dec, maximumFractionDigits: dec });
+  const t0 = performance.now(), dur = 1100;
+  const tick = t => {
+    const p = Math.min(1, (t - t0) / dur);
+    e.textContent = p < 1 ? pre + fmt.format(end * (1 - Math.pow(1 - p, 3))) + suf : e.dataset.final;
+    if (p < 1) e._raf = requestAnimationFrame(tick);
+  };
+  e._raf = requestAnimationFrame(tick);
+}
+
+/* Input: keys, click, swipe */
+let digits = '', digitTimer;
+document.addEventListener('keydown', e => {
+  if (!deck.ready || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.target.closest && e.target.closest('input,textarea,select')) return;
+  const over = !$('#overview').hidden;
+  if (e.key === 'Escape') { if (over) closeOverview(); return; }
+  if (e.key === 'g' || e.key === 'G') { over ? closeOverview() : openOverview(); return; }
+  if (over) return;
+  const onControl = e.target.closest && e.target.closest('button,a');
+  if (/^\d$/.test(e.key)) { digits += e.key; clearTimeout(digitTimer); digitTimer = setTimeout(() => { digits = ''; }, 1500); return; }
+  if (e.key === 'Enter' && digits) { show(parseInt(digits, 10) - 1); digits = ''; e.preventDefault(); return; }
+  switch (e.key) {
+    case 'ArrowRight': case 'ArrowDown': case 'PageDown': next(); break;
+    case ' ': case 'Enter': if (onControl) return; next(); break;
+    case 'ArrowLeft': case 'ArrowUp': case 'PageUp': case 'Backspace': prev(); break;
+    case 'Home': show(0); break;
+    case 'End': show(deck.slides.length - 1, true); break;
+    case 'f': case 'F': toggleFull(); break;
+    default: return;
+  }
+  e.preventDefault();
+});
+let swiped = false, down = null;
+viewport.addEventListener('pointerdown', e => { down = { x: e.clientX, y: e.clientY }; swiped = false; });
+viewport.addEventListener('pointerup', e => {
+  if (!down) return; const dx = e.clientX - down.x, dy = e.clientY - down.y; down = null;
+  if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) { swiped = true; setTimeout(() => { swiped = false; }, 350); dx < 0 ? next() : prev(); }
+});
+stage.addEventListener('click', e => { if (swiped) { swiped = false; return; } if (e.target.closest('a,button')) return; next(); });
+$('#bar').addEventListener('click', e => { if (e.detail > 0) stage.focus({ preventScroll: true }); });
+$('#b-prev').addEventListener('click', prev);
+$('#b-next').addEventListener('click', next);
+window.addEventListener('hashchange', () => { const k = parseInt(location.hash.slice(1), 10); if (deck.ready && Number.isFinite(k) && k - 1 !== deck.i) show(k - 1); });
+
+/* Full screen */
+function toggleFull() {
+  if (document.fullscreenElement) document.exitFullscreen();
+  else if (app.requestFullscreen) app.requestFullscreen().catch(() => {});
+}
+$('#b-full').addEventListener('click', toggleFull);
+document.addEventListener('fullscreenchange', () => { app.classList.toggle('is-full', !!document.fullscreenElement); wake(); });
+let sleepTimer;
+function wake() { app.classList.add('is-awake'); clearTimeout(sleepTimer); sleepTimer = setTimeout(() => app.classList.remove('is-awake'), 2200); }
+app.addEventListener('pointermove', wake);
+
+/* Static copy of a slide: every step shown, final numbers, no motion */
+function staticCopy(s) {
+  const c = s.cloneNode(true);
+  c.removeAttribute('id'); c.removeAttribute('aria-hidden'); c.inert = false;
+  c.classList.add('is-active', 'is-in', 'static');
+  $$('.step', c).forEach(e => e.classList.add('is-on'));
+  $$('[data-count]', c).forEach(e => { e.textContent = e.dataset.final; });
+  $$('.tip', c).forEach(e => e.remove());
+  return c;
+}
+
+/* All slides */
+function openOverview() {
+  const g = $('#overview-grid'); g.textContent = '';
+  deck.slides.forEach((s, i) => {
+    const b = el('button', 'thumb' + (i === deck.i ? ' is-current' : '')); b.type = 'button';
+    b.setAttribute('aria-label', `Go to slide ${i + 1}: ${s.dataset.label}`);
+    const inner = el('span', 'thumb__in'); inner.setAttribute('aria-hidden', 'true'); inner.inert = true; inner.append(staticCopy(s));
+    b.append(inner, el('span', 'thumb__n', String(i + 1)));
+    b.addEventListener('click', () => { closeOverview(); show(i); });
+    g.append(b);
+  });
+  $('#overview').hidden = false;
+  sizeThumbs();
+  ($('.thumb.is-current', g) || $('.thumb', g)).focus();
+}
+function closeOverview() { $('#overview').hidden = true; stage.focus({ preventScroll: true }); }
+function sizeThumbs() { const g = $('#overview-grid'), t = $('.thumb', g); if (!t) return; const w = t.clientWidth; $$('.thumb__in', g).forEach(x => { x.style.transform = `scale(${w / 1280})`; }); }
+window.addEventListener('resize', () => { if (!$('#overview').hidden) sizeThumbs(); });
+$('#b-over').addEventListener('click', openOverview);
+$('#b-over-close').addEventListener('click', closeOverview);
+$('#b-pdf').addEventListener('click', () => window.print());
+
+/* ================= Charts (SVG) ================= */
+const NS = 'http://www.w3.org/2000/svg';
+const SERIES = ['#0369AC', '#C64A1C', '#92278F', '#2B8737'];   // Ontario dark accents, order validated for colour-vision deficiency
+const SINGLE = '#2B8737';
+const svgEl = (tag, attrs, parent, text) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text != null) e.textContent = text; if (parent) parent.append(e); return e; };
+function niceMax(v) { if (!(v > 0)) return 1; const p = Math.pow(10, Math.floor(Math.log10(v))), f = v / p; return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * p; }
+function fmtVal(v, spec) { const d = spec.decimals || 0; return (spec.prefix || '') + new Intl.NumberFormat('en-CA', { minimumFractionDigits: d, maximumFractionDigits: d }).format(v) + (spec.unit || ''); }
+function colours(spec) { return spec.series.map((s, j) => s.color || (spec.series.length === 1 ? SINGLE : SERIES[j % SERIES.length])); }
+
+function drawChart(host) {
+  const spec = JSON.parse(host.dataset.chart);
+  host.textContent = '';
+  const W = host.clientWidth, H = host.clientHeight;
+  const svg = svgEl('svg', { viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: 'img', 'aria-label': spec.title || 'Chart' }, host);
+  const tip = el('div', 'tip'); tip.dataset.export = 'skip'; host.append(tip);
+  const all = spec.series.flatMap(s => s.values), max = spec.max || niceMax(Math.max(...all));
+  const cols = colours(spec);
+  const showTip = (x, y, cat, i) => {
+    tip.textContent = ''; tip.append(el('b', '', cat));
+    spec.series.forEach((s, j) => { const row = el('div'); const sw = el('i'); sw.style.background = cols[j]; row.append(sw, `${spec.series.length > 1 ? s.name + ': ' : ''}${fmtVal(s.values[i], spec)}`); tip.append(row); });
+    tip.style.left = x + 'px'; tip.style.top = y + 'px'; tip.style.display = 'block';
+  };
+  const hideTip = () => { tip.style.display = 'none'; };
+  if (spec.type === 'hbar') hbar(svg, spec, W, H, max, cols, showTip, hideTip);
+  else if (spec.type === 'line') line(svg, spec, W, H, max, cols, showTip, hideTip);
+  else bar(svg, spec, W, H, max, cols, showTip, hideTip);
+  // Table view for screen readers
+  const t = el('table', 'sr-only'); t.dataset.export = 'skip';
+  const hr = el('tr'); hr.append(el('th', '', spec.categoryLabel || 'Category'), ...spec.series.map(s => el('th', '', s.name))); t.append(hr);
+  spec.categories.forEach((c, i) => { const r = el('tr'); r.append(el('th', '', c), ...spec.series.map(s => el('td', '', fmtVal(s.values[i], spec)))); t.append(r); });
+  host.append(t);
+}
+function yAxis(svg, spec, m, pw, ph, max) {
+  const ticks = 4;
+  for (let k = 0; k <= ticks; k++) {
+    const y = m.t + ph - (ph * k) / ticks;
+    svgEl('line', { x1: m.l, x2: m.l + pw, y1: y, y2: y, class: k ? 'grid' : 'base' }, svg);
+    svgEl('text', { x: m.l - 12, y: y + 5, 'text-anchor': 'end' }, svg, fmtVal((max * k) / ticks, spec));
+  }
+}
+function bar(svg, spec, W, H, max, cols, showTip, hideTip) {
+  const m = { t: 30, r: 8, b: 38, l: 62 }, pw = W - m.l - m.r, ph = H - m.t - m.b;
+  yAxis(svg, spec, m, pw, ph, max);
+  const nS = spec.series.length, band = pw / spec.categories.length, bw = Math.min(24, (band * 0.72 - (nS - 1) * 2) / nS), gw = nS * bw + (nS - 1) * 2;
+  spec.categories.forEach((c, i) => {
+    const cx = m.l + band * i + band / 2;
+    spec.series.forEach((s, j) => {
+      const h = Math.max(0, (ph * s.values[i]) / max), x = cx - gw / 2 + j * (bw + 2), y = m.t + ph - h, r = Math.min(4, h, bw / 2);
+      svgEl('path', { d: `M${x},${y + h}V${y + r}Q${x},${y} ${x + r},${y}H${x + bw - r}Q${x + bw},${y} ${x + bw},${y + r}V${y + h}Z`, fill: cols[j], class: 'mark', style: `--i:${i}` }, svg);
+      if (nS === 1) svgEl('text', { x: cx, y: y - 9, 'text-anchor': 'middle', class: 'val fade', style: `--i:${i}` }, svg, fmtVal(s.values[i], spec));
+    });
+    svgEl('text', { x: cx, y: m.t + ph + 26, 'text-anchor': 'middle' }, svg, c);
+    const hit = svgEl('rect', { x: m.l + band * i, y: m.t, width: band, height: ph, class: 'hit' }, svg);
+    const top = m.t + ph - (ph * Math.max(...spec.series.map(s => s.values[i]))) / max;
+    hit.addEventListener('pointerenter', () => showTip(cx, top - (nS === 1 ? 24 : 0), c, i)); hit.addEventListener('pointerleave', hideTip);
+  });
+}
+function hbar(svg, spec, W, H, max, cols, showTip, hideTip) {
+  const m = { t: 6, r: 70, b: 6, l: spec.labelWidth || 190 }, pw = W - m.l - m.r, ph = H - m.t - m.b;
+  const band = ph / spec.categories.length, bw = Math.min(24, band * 0.6), s = spec.series[0];
+  svgEl('line', { x1: m.l, x2: m.l, y1: m.t, y2: m.t + ph, class: 'base' }, svg);
+  spec.categories.forEach((c, i) => {
+    const cy = m.t + band * i + band / 2, w = Math.max(0, (pw * s.values[i]) / max), y = cy - bw / 2, r = Math.min(4, w, bw / 2);
+    svgEl('path', { d: `M${m.l},${y}H${m.l + w - r}Q${m.l + w},${y} ${m.l + w},${y + r}V${y + bw - r}Q${m.l + w},${y + bw} ${m.l + w - r},${y + bw}H${m.l}Z`, fill: cols[0], class: 'mark mark--h', style: `--i:${i}` }, svg);
+    svgEl('text', { x: m.l - 14, y: cy + 5, 'text-anchor': 'end' }, svg, c);
+    svgEl('text', { x: m.l + w + 10, y: cy + 5, class: 'val fade', style: `--i:${i}` }, svg, fmtVal(s.values[i], spec));
+    const hit = svgEl('rect', { x: 0, y: m.t + band * i, width: W, height: band, class: 'hit' }, svg);
+    hit.addEventListener('pointerenter', () => showTip(m.l + w / 2, y, c, i)); hit.addEventListener('pointerleave', hideTip);
+  });
+}
+function line(svg, spec, W, H, max, cols, showTip, hideTip) {
+  const longest = Math.max(...spec.series.map(s => s.name.length));
+  const m = { t: 18, r: Math.min(190, 30 + longest * 8.6), b: 38, l: 62 }, pw = W - m.l - m.r, ph = H - m.t - m.b, n = spec.categories.length;
+  yAxis(svg, spec, m, pw, ph, max);
+  const X = i => m.l + (n > 1 ? (pw * i) / (n - 1) : pw / 2), Y = v => m.t + ph - (ph * v) / max;
+  spec.categories.forEach((c, i) => svgEl('text', { x: X(i), y: m.t + ph + 26, 'text-anchor': 'middle' }, svg, c));
+  const cross = svgEl('line', { y1: m.t, y2: m.t + ph, class: 'cross' }, svg);
+  const ends = spec.series.map((s, j) => ({ j, y: Y(s.values[n - 1]) })).sort((a, b) => a.y - b.y);
+  for (let k = 1; k < ends.length; k++) if (ends[k].y - ends[k - 1].y < 20) ends[k].y = ends[k - 1].y + 20;
+  spec.series.forEach((s, j) => {
+    const p = svgEl('path', { d: s.values.map((v, i) => `${i ? 'L' : 'M'}${X(i)},${Y(v)}`).join(''), stroke: cols[j], class: 'line' }, svg);
+    p.style.setProperty('--len', Math.ceil(p.getTotalLength()) + 2);
+    svgEl('circle', { cx: X(n - 1), cy: Y(s.values[n - 1]), r: 6, fill: cols[j], stroke: '#fff', 'stroke-width': 2, class: 'fade', style: '--i:6' }, svg);
+    svgEl('text', { x: X(n - 1) + 14, y: ends.find(e => e.j === j).y + 5, class: 'val fade', style: '--i:6' }, svg, s.name);
+  });
+  const hit = svgEl('rect', { x: m.l - 10, y: m.t, width: pw + 20, height: ph, class: 'hit' }, svg);
+  hit.addEventListener('pointermove', e => {
+    const r = svg.getBoundingClientRect(), x = ((e.clientX - r.left) / r.width) * W;
+    const i = Math.max(0, Math.min(n - 1, Math.round(((x - m.l) / pw) * (n - 1))));
+    cross.setAttribute('x1', X(i)); cross.setAttribute('x2', X(i)); cross.style.opacity = 1;
+    showTip(X(i), Math.min(...spec.series.map(s => Y(s.values[i]))), spec.categories[i], i);
+  });
+  hit.addEventListener('pointerleave', () => { cross.style.opacity = 0; hideTip(); });
+}
+
+/* ================= Export to PowerPoint (editable text, shapes and charts) ================= */
+function loadScript(src) { return new Promise((ok, fail) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => { s.remove(); fail(new Error('load ' + src)); }; document.head.append(s); }); }
+async function loadPptx() {
+  if (window.PptxGenJS) return;
+  try { await loadScript('vendor/pptxgen.bundle.js'); }
+  catch { await loadScript('https://cdn.jsdelivr.net/npm/pptxgenjs@4.0.1/dist/pptxgen.bundle.js'); }
+}
+const rgba = str => { const m = /rgba?\(([^)]+)\)/.exec(str || ''); if (!m) return null; const p = m[1].split(/[\s,\/]+/).filter(Boolean).map(parseFloat); return { r: p[0], g: p[1], b: p[2], a: p.length > 3 ? p[3] : 1 }; };
+const hex = c => [c.r, c.g, c.b].map(v => Math.round(v).toString(16).padStart(2, '0')).join('').toUpperCase();
+const PF = Object.assign({ display: 'Arial', body: 'Arial' }, CFG.pptxFonts);
+const fontName = fam => (/^["']?Raleway/.test((fam || '').trim()) ? PF.display : PF.body);
+const IN = px => +(px / 96).toFixed(4), PT = px => +(px * 0.75).toFixed(2);
+
+function isTextBlock(e) {
+  if (!e.textContent.trim()) return false;
+  return $$('*', e).every(d => d.tagName === 'BR' || getComputedStyle(d).display === 'inline');
+}
+function textRuns(e, extra) {
+  const out = []; let br = false;
+  (function walk(node) {
+    for (const n of node.childNodes) {
+      if (n.nodeType === 3) {
+        let t = n.nodeValue.replace(/\s+/g, ' '); if (!t) continue;
+        const cs = getComputedStyle(n.parentElement), col = rgba(cs.color);
+        if (cs.textTransform === 'uppercase') t = t.toUpperCase();
+        const o = Object.assign({ fontFace: fontName(cs.fontFamily), fontSize: PT(parseFloat(cs.fontSize)), color: col ? hex(col) : '1A1A1A', bold: parseInt(cs.fontWeight, 10) >= 600, italic: cs.fontStyle === 'italic' }, extra);
+        if (cs.textDecorationLine.includes('underline')) o.underline = { style: 'sng' };
+        if (cs.letterSpacing !== 'normal') o.charSpacing = PT(parseFloat(cs.letterSpacing));
+        const a = n.parentElement.closest('a[href]'); if (a && /^https?:/.test(a.href)) o.hyperlink = { url: a.href };
+        if (br) { o.softBreakBefore = true; br = false; }
+        out.push({ text: t, options: o });
+      } else if (n.nodeType === 1) {
+        if (n.tagName === 'BR') br = true;
+        else if (getComputedStyle(n).display !== 'none') walk(n);
+      }
+    }
+  })(e);
+  if (out.length) { out[0].text = out[0].text.replace(/^ /, ''); out[out.length - 1].text = out[out.length - 1].text.replace(/ $/, ''); }
+  return out.filter(r => r.text);
+}
+function svgToPng(svg, w, h) {
+  return new Promise(resolve => {
+    const c = svg.cloneNode(true);
+    c.setAttribute('xmlns', NS); c.setAttribute('width', w); c.setAttribute('height', h);
+    c.style.color = getComputedStyle(svg).color;
+    const img = new Image();
+    img.onload = () => { const k = 3, cv = document.createElement('canvas'); cv.width = Math.ceil(w * k); cv.height = Math.ceil(h * k); cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height); resolve(cv.toDataURL('image/png')); };
+    img.onerror = () => resolve(null);
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(c));
+  });
+}
+
+async function exportSlide(pptx, src) {
+  const root = $('#export-root'); root.textContent = '';
+  const node = staticCopy(src); root.append(node);
+  $$('[data-chart]', node).forEach(drawChart);       // redraw so text metrics match this copy
+  const slide = pptx.addSlide();
+  const bg = rgba(getComputedStyle(node).backgroundColor); if (bg && bg.a > 0) slide.background = { color: hex(bg) };
+  const notes = $('.notes', node); if (notes && notes.textContent.trim()) slide.addNotes(notes.textContent.trim().replace(/[ \t]*\n[ \t]*/g, '\n'));
+  const O = node.getBoundingClientRect();
+  const box = e => { const r = e.getBoundingClientRect(); return { x: r.left - O.left, y: r.top - O.top, w: r.width, h: r.height }; };
+  const sides = ['Top', 'Right', 'Bottom', 'Left'];
+
+  function decoration(e, cs, b) {
+    const fill = rgba(cs.backgroundColor), bw = sides.map(k => parseFloat(cs[`border${k}Width`]) || 0), bc = sides.map(k => rgba(cs[`border${k}Color`]));
+    const vis = sides.map((k, i) => bw[i] > 0 && cs[`border${k}Style`] !== 'none' && bc[i] && bc[i].a > 0);
+    const hasFill = fill && fill.a > 0;
+    if (!hasFill && !vis.some(Boolean)) return;
+    if (b.w < 0.5 || b.h < 0.5) return;
+    const uniform = vis.every(Boolean) && bw.every(w => w === bw[0]) && bc.every(c => hex(c) === hex(bc[0]));
+    const rad = parseFloat(cs.borderTopLeftRadius) || 0, half = Math.min(b.w, b.h) / 2;
+    if (hasFill || uniform) {
+      const o = { x: IN(b.x), y: IN(b.y), w: IN(b.w), h: IN(b.h) };
+      if (hasFill) o.fill = { color: hex(fill), transparency: Math.round((1 - fill.a) * 100) };
+      if (uniform) o.line = { color: hex(bc[0]), width: PT(bw[0]) };
+      let shape = 'rect';
+      if (rad >= half - 0.5 && Math.abs(b.w - b.h) < 1) shape = 'ellipse';
+      else if (rad > 0.5) { shape = 'roundRect'; o.rectRadius = IN(Math.min(rad, half)); }
+      slide.addShape(shape, o);
+    }
+    if (!uniform) vis.forEach((on, i) => {
+      if (!on) return;
+      const s = i === 0 ? { x: b.x, y: b.y, w: b.w, h: bw[0] } : i === 1 ? { x: b.x + b.w - bw[1], y: b.y, w: bw[1], h: b.h } : i === 2 ? { x: b.x, y: b.y + b.h - bw[2], w: b.w, h: bw[2] } : { x: b.x, y: b.y, w: bw[3], h: b.h };
+      slide.addShape('rect', { x: IN(s.x), y: IN(s.y), w: IN(s.w), h: IN(s.h), fill: { color: hex(bc[i]) } });
+    });
+  }
+  function textBox(e, cs, b) {
+    const pl = parseFloat(cs.paddingLeft) + parseFloat(cs.borderLeftWidth), pr = parseFloat(cs.paddingRight) + parseFloat(cs.borderRightWidth);
+    const pt = parseFloat(cs.paddingTop) + parseFloat(cs.borderTopWidth), pb = parseFloat(cs.paddingBottom) + parseFloat(cs.borderBottomWidth);
+    const fs = parseFloat(cs.fontSize), lh = parseFloat(cs.lineHeight) || fs * 1.2;
+    const w = b.w - pl - pr, h = b.h - pt - pb, lines = Math.max(1, Math.round(h / lh));
+    const flex = /flex|grid/.test(cs.display);
+    let align = { center: 'center', right: 'right', end: 'right' }[cs.textAlign] || 'left';
+    if (flex && cs.justifyContent === 'center') align = 'center';
+    const valign = flex && cs.alignItems === 'center' ? 'middle' : 'top';
+    const runs = textRuns(e); if (!runs.length) return;
+    const o = { x: IN(b.x + pl), y: IN(b.y + pt), w: IN(w), h: IN(h), margin: 0, align, valign, lineSpacing: PT(lh), fit: 'none', wrap: lines > 1, isTextBox: true };
+    if (lines > 1) o.w = IN(w + 2);
+    else if (align === 'left') o.w = IN(w + 24);        // room for a wider fallback font
+    slide.addText(runs, o);
+  }
+  function listBox(e, cs, b) {
+    const items = [...e.children].filter(li => li.tagName === 'LI');
+    const li0 = getComputedStyle(items[0]), fs = parseFloat(li0.fontSize), lh = parseFloat(li0.lineHeight) || fs * 1.2;
+    const gap = parseFloat(cs.rowGap) || parseFloat(li0.marginBottom) || 0, indent = parseFloat(li0.paddingLeft) || 28;
+    const bullet = e.tagName === 'OL' ? { type: 'number', indent: PT(indent) } : { characterCode: '25AA', indent: PT(indent) };
+    const runs = [];
+    items.forEach((li, i) => {
+      const rs = textRuns(li, { lineSpacing: PT(lh), paraSpaceAfter: PT(gap) });
+      if (!rs.length) return;
+      rs[0].options.bullet = bullet;                 // paragraph-level: only the first run of each item carries it
+      if (i < items.length - 1) rs[rs.length - 1].options.breakLine = true;
+      runs.push(...rs);
+    });
+    slide.addText(runs, { x: IN(b.x), y: IN(b.y), w: IN(b.w + 2), h: IN(b.h), margin: 0, valign: 'top', fit: 'none', isTextBox: true });
+  }
+  function chart(e, b) {
+    const spec = JSON.parse(e.dataset.chart), cols = colours(spec).map(c => c.replace('#', ''));
+    const data = spec.series.map(s => ({ name: s.name, labels: spec.categories, values: s.values }));
+    const code = (spec.decimals ? '#,##0.' + '0'.repeat(spec.decimals) : '#,##0') + (spec.unit ? `"${spec.unit}"` : '');
+    const o = {
+      x: IN(b.x), y: IN(b.y), w: IN(b.w), h: IN(b.h), chartColors: cols,
+      catAxisLabelFontFace: PF.body, catAxisLabelFontSize: 11, catAxisLabelColor: '4D4D4D',
+      valAxisLabelFontFace: PF.body, valAxisLabelFontSize: 11, valAxisLabelColor: '4D4D4D', valAxisLabelFormatCode: code,
+      valAxisMinVal: 0, valAxisMaxVal: spec.max || niceMax(Math.max(...spec.series.flatMap(s => s.values))), valAxisMajorUnit: (spec.max || niceMax(Math.max(...spec.series.flatMap(s => s.values)))) / 4,
+      valGridLine: { color: 'CCCCCC', size: 0.75 }, catGridLine: { style: 'none' }, valAxisLineShow: false,
+      showLegend: spec.series.length > 1, legendPos: 'b', legendFontFace: PF.body, legendFontSize: 11, legendColor: '4D4D4D',
+      dataLabelFontFace: PF.body, dataLabelFontSize: 11, dataLabelFontBold: true, dataLabelColor: '1A1A1A', dataLabelFormatCode: code
+    };
+    if (spec.type === 'line') {
+      Object.assign(o, { lineSize: 2.25, lineDataSymbolSize: 7, showValue: false });
+      slide.addChart(pptx.charts.LINE, data, o);
+    } else {
+      Object.assign(o, { barDir: spec.type === 'hbar' ? 'bar' : 'col', barGapWidthPct: 190, showValue: spec.series.length === 1, dataLabelPosition: 'outEnd' });
+      if (spec.type === 'hbar') Object.assign(o, { catAxisOrientation: 'maxMin', valAxisHidden: true, valGridLine: { style: 'none' } });
+      slide.addChart(pptx.charts.BAR, data, o);
+    }
+  }
+  async function walk(e) {
+    if (e.dataset && e.dataset.export === 'skip') return;
+    const cs = getComputedStyle(e);
+    if (cs.display === 'none' || cs.visibility === 'hidden') return;
+    const b = box(e);
+    if (e.hasAttribute('data-chart')) return chart(e, b);
+    if (e.tagName.toLowerCase() === 'svg') { const png = await svgToPng(e, b.w, b.h); if (png) slide.addImage({ data: png, x: IN(b.x), y: IN(b.y), w: IN(b.w), h: IN(b.h) }); return; }
+    if (e.tagName === 'IMG') { if (e.src.startsWith('data:')) slide.addImage({ data: e.src, x: IN(b.x), y: IN(b.y), w: IN(b.w), h: IN(b.h) }); return; }
+    decoration(e, cs, b);
+    if ((e.tagName === 'UL' || e.tagName === 'OL') && e.children.length && [...e.children].every(li => li.tagName === 'LI' && isTextBlock(li) && !/flex|grid/.test(getComputedStyle(li).display) && !(getComputedStyle(li).backgroundColor !== 'rgba(0, 0, 0, 0)'))) return listBox(e, cs, b);
+    if (isTextBlock(e)) return textBox(e, cs, b);
+    for (const c of e.children) await walk(c);
+  }
+  for (const c of node.children) await walk(c);
+  root.textContent = '';
+}
+
+// The library writes paragraph properties once per text run. PowerPoint's schema allows one per paragraph,
+// so keep the first (it carries the bullet, spacing and alignment) and drop the rest before saving.
+async function savePptx(pptx, fileName) {
+  if (!window.JSZip) return pptx.writeFile({ fileName });
+  const zip = await window.JSZip.loadAsync(await pptx.write({ outputType: 'arraybuffer' }));
+  for (const name of Object.keys(zip.files).filter(n => /^ppt\/slides\/slide\d+\.xml$/.test(n))) {
+    const xml = await zip.file(name).async('string');
+    zip.file(name, xml.replace(/<a:p>([\s\S]*?)<\/a:p>/g, (m, inner) => {
+      let seen = false;
+      return '<a:p>' + inner.replace(/<a:pPr\b[^>]*\/>|<a:pPr\b[^>]*>[\s\S]*?<\/a:pPr>/g, x => (seen ? '' : ((seen = true), x))) + '</a:p>';
+    }));
+  }
+  const blob = await zip.generateAsync({ type: 'blob', compression: 'DEFLATE', mimeType: 'application/vnd.openxmlformats-officedocument.presentationml.presentation' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = fileName;
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+}
+async function exportPptx() {
+  const btn = $('#b-pptx'), status = $('#b-status');
+  btn.disabled = true; status.textContent = 'Preparing PowerPoint…';
+  try {
+    await loadPptx();
+    if (document.fonts && document.fonts.ready) await document.fonts.ready;
+    const pptx = new window.PptxGenJS();
+    pptx.layout = 'LAYOUT_WIDE';                  // 13.333 x 7.5 in = 1280 x 720 px at 96 dpi
+    pptx.title = CFG.pageTitle; pptx.author = CFG.presenter; pptx.company = CFG.presenter; pptx.subject = `${CFG.job} · Job ID ${CFG.jobId}`;
+    pptx.theme = { headFontFace: PF.display, bodyFontFace: PF.body };
+    for (let i = 0; i < deck.slides.length; i++) { status.textContent = `Preparing slide ${i + 1} of ${deck.slides.length}…`; await exportSlide(pptx, deck.slides[i]); }
+    await savePptx(pptx, `${CFG.exportName}.pptx`);
+    status.textContent = 'PowerPoint downloaded.';
+  } catch (err) {
+    console.error(err);
+    status.textContent = 'Could not create the PowerPoint file. Check the connection and try again.';
+  }
+  btn.disabled = false;
+  setTimeout(() => { status.textContent = ''; }, 6000);
+}
+$('#b-pptx').addEventListener('click', exportPptx);
+window.__deck = { exportPptx, show, next, prev, deck };
+})();
+</script>
+</body>
+</html>
