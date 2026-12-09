@@ -85,7 +85,7 @@ Ontario Wood 这部分的讲法：我设计并开发了 partner portal；portal 
 | 4 | The partner portal | 右边的浏览器窗口里是真的在运行的 portal：选语言、滚动、翻 catalogue、搜地图都可以。窗口栏右侧两个按钮：重新开始、放大 / 缩小（也可以按 B） |
 | 5 | Point-of-sale catalogue（portal 里面，1/2） | 新旧对比（可拖动），另有整本翻页视图；放大镜（Z） |
 | 6 | Brand guidelines film（portal 里面，2/2） | 默认暂停在一张剧照上，点画面（或按 P）播放 14 秒带声音的片段；按 → 或点影片下方那一栏，展开 DaVinci Resolve 的剪辑时间线（13 条视频轨、88 个片段、23 个标记），鼠标指到片段上显示名称 |
-| 7 | Social posts in plain language（portal 之外） | 左边：发帖流程（Draft → Review → Accessibility check → Approval → Publish），无障碍检查那一站下面展开 AODA 的六项；右边：帖子墙四列反向滚动。这一页没有分步 |
+| 7 | Social posts in plain language（portal 之外） | 左边：发帖流程（Draft → Review → Accessibility check → Approval → Publish），无障碍检查那一站下面展开 AODA 的六项；右边：帖子墙四列反向滚动，点任意一张会把它拆成三个图层（见下）。这一页没有分步 |
 
 导出的 PPT 和 PDF 里，这些都是静止的完成画面（标题固定为 Hi,，portal 是首屏的截图，帖子墙是 8 张的网格，影片是剧照加展开的剪辑时间线）。
 
@@ -115,6 +115,20 @@ Ontario Wood 这部分的讲法：我设计并开发了 partner portal；portal 
 
 五个行标题前面各有一个会动的小图标，取自 `Partner-Portal-Icon-Motion.html`。
 页面出现时从上到下各播一次，鼠标移到那一行再播一次。图标和动效规则都在 `src/template.html` 里（`<template id="kv-icons">` 和它上面的样式），行标题只要写这五个名字之一就会自动带上。
+
+## 社媒页：点一张帖子，把它拆开
+
+第 7 页右边的帖子墙，点任意一张，它会从墙上飞出来，拆成三个图层叠着悬起来：Photo、Copy、Protect Ontario，旁边一张卡片显示无障碍检查在这一层看什么。
+
+- **Photo**：Alt text（逐字打出来，像读屏器在念）
+- **Copy**：Contrast（实测对比度数字、文字色和背景色两个色块、一条标着最低 3 : 1 的刻度），以及图上的字本身
+- **Protect Ontario**：OPS identity（三叶草和 Protect Ontario 标）
+- **Caption**（不是图层，是随图发的文字）：开头一句、话题标签（每个词的大写字母加粗）、链接
+
+操作：鼠标移到图层或右边的名字上切换；← → 依次走；Esc 或 “← All posts” 回到墙。左栏 AODA 六项里对应的那几项会变橙色。导出的 PPT 和 PDF 里只有静止的墙。
+
+数据在 `src/partials/posts.json`，由 `python3 tools/build-post-data.py <作品集仓库>` 生成：它按图片找到作品集里对应的帖子，取 caption 和图片描述，定位图上的字、三叶草和 Protect Ontario 标的位置，并量出字和背后画面的对比度（取中位数）。
+图层是从已发布的成图上按区域抠出来的，不是设计源文件里的图层；Alt text 用的是作品集里写的图片描述。
 
 ## 社媒页的平台图标
 
