@@ -215,21 +215,28 @@ button,input{font:inherit;color:inherit;letter-spacing:inherit}
 .route b{margin-right:5px;color:#fff;font-weight:600;font-variant-numeric:tabular-nums}
 
 /* ---------- Slide 2: overview ---------- */
-.ov-head{position:absolute;left:56px;right:56px;top:104px}
-.ov-lead{margin-top:16px;font:400 18px/1.45 var(--font);letter-spacing:-.015em;color:var(--mut)}
-.ov-line{position:absolute;left:56px;right:56px;top:270px}
+.ov-head{position:absolute;left:56px;right:56px;top:100px}
+.ov-lead{margin-top:14px;font:400 18px/1.45 var(--font);letter-spacing:-.015em;color:var(--mut)}
+.ov-line{position:absolute;left:56px;right:56px;top:246px}
 .ov-line .hair{left:0;right:0;top:0}
-.ov-stops{position:absolute;left:56px;right:56px;top:270px;display:grid;grid-template-columns:repeat(4,1fr);gap:24px}
-.ov-stop{position:relative;padding-top:28px}
+.ov-stops{position:absolute;left:56px;right:56px;top:246px;bottom:66px;display:flex;gap:16px}
+.ov-stop{position:relative;flex:1 1 0;min-width:0;padding-top:20px}
 .ov-stop .dot{left:0;top:-4px}
-.ov-n{position:absolute;left:0;top:-30px;font:500 13px/1 var(--font);color:var(--mut);font-variant-numeric:tabular-nums}
-.ov-img{height:172px;border-radius:10px;overflow:hidden;background:var(--soft)}
-.ov-img--tile{display:flex;flex-direction:column;justify-content:flex-end;padding:16px 18px;background:var(--dark);color:#fff}
-.ov-big{font:700 64px/.9 var(--font);letter-spacing:-.05em;color:var(--fire)}
-.ov-small{margin-top:10px;font:400 13px/1.2 var(--font);color:var(--on-dark)}
-.ov-stop h3{margin-top:18px;font:var(--dw) calc(25px * var(--ds))/1.1 var(--display);letter-spacing:-.035em}
-.ov-m{margin-top:8px;font:500 13px/1.3 var(--font);color:var(--ink-2)}
-.ov-s{margin-top:8px;font:400 15px/1.42 var(--font);letter-spacing:-.012em;color:var(--mut)}
+.ov-col{position:relative;height:100%;border-radius:10px;overflow:hidden;background:var(--dark);color:#fff;transition:transform .6s var(--ease),box-shadow .6s ease}
+.ov-stop:hover .ov-col{transform:translateY(-5px);box-shadow:0 26px 44px -26px rgba(0,0,0,.55)}
+.ov-col > img{position:absolute;inset:0;transition:transform 1.4s var(--ease)}
+.ov-stop:hover .ov-col > img{transform:scale(1.06)}
+.ov-shade{position:absolute;left:0;right:0;bottom:0;height:78%;background:linear-gradient(rgba(12,12,12,0),rgba(12,12,12,.7) 36%,rgba(12,12,12,.93) 62%,rgba(12,12,12,.96))}
+.ov-scrim{display:none}
+.static .ov-shade{display:none}
+.static .ov-scrim{display:block;position:absolute;left:0;right:0;bottom:0;height:176px;background:rgba(12,12,12,.84)}   /* a flat stand-in for the gradient, which PowerPoint shapes cannot carry */
+.ov-n{position:absolute;left:18px;top:16px;font:500 13px/1 var(--font);font-variant-numeric:tabular-nums;color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.5)}
+.ov-txt{position:absolute;left:18px;top:calc(100% - 137px);width:244px}      /* from a fixed line, so the four titles sit level whatever the length of the lines under them */
+.ov-txt h3{font:var(--dw) 26px/1.08 var(--display);letter-spacing:-.035em}
+.ov-m{margin-top:7px;font:500 12.5px/1.3 var(--font);color:#C9C9C5}
+.ov-s{margin-top:8px;font:400 14px/1.45 var(--font);letter-spacing:-.008em;color:#E6E6E2}
+.ov-col--tile .ov-big{position:absolute;left:18px;top:96px;font:700 74px/.9 var(--font);letter-spacing:-.055em;color:var(--fire)}
+.ov-col--tile .ov-small{position:absolute;left:18px;top:172px;font:400 13px/1.3 var(--font);color:var(--on-dark)}
 
 /* ---------- Route rail in the master: where this slide sits on the line ---------- */
 .mast__r{display:flex;align-items:center;gap:18px}
@@ -242,7 +249,7 @@ button,input{font:inherit;color:inherit;letter-spacing:inherit}
 .rail i.is-fire.is-now{background:var(--fire)}
 
 /* ---------- Product slides: the five required points on the left, the work on the right ---------- */
-.pd-l{position:absolute;left:56px;top:100px;width:440px}
+.pd-l{position:absolute;left:56px;top:100px;width:460px}
 .kick{font:500 13.5px/1.3 var(--font);color:var(--mut)}
 .pd-title{margin-top:10px;font:var(--dw) 42px/1.05 var(--display);letter-spacing:var(--dt)}
 .pd-title em{color:var(--mut)}
@@ -250,6 +257,17 @@ button,input{font:inherit;color:inherit;letter-spacing:inherit}
 .kvs > div{display:grid;grid-template-columns:136px 1fr;gap:0 10px;align-items:baseline;padding:10px 0 13px;border-bottom:1px solid var(--line)}
 .kvs dt{font:600 20px/1.2 var(--font);letter-spacing:-.03em}
 .kvs dd{font:400 14px/1.5 var(--font);letter-spacing:-.008em;color:var(--ink-2)}
+/* The five row labels carry a small moving mark each (Zikang's own set, "Partner portal · Icon motion"). The mark sits
+   before the label and plays once as its row arrives, and again when the row is pointed at. Its motion rules follow. */
+.pd-l .kvs > div{grid-template-columns:163px 1fr}
+.kvs dt.has-i{position:relative;padding-left:28px}
+.kv-i{position:absolute;left:0;top:50%;display:block;width:21px;height:21px;margin-top:-11px}
+.kv-i svg{display:block;width:21px;height:21px;overflow:visible}
+@keyframes pph-product-panel{0%,100%{transform:none}26%{transform:translateY(2.2px) scale(.85,.42)}65%{transform:translateY(-.55px) scale(1.03,1.08)}}@keyframes pph-product-line{0%,100%{transform:none}20%{transform:scaleX(.25)}66%{transform:scaleX(1.45)}}.pph-product-panel{transform-box:view-box;transform-origin:20.55px 17.3px;}.pph-product.pph-play .pph-product-panel{animation:pph-product-panel 660ms cubic-bezier(.3,.02,.18,1) 1 both}.pph-product-line{transform-box:view-box;transform-origin:16.3px 23.4px;}.pph-product.pph-play .pph-product-line{animation:pph-product-line 780ms cubic-bezier(.3,.02,.18,1) 1 both}@media(prefers-reduced-motion:reduce){.pph-product *{animation:none!important}}
+@keyframes pph-audience-partner{0%,100%{transform:none}23%{transform:translate(1.15px,-1.55px) rotate(5deg)}62%{transform:translate(-1.35px,.2px) rotate(-7deg)}}@keyframes pph-audience-host{0%,100%{transform:none}19%{transform:translate(-.75px,.3px) rotate(-3deg)}54%{transform:translate(.65px,-1.2px) rotate(4deg)}}.pph-audience-partner{transform-box:view-box;transform-origin:24px 25px;}.pph-audience.pph-play .pph-audience-partner{animation:pph-audience-partner 790ms cubic-bezier(.3,.02,.18,1) 1 both}.pph-audience-host{transform-box:view-box;transform-origin:12px 26px;}.pph-audience.pph-play .pph-audience-host{animation:pph-audience-host 730ms cubic-bezier(.3,.02,.18,1) 1 both}@media(prefers-reduced-motion:reduce){.pph-audience *{animation:none!important}}
+@keyframes pph-demographics-ripple{0%,38%,100%{opacity:0;transform:scale(.22)}44%{opacity:.85;transform:scale(.3)}90%{opacity:0;transform:scale(1.16)}}@keyframes pph-demographics-pin{0%,100%{transform:none}25%{transform:translateY(-2px) scale(.96,1.015)}44%{transform:translateY(1.25px) scale(1.07,.88)}67%{transform:translateY(-.65px) scale(.985,1.035)}}.pph-demographics-ripple{transform-box:view-box;transform-origin:23.5px 20px;}.pph-demographics.pph-play .pph-demographics-ripple{animation:pph-demographics-ripple 820ms cubic-bezier(.3,.02,.18,1) 1 both}.pph-demographics-pin{transform-box:view-box;transform-origin:23.5px 19.4px;}.pph-demographics.pph-play .pph-demographics-pin{animation:pph-demographics-pin 790ms cubic-bezier(.3,.02,.18,1) 1 both}@media(prefers-reduced-motion:reduce){.pph-demographics *{animation:none!important}}
+@keyframes pph-technology-left{0%,100%{transform:none}22%{transform:translateX(2.5px)}52%{transform:translateX(-1.35px)}}@keyframes pph-technology-right{0%,100%{transform:none}22%{transform:translateX(-2.5px)}52%{transform:translateX(1.35px)}}@keyframes pph-technology-slash{0%,100%{transform:none}22%{transform:scale(.82,.58) rotate(-12deg)}53%{transform:scale(1,1.08) rotate(7deg)}}.pph-technology-left{transform-box:view-box;transform-origin:9px 16px;}.pph-technology.pph-play .pph-technology-left{animation:pph-technology-left 710ms cubic-bezier(.3,.02,.18,1) 1 both}.pph-technology-right{transform-box:view-box;transform-origin:23px 16px;}.pph-technology.pph-play .pph-technology-right{animation:pph-technology-right 710ms cubic-bezier(.3,.02,.18,1) 1 both}.pph-technology-slash{transform-box:view-box;transform-origin:16px 16px;}.pph-technology.pph-play .pph-technology-slash{animation:pph-technology-slash 750ms cubic-bezier(.3,.02,.18,1) 1 both}@media(prefers-reduced-motion:reduce){.pph-technology *{animation:none!important}}
+@keyframes pph-distribution-travel0{0%,12%{opacity:0;stroke-dashoffset:11}17%{opacity:1;stroke-dashoffset:8}53%{opacity:1;stroke-dashoffset:-85}59%,100%{opacity:0;stroke-dashoffset:-101}}@keyframes pph-distribution-travel1{0%,30%{opacity:0;stroke-dashoffset:11}35%{opacity:1;stroke-dashoffset:8}71%{opacity:1;stroke-dashoffset:-85}77%,100%{opacity:0;stroke-dashoffset:-101}}@keyframes pph-distribution-ack0{0%,42%,100%{opacity:0}54%{opacity:1}68%{opacity:.78}}@keyframes pph-distribution-receive0{0%,100%{transform:none}38%{transform:scale(1)}55%{transform:scale(1.16)}}@keyframes pph-distribution-ack1{0%,59%,100%{opacity:0}71%{opacity:1}85%{opacity:.78}}@keyframes pph-distribution-receive1{0%,100%{transform:none}56%{transform:scale(1)}73%{transform:scale(1.16)}}@keyframes pph-distribution-send{0%,100%{transform:none}15%{transform:translateX(-.8px) scale(.91)}34%{transform:translateX(1.1px) scale(1.04)}}.pph-distribution-travel0{transform-box:view-box;transform-origin:16px 16px;}.pph-distribution.pph-play .pph-distribution-travel0{animation:pph-distribution-travel0 880ms cubic-bezier(.3,.02,.18,1) 1 both}.pph-distribution-travel1{transform-box:view-box;transform-origin:16px 16px;}.pph-distribution.pph-play .pph-distribution-travel1{animation:pph-distribution-travel1 880ms cubic-bezier(.3,.02,.18,1) 1 both}.pph-distribution-ack0{transform-box:view-box;transform-origin:16px 16px;}.pph-distribution.pph-play .pph-distribution-ack0{animation:pph-distribution-ack0 880ms cubic-bezier(.3,.02,.18,1) 1 both}.pph-distribution-receive0{transform-box:view-box;transform-origin:25.55px 7.3px;}.pph-distribution.pph-play .pph-distribution-receive0{animation:pph-distribution-receive0 880ms cubic-bezier(.3,.02,.18,1) 1 both}.pph-distribution-ack1{transform-box:view-box;transform-origin:16px 16px;}.pph-distribution.pph-play .pph-distribution-ack1{animation:pph-distribution-ack1 880ms cubic-bezier(.3,.02,.18,1) 1 both}.pph-distribution-receive1{transform-box:view-box;transform-origin:25.55px 24.7px;}.pph-distribution.pph-play .pph-distribution-receive1{animation:pph-distribution-receive1 880ms cubic-bezier(.3,.02,.18,1) 1 both}.pph-distribution-send{transform-box:view-box;transform-origin:7px 16px;}.pph-distribution.pph-play .pph-distribution-send{animation:pph-distribution-send 560ms cubic-bezier(.3,.02,.18,1) 1 both}@media(prefers-reduced-motion:reduce){.pph-distribution *{animation:none!important}}
 .todo-line{display:flex;align-items:center;gap:8px}
 .kvs dd p + .todo-line{margin-top:4px}
 .todo{flex:none;padding:1px 8px;border-radius:999px;background:#FBE3DB;color:var(--fire-2);font:600 11.5px/1.5 var(--font)}
@@ -620,6 +638,13 @@ button,input{font:inherit;color:inherit;letter-spacing:inherit}
   <div class="sr-only" id="live" aria-live="polite"></div>
 </div>
 <div id="export-root" aria-hidden="true"></div>
+<template id="kv-icons">
+<svg class="pph-product" data-kv="product" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round"><rect x="2.8" y="4.2" width="26.4" height="23.6" rx="3.1" /><path d="M3.4 11.1h25.2M12.1 11.4v15.8" /><rect x="15.5" y="14.6" width="10.1" height="5.5" rx="1.1" fill="currentColor" stroke="none" class="pph-product-panel" /><path d="M16.3 23.4h5.6" class="pph-product-line" /></g></svg>
+<svg class="pph-audience" data-kv="audience" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round"><g class="pph-audience-partner"><circle cx="23.4" cy="10.6" r="3.7" fill="currentColor" stroke="none" /><path d="M22.5 16.7c4.4.1 7 3.2 7 7.3v1.9h-4.3v-1.7a13.2 13.2 0 0 0-2.7-7.5Z" fill="currentColor" stroke="none" /></g><g class="pph-audience-host"><circle cx="12.2" cy="10" r="4.7" /><path d="M2.8 25.9v-1.7a9.4 9.4 0 0 1 18.8 0v1.7Z" /></g></g></svg>
+<svg class="pph-demographics" data-kv="demographics" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round"><path d="m3 12.2 8.4-3.3 6.6 2.5M3 12.2v15.3l8.4-3.3 8.8 3.3 8.8-3.4v-6.4M11.4 9v15.1M20.2 21.7v5" /><ellipse cx="23.5" cy="20" rx="5.5" ry="2.05" stroke-width="1.45" opacity="0" class="pph-demographics-ripple" /><path fill="currentColor" stroke="none" fill-rule="evenodd" d="M23.5 2.5c-3.85 0-6.5 2.72-6.5 6.25 0 4.17 6.5 10.65 6.5 10.65S30 12.92 30 8.75c0-3.53-2.65-6.25-6.5-6.25Zm0 4.1a2.25 2.25 0 1 1 0 4.5 2.25 2.25 0 0 1 0-4.5Z" class="pph-demographics-pin" /></g></svg>
+<svg class="pph-technology" data-kv="technology" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round"><path d="m9.5 9.6-6.7 6.5 6.7 6.3" class="pph-technology-left" /><path d="m22.5 9.6 6.7 6.5-6.7 6.3" class="pph-technology-right" /><path d="m18.4 5.1 2.1.6a.55.55 0 0 1 .38.68l-6.25 20.3a.65.65 0 0 1-.79.44l-2.05-.6a.6.6 0 0 1-.40-.75l6.24-20.3a.62.62 0 0 1 .77-.37Z" fill="currentColor" stroke="none" class="pph-technology-slash" /></g></svg>
+<svg class="pph-distribution" data-kv="distribution" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round"><path d="M11 16h3.2a3 3 0 0 0 3-3V9.2a2 2 0 0 1 2-2H22M14.2 16a3 3 0 0 1 3 3v3.8a2 2 0 0 0 2 2H22" /><path d="M11 16h3.2a3 3 0 0 0 3-3V9.2a2 2 0 0 1 2-2H22" pathLength="100" stroke-width="3.45" stroke-dasharray="11 110" opacity="0" class="pph-distribution-travel0" /><path d="M11 16h3.2a3 3 0 0 1 3 3v3.8a2 2 0 0 0 2 2H22" pathLength="100" stroke-width="3.45" stroke-dasharray="11 110" opacity="0" class="pph-distribution-travel1" /><g class="pph-distribution-receive0"><rect x="21.8" y="3.7" width="7.5" height="7.2" rx="1.65" /><rect x="23.5" y="5.3" width="4.1" height="4" rx=".55" fill="currentColor" stroke="none" opacity="0" class="pph-distribution-ack0" /></g><g class="pph-distribution-receive1"><rect x="21.8" y="21.1" width="7.5" height="7.2" rx="1.65" /><rect x="23.5" y="22.7" width="4.1" height="4" rx=".55" fill="currentColor" stroke="none" opacity="0" class="pph-distribution-ack1" /></g><path d="M3.6 10.1h4.7l3.6 3.6v7a1.3 1.3 0 0 1-1.3 1.3h-7a1.3 1.3 0 0 1-1.3-1.3v-9.3a1.3 1.3 0 0 1 1.3-1.3Z" fill="currentColor" stroke="none" class="pph-distribution-send" /></g></svg>
+</template>
 
 <script id="payload" type="application/json">/*__PAYLOAD__*/</script>
 <script id="deck-config" type="application/json">/*__CONFIG__*/</script>
@@ -789,6 +814,7 @@ function startDeck(html) {
     s._at = 0; s._hooks = []; s._shown = []; s._hidden = [];
     $$('[data-greet]', s).forEach(e => { const g = makeGreet(e); s._shown.push(g.start); s._hidden.push(g.stop); });
     if ($('[data-lens-toggle]', s)) { s._lens = makeLens(s); s._hidden.push(() => s._lens.set(false)); }
+    rowMarks(s);
     $$('[data-portal]', s).forEach(b => { const portal = makePortal(b); s._portal = portal; s._shown.push(portal.start); s._hidden.push(portal.stop); });
     $$('[data-wall] .sw-col', s).forEach(col => [...col.children].forEach(c => { const d = c.cloneNode(true); d.setAttribute('aria-hidden', 'true'); d.dataset.export = 'skip'; $$('img', d).forEach(i => { i.alt = ''; }); col.append(d); }));   // each column twice, so the loop has no seam
     $$('[data-film]', s).forEach(f => {             // one step on this slide: open the edit under the film
@@ -957,6 +983,7 @@ function staticCopy(s) {
   $$('[data-count]', c).forEach(e => { e.textContent = e.dataset.final; });
   $$('.tip', c).forEach(e => e.remove());
   $$('video,iframe', c).forEach(v => v.remove());
+  $$('.pph-play', c).forEach(e => e.classList.remove('pph-play'));
   $$('.bw', c).forEach(b => b.classList.remove('is-live', 'is-big', 'is-loading', 'is-failed'));
   $$('.lens', c).forEach(e => e.remove()); c.classList.remove('is-lens'); $$('[data-lens-toggle]', c).forEach(b => b.classList.remove('is-on'));
   $$('[data-greet]', c).forEach(e => { e.textContent = e.dataset.greet.split('|')[0]; e.classList.remove('is-out', 'is-pre'); });
@@ -992,6 +1019,27 @@ window.addEventListener('resize', () => { if (!$('#overview').hidden) sizeThumbs
 $('#b-over').addEventListener('click', openOverview);
 $('#b-over-close').addEventListener('click', closeOverview);
 $('#b-pdf').addEventListener('click', () => window.print());
+
+/* ================= Marks on the row labels =================
+   A row label named Product, Audience, Demographics, Technology or Distribution gets its mark from the
+   <template id="kv-icons">. A mark plays its motion (class pph-play, as in the set's own page) once shortly after
+   its row has arrived, one after another down the column, and again whenever its row is pointed at. */
+function rowMarks(slide) {
+  const tpl = $('#kv-icons'); if (!tpl) return;
+  const marks = []; let timers = [];
+  $$('.kvs dt', slide).forEach(dt => {
+    const name = dt.textContent.trim(), src = tpl.content.querySelector(`[data-kv="${name.toLowerCase()}"]`); if (!src) return;
+    const svg = src.cloneNode(true), box = el('i', 'kv-i'); box.append(svg);
+    dt.textContent = ''; dt.append(box, el('span', '', name)); dt.classList.add('has-i');
+    const play = () => { svg.classList.remove('pph-play'); svg.getBoundingClientRect(); svg.classList.add('pph-play'); };
+    dt.parentElement.addEventListener('pointerenter', e => { if (e.pointerType !== 'touch') play(); });
+    marks.push({ svg, play });
+  });
+  if (!marks.length) return;
+  const stop = () => { timers.forEach(clearTimeout); timers = []; marks.forEach(m => m.svg.classList.remove('pph-play')); };
+  slide._shown.push(() => { stop(); if (!reduced()) timers = marks.map((m, k) => setTimeout(m.play, 1350 + k * 190)); });
+  slide._hidden.push(stop);
+}
 
 /* ================= A live page in a browser window =================
    <div class="bw" data-portal data-src="portal.bin" data-w="1200">: the page in data-src was encrypted by build.mjs

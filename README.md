@@ -81,7 +81,7 @@ Ontario Wood 这部分的讲法：我设计并开发了 partner portal；portal 
 | --- | --- | --- |
 | 1 | Cover | 作品卡片飞入后漂浮 |
 | 2 | About me | 标题第一行在 Hi, / Bonjour, / 你好， 之间切换；底部是一条经历线 |
-| 3 | Overview | 四站路线 |
+| 3 | Overview | 四站路线，每一站是一个竖栏（图片在上、文字压在下方） |
 | 4 | The partner portal | 右边的浏览器窗口里是真的在运行的 portal：选语言、滚动、翻 catalogue、搜地图都可以。窗口栏右侧两个按钮：重新开始、放大 / 缩小（也可以按 B） |
 | 5 | Point-of-sale catalogue（portal 里面，1/2） | 新旧对比（可拖动），另有整本翻页视图；放大镜（Z） |
 | 6 | Brand guidelines film（portal 里面，2/2） | 默认暂停在一张剧照上，点画面（或按 P）播放 14 秒带声音的片段；按 → 或点影片下方那一栏，展开 DaVinci Resolve 的剪辑时间线（13 条视频轨、88 个片段、23 个标记），鼠标指到片段上显示名称 |
@@ -101,6 +101,11 @@ Ontario Wood 这部分的讲法：我设计并开发了 partner portal；portal 
 `src/partials/film-edit.html` 是生成出来的：`node tools/build-film-edit.mjs <作品集仓库路径>`。
 它读作品集仓库里的 `mnrTimeline.ts`（从 DaVinci Resolve 工程导出的时间线数据），画出每条轨道、每个片段、标记和音乐波形。
 影片片段是 `public/media/brand-film-excerpt.mp4`（全片 0:52 到 1:06，带声音）。
+
+## 信息表行标题上的小图标
+
+第 4 到 7 页左栏的五个行标题（Product、Audience、Demographics、Technology、Distribution）前面各有一个会动的小图标，取自 `Partner-Portal-Icon-Motion.html`。
+页面出现时从上到下各播一次，鼠标移到那一行再播一次。图标和动效规则都在 `src/template.html` 里（`<template id="kv-icons">` 和它上面的样式），行标题只要写这五个名字之一就会自动带上。
 
 ## 软件标签上的图标
 
