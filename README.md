@@ -33,8 +33,8 @@ node build.mjs          # Node 18 以上，不需要安装依赖
 - 地址：https://mnr-interview-presentation.jasondengzikang.workers.dev
 - Worker 名称：`mnr-interview-presentation`，只托管 `public/` 这个文件夹，没有服务端代码。
 - 仓库已经接到 Workers Builds：**推到 `main` 后 Cloudflare 自动部署**，一般一分钟内生效，不需要手动上传。
-- Cloudflare 上的部署命令是 `npx cf deploy ./public`（Build command 留空，因为 `public/index.html` 是随仓库提交的成品）。
-- 想在本机手动部署：`npm run deploy`（需要先 `npx cf auth login`）。
+- Cloudflare 上的部署命令是 `npx cf@1.0.0 deploy ./public`（版本写死，避免工具升级后部署行为变化；Build command 留空，因为 `public/index.html` 是随仓库提交的成品）。
+- 想在本机手动部署：`npm run deploy`（需要先 `npx cf@1.0.0 auth login`）。
 - 以后要换成自己的域名：Cloudflare 后台 → Workers & Pages → `mnr-interview-presentation` → Settings → Domains & Routes → Add → Custom domain。
 
 `public/_headers` 已经加了 `noindex`，搜索引擎不会收录。
