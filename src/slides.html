@@ -6,7 +6,7 @@
     in the control bar. data-master="off" leaves out the label, counter and footer.
   - Motion classes: a-rise, a-fade, a-pop, a-drawx (a line), a-reveal (image wrapper). style="--d:400ms" sets the delay.
     data-split on a heading makes its words rise one by one.
-  - <em> inside a heading is the accent word (serif italic in the default type set).
+  - <em> inside a heading is its second, grey part (two-tone headings).
   - class="step" = appears on the next click (same data-step number = together).
   - Images: src="@img/name.jpg" is inlined from src/img/ at build time.
   - Always wrap text in its own element (p, h2, h3, li, span). Do not mix loose text with block elements.
@@ -23,7 +23,7 @@
     <span style="right:0" data-n>01 / 02</span>
   </div>
   <i class="hair a-drawx" style="left:56px;right:56px;top:72px;--d:300ms"></i>
-  <i class="dot dot--ember a-pop" style="left:56px;top:68px;--d:1000ms"></i>
+  <i class="dot a-pop" style="left:56px;top:68px;--d:1000ms"></i>
 
   <div class="cv-left">
     <h1 class="cv-title" data-split style="--d:450ms">Digital media<br><em>portfolio</em></h1>
@@ -45,7 +45,7 @@
     <i class="dot a-pop" style="left:0;--d:1300ms"></i><p class="a-fade" style="left:0;--d:1350ms"><b>01</b> Ontario Wood</p>
     <i class="dot a-pop" style="left:296px;--d:1500ms"></i><p class="a-fade" style="left:296px;--d:1550ms"><b>02</b> Arknights</p>
     <i class="dot a-pop" style="left:592px;--d:1700ms"></i><p class="a-fade" style="left:592px;--d:1750ms"><b>03</b> Frontier Messenger</p>
-    <i class="dot dot--ember a-pop" style="left:888px;--d:1900ms"></i><p class="a-fade" style="left:888px;--d:1950ms"><b>04</b> FireRanger poster</p>
+    <i class="dot dot--ring a-pop" style="left:888px;--d:1900ms"></i><p class="a-fade" style="left:888px;--d:1950ms"><b>04</b> FireRanger poster</p>
   </div>
   <aside class="notes">Open: name, the role, and what the next ten minutes cover: three bodies of work, then one new recruitment poster.</aside>
 </section>
@@ -80,7 +80,7 @@
       <p class="ov-s a-rise" style="--x:320ms">An event campaign, from the first post to a full room</p>
     </li>
     <li class="ov-stop" style="--d:1650ms">
-      <i class="dot dot--ember a-pop"></i><span class="ov-n a-fade">04</span>
+      <i class="dot dot--ring a-pop"></i><span class="ov-n a-fade">04</span>
       <div class="ov-img ov-img--tile a-reveal" style="--x:100ms"><p class="ov-big">18–25</p><p class="ov-small">New, for this assignment</p></div>
       <h3 class="a-rise" style="--x:200ms">FireRanger poster</h3>
       <p class="ov-m a-rise" style="--x:260ms">Recruitment · 2026</p>

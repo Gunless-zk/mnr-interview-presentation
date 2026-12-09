@@ -54,16 +54,15 @@ node build.mjs          # Node 18 以上，不需要安装依赖
 ## 导出
 
 - **Download PowerPoint**：生成 16:9 的 .pptx。文字、色块都是可编辑的对象，图表是 PowerPoint 原生图表，`<aside class="notes">` 会进演讲者备注。
-- PPT 里的字体默认用 Arial，斜体点缀用 Georgia（每台电脑都有，版面不会跑）。想换成别的字体，改 `deck.config.json` 的 `pptxFonts`，但对方电脑没装时会被替换。
+- PPT 里的字体默认用 Arial（每台电脑都有，版面不会跑）。想换成别的字体，改 `deck.config.json` 的 `pptxFonts`，但对方电脑没装时会被替换。
 - **Print or PDF**：浏览器打印，每页一张幻灯片，可以另存为 PDF。
 
 ## 样式和动效
 
-- 一套独立的演示风格：深森林绿配少量橙色，浅灰绿底，细线、圆点和小标签，留白多。不照搬政府模板，也不照搬个人网站。
-- 四个部分串成一条线：封面底部和总览页都是同一条“路线”，01 到 04 依次排开。
-- 字体有三套可对比，播放时按 T 切换（定稿后会去掉这个开关）：A 是 Instrument Sans 标题配 Instrument Serif 斜体点缀（默认）；B 是 Inter Tight 全无衬线；C 是 Instrument Serif 衬线标题。正文都是 Inter。
+- 全部用 Inter 字体，灰阶配色：近黑、白和几档灰；页面上唯一的颜色来自作品图片本身。细线、圆点、小标签，标题前半黑、后半灰，留白多。
+- 四个部分串成一条线：封面底部和总览页都是同一条“路线”，01 到 04 依次排开，最后一站（新做的海报）用空心圆点。
 - 招聘海报那一页单独按 Ontario 的视觉规范做。
-- 动效：解锁时绿色圆形铺满再打开；翻页是一道橙色细边扫过，下一页紧跟着展开；标题逐词升起；封面作品卡片飞入后缓慢漂浮；路线从左到右画出，圆点依次出现。
+- 动效：解锁时黑色圆形铺满再打开；翻页是一道细边扫过，下一页紧跟着展开；标题逐词升起；封面作品卡片飞入后缓慢漂浮；路线从左到右画出，圆点依次出现。
 - 所有入场动效只在当前页播放，静止状态就是完成状态，所以导出的 PPT、PDF 和缩略图都是完整画面。系统开了“减少动态效果”时动效自动关闭。
 
 ## 图片和视频
@@ -73,5 +72,5 @@ node build.mjs          # Node 18 以上，不需要安装依赖
 
 ## 第三方内容
 
-- 字体：Instrument Sans、Instrument Serif、Inter Tight、Inter（均为 SIL Open Font License，许可文件在 `src/fonts/`）；Raleway Modified、Open Sans（SIL Open Font License，见 `src/fonts/OFL.txt`，海报页用），来自 `@ongov/ontario-design-system-global-styles`
+- 字体：Inter（SIL Open Font License，见 `src/fonts/Inter-LICENSE.txt`）；Raleway Modified、Open Sans（SIL Open Font License，见 `src/fonts/OFL.txt`，海报页用），来自 `@ongov/ontario-design-system-global-styles`
 - PptxGenJS 4.0.1（MIT，见 `public/vendor/pptxgenjs-LICENSE.txt`）

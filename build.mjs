@@ -28,15 +28,10 @@ const payload = JSON.stringify({ i: cfg.iterations, s: salt.toString('base64'), 
 
 // Fonts are embedded so the page is one self-contained file that also works offline.
 const fonts = [
-  ['Instrument Sans', 500, 'normal', 'instrument-sans-latin-500-normal.woff2'],
-  ['Instrument Sans', 600, 'normal', 'instrument-sans-latin-600-normal.woff2'],
-  ['Instrument Serif', 400, 'normal', 'instrument-serif-latin-400-normal.woff2'],
-  ['Instrument Serif', 400, 'italic', 'instrument-serif-latin-400-italic.woff2'],
-  ['Inter Tight', 600, 'normal', 'inter-tight-latin-600-normal.woff2'],
-  ['Inter Tight', 700, 'normal', 'inter-tight-latin-700-normal.woff2'],
   ['Inter', 400, 'normal', 'inter-latin-400-normal.woff2'],
   ['Inter', 500, 'normal', 'inter-latin-500-normal.woff2'],
-  ['Inter', 600, 'normal', 'inter-latin-600-normal.woff2']
+  ['Inter', 600, 'normal', 'inter-latin-600-normal.woff2'],
+  ['Inter', 700, 'normal', 'inter-latin-700-normal.woff2']
 ].map(([family, weight, style, file]) =>
   `@font-face{font-family:"${family}";font-weight:${weight};font-style:${style};font-display:swap;src:url(data:font/woff2;base64,${readFileSync(join(root, 'src/fonts', file)).toString('base64')}) format("woff2")}`
 ).join('\n');
