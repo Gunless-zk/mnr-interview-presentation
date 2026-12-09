@@ -298,6 +298,18 @@ button,input{font:inherit;color:inherit;letter-spacing:inherit}
 
 /* ---------- A page shown live in a small browser window (the partner portal). The page itself is fetched,
    decrypted and put in the frame when the slide comes up; a still stands in until then, and in every export. ---------- */
+/* A piece inside a body of work (the slides after the one with the five rows): one paragraph, three figures, what it was made with */
+.pd-lead{margin-top:24px;font:400 18px/1.5 var(--font);letter-spacing:-.015em;color:var(--ink-2)}
+.figs{display:grid;grid-template-columns:repeat(3,1fr);gap:0 20px;margin-top:30px;padding-top:22px;border-top:1px solid var(--line)}
+.fig-n{font:600 38px/1 var(--font);letter-spacing:-.045em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.fig-n i{font-style:normal;font-weight:400;color:var(--mut)}
+.fig-l{margin-top:9px;font:400 13.5px/1.4 var(--font);letter-spacing:-.005em;color:var(--mut)}
+.made{margin-top:30px;padding-top:18px;border-top:1px solid var(--line)}
+.made-h{display:flex;align-items:center;gap:8px;margin-bottom:10px;font:500 13.5px/1.5 var(--font);color:var(--mut)}
+.made-h .todo{margin-left:4px}
+.made-q{font-weight:400}
+.made-n{margin-top:10px;font:400 14px/1.5 var(--font);letter-spacing:-.008em;color:var(--ink-2)}
+.tool--plain{padding:0 11px}
 .pd-foot{margin-top:16px;font:400 14px/1.45 var(--font);letter-spacing:-.008em;color:var(--mut)}
 .pd-foot b{font-weight:600;color:var(--ink-2)}
 .bw{position:absolute;left:540px;right:56px;top:96px;bottom:70px;z-index:3;display:flex;flex-direction:column;border:1px solid #CFCFCA;border-radius:10px;overflow:hidden;background:#fff;box-shadow:0 30px 60px -34px rgba(0,0,0,.4);transition:left .8s var(--ease-io),top .8s var(--ease-io),bottom .8s var(--ease-io),box-shadow .8s ease}

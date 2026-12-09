@@ -1,0 +1,45 @@
+<!doctype html>
+<meta charset="utf-8">
+<style>html,body{margin:0;background:transparent}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"./three/build/three.module.js","three/examples/jsm/":"./three/examples/jsm/"}}</script>
+<script type="module">
+// A still of the four patch samples, lit as on the portfolio's stage (patches/stage.ts), laid flat for a wide frame.
+import { DirectionalLight, MathUtils, NeutralToneMapping, PerspectiveCamera, PMREMGenerator, Scene, SRGBColorSpace, WebGLRenderer, Box3, Vector3 } from 'three';
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+
+const q = new URLSearchParams(location.search);
+const W = +q.get('w') || 1008, H = +q.get('h') || 498, frameW = +q.get('fw') || 0.236;
+const layout = JSON.parse(q.get('layout') || 'null') || [
+  ['ontario_wood', -0.062, 0.012, 6, 0],
+  ['look_for_the_leaf', 0.018, 0.016, -10, 0.004],
+  ['proudly_build', 0.086, -0.012, 8, 0.008],
+  ['choose_local', -0.020, -0.047, -5, 0.012],
+];
+const tilt = (q.get('tilt') || '0.06,-0.14').split(',').map(Number);
+
+const renderer = new WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(1); renderer.setSize(W, H, false);
+renderer.domElement.style.width = W + 'px'; renderer.domElement.style.height = H + 'px';
+renderer.toneMapping = NeutralToneMapping; renderer.outputColorSpace = SRGBColorSpace;
+document.body.append(renderer.domElement);
+const scene = new Scene(), pmrem = new PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture; scene.environmentIntensity = 0.8;
+const key = new DirectionalLight(0xffffff, 2.2); key.position.set(-0.06, 0.08, 0.12); scene.add(key);
+const camera = new PerspectiveCamera(30, W / H, 0.002, 5);
+const d = (frameW / (W / H) / 2) / Math.tan(MathUtils.degToRad(15));
+camera.position.set(d * tilt[0], d * tilt[1], d * Math.sqrt(1 - tilt[0] ** 2 - tilt[1] ** 2)); camera.lookAt(0, 0, 0);
+
+const loader = new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder);
+const sizes = {};
+try {
+  await Promise.all(layout.map(([name, x, y, rot, z]) => new Promise((ok, no) => loader.load(`./models/${name}.glb`, g => {
+    const root = g.scene, b = new Box3().setFromObject(root), s = b.getSize(new Vector3());
+    sizes[name] = [s.x, s.y, s.z].map(v => +v.toFixed(4));
+    root.position.set(x, y, z); root.rotation.z = MathUtils.degToRad(rot); scene.add(root); ok();
+  }, undefined, no))));
+  renderer.render(scene, camera);
+  window.__done = { ok: true, sizes };
+} catch (e) { window.__done = { ok: false, error: String(e) }; }
+</script>

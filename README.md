@@ -81,7 +81,7 @@ Ontario Wood 这部分的讲法：我设计并开发了 partner portal；portal 
 | --- | --- | --- |
 | 1 | Cover | 作品卡片飞入后漂浮 |
 | 2 | About me | 标题第一行在 Hi, / Bonjour, / 你好， 之间切换；底部是一条经历线 |
-| 3 | Overview | 四站，竖着排成四行（序号、标题、一句话、小图），和后面各页的信息行同一种排法 |
+| 3 | Overview | 四站，竖着排成四行（序号、标题、一句话、小图）。Ontario Wood 那一行的小图是四枚刺绣徽章 |
 | 4 | The partner portal | 右边的浏览器窗口里是真的在运行的 portal：选语言、滚动、翻 catalogue、搜地图都可以。窗口栏右侧两个按钮：重新开始、放大 / 缩小（也可以按 B） |
 | 5 | Point-of-sale catalogue（portal 里面，1/2） | 新旧对比（可拖动），另有整本翻页视图；放大镜（Z） |
 | 6 | Brand guidelines film（portal 里面，2/2） | 默认暂停在一张剧照上，点画面（或按 P）播放 14 秒带声音的片段；按 → 或点影片下方那一栏，展开 DaVinci Resolve 的剪辑时间线（13 条视频轨、88 个片段、23 个标记），鼠标指到片段上显示名称 |
@@ -102,9 +102,18 @@ Ontario Wood 这部分的讲法：我设计并开发了 partner portal；portal 
 它读作品集仓库里的 `mnrTimeline.ts`（从 DaVinci Resolve 工程导出的时间线数据），画出每条轨道、每个片段、标记和音乐波形。
 影片片段是 `public/media/brand-film-excerpt.mp4`（全片 0:52 到 1:06，带声音）。
 
+## Overview 里 Ontario Wood 那一行的小图
+
+`src/img/th-ow.jpg` 是四枚刺绣徽章（patches）的静态渲染图，模型来自作品集仓库的 `public/models/ontario-wood-patches/*.glb`，灯光照作品集里 3D 展台的设置。
+重新出图用 `tools/patch-still/`：`index.html` 用 three.js 摆放并渲染（透明底），`shoot.py` 截图，`compose.py` 垫上深色底和投影并缩到 672 px 宽。
+`index.html` 旁边需要 `three`（指向 `node_modules/three`）和 `models`（指向模型文件夹）两个链接，再起一个本地静态服务器。
+
 ## 信息表行标题上的小图标
 
-第 4 到 7 页左栏的五个行标题（Product、Audience、Demographics、Technology、Distribution）前面各有一个会动的小图标，取自 `Partner-Portal-Icon-Motion.html`。
+五行信息表（Product、Audience、Demographics、Technology、Distribution）每个作品只在第一页出现一次，Ontario Wood 是第 4 页（partner portal）。
+它后面的几页（第 5 到 7 页）左栏换成更简单的三样：一段话、三个数字（`.figs`）、用了什么软件或发在哪些平台（`.made`）。
+
+五个行标题前面各有一个会动的小图标，取自 `Partner-Portal-Icon-Motion.html`。
 页面出现时从上到下各播一次，鼠标移到那一行再播一次。图标和动效规则都在 `src/template.html` 里（`<template id="kv-icons">` 和它上面的样式），行标题只要写这五个名字之一就会自动带上。
 
 ## 软件标签上的图标
