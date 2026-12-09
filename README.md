@@ -118,17 +118,29 @@ Ontario Wood 这部分的讲法：我设计并开发了 partner portal；portal 
 
 ## 社媒页：点一张帖子，把它拆开
 
-第 7 页右边的帖子墙，点任意一张，它会从墙上飞出来，拆成三个图层叠着悬起来：Photo、Copy、Protect Ontario，旁边一张卡片显示无障碍检查在这一层看什么。
+第 7 页右边的帖子墙，点任意一张，它会从墙上飞出来，拆成三个图层叠着悬起来，顺序和 Canva 文件里一样：Photo（照片）、Protect Ontario（模板叠层：三叶草、Protect Ontario 标和压在文字后面的渐变）、Copy（文案）。旁边一张卡片显示无障碍检查在这一层看什么。
 
 - **Photo**：Alt text（逐字打出来，像读屏器在念）
-- **Copy**：Contrast（实测对比度数字、文字色和背景色两个色块、一条标着最低 3 : 1 的刻度），以及图上的字本身
-- **Protect Ontario**：OPS identity（三叶草和 Protect Ontario 标）
+- **Protect Ontario**：OPS identity（三叶草和 Protect Ontario 标，以及渐变是白还是黑）
+- **Copy**：Contrast（文案颜色对它背后画面的对比度：大数字是多数字母背后的值，下面一句给出最弱处的值；一条刻度上标着最低 3 : 1），以及图上的字本身
 - **Caption**（不是图层，是随图发的文字）：开头一句、话题标签（每个词的大写字母加粗）、链接
 
 操作：鼠标移到图层或右边的名字上切换；← → 依次走；Esc 或 “← All posts” 回到墙。左栏 AODA 六项里对应的那几项会变橙色。导出的 PPT 和 PDF 里只有静止的墙。
 
-数据在 `src/partials/posts.json`，由 `python3 tools/build-post-data.py <作品集仓库>` 生成：它按图片找到作品集里对应的帖子，取 caption 和图片描述，定位图上的字、三叶草和 Protect Ontario 标的位置，并量出字和背后画面的对比度（取中位数）。
-图层是从已发布的成图上按区域抠出来的，不是设计源文件里的图层；Alt text 用的是作品集里写的图片描述。
+### 图层是怎么来的
+
+三个图层是从 Canva 源文件里分出来的，不是在成图上抠的：
+
+1. 在 Canva 里给用到的页面做一份临时副本（`Socials_Aug2026`、`Socials_July2026`、`Socials_FCLS`、`Socials_NewPartners_Nov2026` 各一份，只含用到的几页）。在副本里依次隐藏文案、隐藏模板叠层，每一步取一张页面渲染图，改动不保存。原设计没有动过。
+2. 每张帖子得到三张图：整页（F）、去掉文案（W）、只剩照片（P）。`python3 tools/build-post-layers.py <渲染图文件夹>` 用它们算出图层：
+   - 文案 = F 比 W 多出来的部分。文案是单一颜色（取自 Canva 里的文字颜色），所以它的透明度可以精确解出来。
+   - Protect Ontario = W 比 P 多出来的部分：一层平滑的白色或黑色渐变，加上不透明的标。用同一个 Canva 模板的帖子共用一张叠层图。
+   - 三层叠回去和整页逐像素比较，平均误差在 3 以内（0 到 255）。
+3. 输出在 `src/img/layers/`（照片 JPG，文案和叠层是带透明的 WebP，420 × 525），并把文件名、文案位置和对比度写进 `src/partials/posts.json`。
+
+对比度是用文案颜色对“字母背后及紧邻的画面”（已经压过渐变）逐像素算的 WCAG 对比度：`ratio` 是中位数，`low` 是第 2 百分位（最弱处）。
+
+`posts.json` 的其余内容（caption、图片描述、标的位置）由 `python3 tools/build-post-data.py <作品集仓库>` 生成，要先跑它，再跑 `build-post-layers.py`。Alt text 用的是作品集里写的图片描述。
 
 ## 社媒页的平台图标
 

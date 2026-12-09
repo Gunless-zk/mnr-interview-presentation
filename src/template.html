@@ -394,8 +394,8 @@ button,input{font:inherit;color:inherit;letter-spacing:inherit}
 .sw-wall.is-away{pointer-events:none}
 .ac-list li svg,.ac-t{transition:color .3s ease}
 .ac-list li.is-hot svg,.ac-list li.is-hot .ac-t{color:var(--fire-2)}
-/* One post, taken apart: its three layers (photo, copy, Protect Ontario) lifted one above the other, each named at its corner,
-   and beside them what the accessibility check reads off the layer in hand */
+/* One post, taken apart: its three layers as they are in the Canva file (photo, the Protect Ontario overlay, copy), lifted one
+   above the other, each named at its corner, and beside them what the accessibility check reads off the layer in hand */
 .px{position:absolute;inset:0;z-index:3;border-radius:10px;overflow:hidden;color:#fff}
 .px-bg{position:absolute;inset:0;background:radial-gradient(120% 90% at 24% 58%,#1D1D1B,var(--dark) 62%);opacity:0;transition:opacity .5s ease}
 .px.is-in .px-bg{opacity:1}
@@ -410,19 +410,22 @@ button,input{font:inherit;color:inherit;letter-spacing:inherit}
 .px.is-open .px-stack{transform:translateY(48px) rotateX(58deg) rotateZ(-38deg)}
 .px-rod{position:absolute;width:0;height:140px;border-left:1.5px dashed rgba(255,255,255,.3);transform-origin:0 0;transform:rotateX(90deg) scaleY(0);opacity:0;transition:transform 1s cubic-bezier(.3,1.32,.5,1) .3s,opacity .5s ease .3s}       /* a dashed guide up each corner, from the photo to the top layer */
 .px.is-open .px-rod{transform:rotateX(90deg) scaleY(1);opacity:1}
-.px-pl{position:absolute;inset:0;border-radius:7px;transform:translateZ(0);transition:transform 1s cubic-bezier(.3,1.32,.5,1) calc(120ms + var(--i) * 90ms),box-shadow .4s ease,background .4s ease,opacity .4s ease}
+.px-pl{position:absolute;inset:0;border-radius:7px;transform:translateZ(calc(var(--i) * .2px));transition:transform 1s cubic-bezier(.3,1.32,.5,1) calc(120ms + var(--i) * 90ms),box-shadow .4s ease,background .4s ease,opacity .4s ease}
 .px.is-open .px-pl{transform:translateZ(calc(var(--i) * 70px))}
 .px.is-open .px-pl.is-on{transform:translateZ(calc(var(--i) * 70px + 16px));transition-delay:0s;transition-duration:.6s}
 .px-pl--photo{overflow:hidden;box-shadow:0 40px 60px -24px #000;pointer-events:auto}
+.px-art{position:absolute;inset:0;display:block;width:100%;height:100%;border-radius:inherit;transition:filter .5s ease .3s}
+.px.is-open .px-art--ink{filter:drop-shadow(0 9px 7px rgba(0,0,0,.6))}
+.px-plate{position:absolute;border-radius:4px;background:rgba(245,245,243,.95);box-shadow:0 12px 18px -9px rgba(0,0,0,.75);opacity:0;transition:opacity .5s ease .5s}       /* dark copy would vanish on the dark ground: it sits on a slip of paper */
+.px-plate.is-dark{background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1px rgba(255,255,255,.28)}
+.px.is-open .px-plate{opacity:1}
+.px-hit{position:absolute;pointer-events:auto}
 .px-pl--photo > img{display:block;width:100%;height:100%;object-fit:cover}
 .px.is-open .px-pl--sheet{background:linear-gradient(135deg,rgba(255,255,255,.09),rgba(255,255,255,.02) 60%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.3)}
 .px.is-open .px-pl--sheet.is-on{background:linear-gradient(135deg,rgba(242,73,29,.16),rgba(242,73,29,.04) 60%);box-shadow:inset 0 0 0 1.5px var(--fire)}
 .px.is-open .px-pl--photo.is-on{box-shadow:0 0 0 2px var(--fire),0 40px 60px -24px #000}
 .px-stack.has-on .px-pl:not(.is-on){opacity:.42}
-.px-cut{position:absolute;overflow:hidden;border-radius:3px;pointer-events:auto;transition:box-shadow .5s ease .3s}
-.px.is-open .px-cut{box-shadow:0 14px 22px -10px rgba(0,0,0,.8)}
-.px-cut.is-round{border-radius:50%}
-.px-cut img,.px-crop img{position:absolute;display:block;max-width:none}
+.px-crop img{position:absolute;display:block;max-width:none}
 .px-a{position:absolute;right:0;bottom:0;width:0;height:0}
 .px-lines{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .px-lines circle{fill:#fff;opacity:0;transition:opacity .3s ease,fill .3s ease}
@@ -466,7 +469,7 @@ button,input{font:inherit;color:inherit;letter-spacing:inherit}
 .px-sw i + i{margin-left:-8px}
 .px-scale{position:relative;height:30px}
 .px-scale::before{content:"";position:absolute;left:0;right:0;top:5px;height:3px;border-radius:2px;background:rgba(255,255,255,.16)}
-.px-scale i{position:absolute;left:0;top:5px;height:3px;border-radius:2px;background:#fff;width:0;transition:width 1s var(--ease) .25s}
+.px-scale i{position:absolute;left:0;top:5px;height:3px;border-radius:2px;background:#fff;width:0;transition:left 1s var(--ease) .25s,width 1s var(--ease) .25s}
 .px-scale b{position:absolute;top:0;width:1.5px;height:13px;background:var(--fire)}
 .px-scale span{position:absolute;top:17px;font:500 11px/1.2 var(--font);color:var(--on-dark);white-space:nowrap;transform:translateX(-50%)}
 .px-crops{display:flex;align-items:center;gap:10px}
@@ -1159,16 +1162,16 @@ $('#b-pdf').addEventListener('click', () => window.print());
    A row label named Product, Audience, Demographics, Technology or Distribution gets its mark from the
    <template id="kv-icons">. A mark plays its motion (class pph-play, as in the set's own page) once shortly after
    its row has arrived, one after another down the column, and again whenever its row is pointed at. */
-// The post wall: a click on any post flies it out of the wall and takes it apart into its three layers (photo, copy,
-// Protect Ontario), one above the other, with what the accessibility check reads off the layer in hand. The copy and the marks
-// are regions of the published picture, lifted off it. Data: src/partials/posts.json (tools/build-post-data.py).
-// Left and right arrows walk through the layers and the caption; Esc goes back to the wall.
+// The post wall: a click on any post flies it out of the wall and takes it apart into its three layers, in the order they have in
+// the Canva file (photo, the Protect Ontario overlay, copy), one above the other, with what the accessibility check reads off the
+// layer in hand. The layers are separated from renders of the Canva pages (tools/build-post-layers.py); the rest of the data
+// is src/partials/posts.json (tools/build-post-data.py). Left and right arrows walk through the layers and the caption; Esc goes back.
 function makePosts(slide) {
   const sw = $('.sw', slide), wall = sw && $('[data-wall]', sw), src = sw && $('.post-data', sw); if (!wall || !src) return;
   let DATA; try { DATA = JSON.parse(src.textContent); } catch { return; }
-  const checks = $$('[data-ck]', slide), ORDER = ['photo', 'copy', 'brand', 'caption'];
-  const LINK = { photo: ['alt'], copy: ['contrast', 'words'], brand: [], caption: ['tags', 'emoji', 'plain'] };
-  const NAME = { photo: 'Photo', copy: 'Copy', brand: 'Protect Ontario', caption: 'Caption' }, HEAD = { photo: 'Alt text', copy: 'Contrast', brand: 'OPS identity', caption: 'Hashtags and link' };
+  const checks = $$('[data-ck]', slide), ORDER = ['photo', 'brand', 'copy', 'caption'];
+  const LINK = { photo: ['alt'], brand: [], copy: ['contrast', 'words'], caption: ['tags', 'emoji', 'plain'] };
+  const NAME = { photo: 'Photo', brand: 'Protect Ontario', copy: 'Copy', caption: 'Caption' }, HEAD = { photo: 'Alt text', brand: 'OPS identity', copy: 'Contrast', caption: 'Hashtags and link' };
   const FLAT = { x: 58, y: 156, w: 172, h: 215 }, TAB_X = 292;
   let view = null, busy = false, timers = [];
   const rectIn = e => { const R = sw.getBoundingClientRect(), r = e.getBoundingClientRect(), k = R.width / sw.offsetWidth; return { x: (r.left - R.left) / k, y: (r.top - R.top) / k, w: r.width / k, h: r.height / k }; };
@@ -1178,7 +1181,6 @@ function makePosts(slide) {
   const wait = ms => new Promise(r => setTimeout(r, reduced() ? 0 : ms));
   const still = () => { timers.forEach(t => { clearInterval(t); cancelAnimationFrame(t); }); timers = []; };
   const inner = (img, b) => { const i = img.cloneNode(); i.alt = ''; i.removeAttribute('class'); i.style.cssText = `width:${100 / b[2]}%;height:${100 / b[3]}%;left:${-b[0] / b[2] * 100}%;top:${-b[1] / b[3] * 100}%`; return i; };
-  const cut = (img, b, round) => { const s = el('span', 'px-cut' + (round ? ' is-round' : '')); s.style.cssText = `left:${b[0] * 100}%;top:${b[1] * 100}%;width:${b[2] * 100}%;height:${b[3] * 100}%`; s.append(inner(img, b)); return s; };
   const crop = (img, b, w, round) => { const s = el('span', 'px-crop' + (round ? ' is-round' : '')); s.style.width = w + 'px'; s.style.height = (w * b[3] * 5 / (b[2] * 4)) + 'px'; s.append(inner(img, b)); return s; };   // the pictures are 4 : 5
 
   // what the check reads off one layer, written into the card
@@ -1193,15 +1195,18 @@ function makePosts(slide) {
       let k = 0; const t = setInterval(() => { k += 2; text.data = d.alt.slice(0, k); if (k >= d.alt.length) { clearInterval(t); eq.classList.remove('is-live'); caret.remove(); } }, 18); timers.push(t);
     } else if (name === 'copy') {
       if (d.ratio) {
-        const fig = el('div', 'px-fig'), num = el('b', '', '1.0 : 1'), sw2 = el('span', 'px-sw'), a = el('i'), b = el('i'); a.style.background = d.tones[0]; b.style.background = d.tones[1]; a.title = 'The words'; b.title = 'Behind them'; sw2.append(a, b); fig.append(num, sw2);
+        const fig = el('div', 'px-fig'), num = el('b', '', '1.0 : 1'), sw2 = el('span', 'px-sw'), a = el('i'), b = el('i'); a.style.background = d.tones[0]; b.style.background = d.tones[1]; a.title = 'The copy'; b.title = 'Behind it'; sw2.append(a, b); fig.append(num, sw2);
         const scale = el('div', 'px-scale'), bar = el('i'), min = el('b'), lab = el('span', '', 'minimum 3 : 1'), at = r => Math.log(r) / Math.log(21) * 100;
         min.style.left = at(3) + '%'; lab.style.left = at(3) + '%'; scale.append(bar, min, lab); add(fig, scale);
-        if (reduced()) { num.textContent = `${d.ratio.toFixed(1)} : 1`; bar.style.width = at(d.ratio) + '%'; }
-        else { const t0 = performance.now(), run = now => { const u = Math.min(1, (now - t0 - 250) / 900), e = u <= 0 ? 0 : 1 - Math.pow(1 - u, 3); num.textContent = `${(1 + (d.ratio - 1) * e).toFixed(1)} : 1`; if (u < 1) timers.push(requestAnimationFrame(run)); }; timers.push(requestAnimationFrame(run)); bar.getBoundingClientRect(); bar.style.width = at(d.ratio) + '%'; }
-      } else add(el('p', '', 'Here the words sit on a badge, not on the photo.'));
+        const set = () => { bar.style.left = at(d.low) + '%'; bar.style.width = (at(d.ratio) - at(d.low)) + '%'; };       // from the lowest to the typical
+        if (reduced()) { num.textContent = `${d.ratio.toFixed(1)} : 1`; set(); }
+        else { const t0 = performance.now(), run = now => { const u = Math.min(1, (now - t0 - 250) / 900), e = u <= 0 ? 0 : 1 - Math.pow(1 - u, 3); num.textContent = `${(1 + (d.ratio - 1) * e).toFixed(1)} : 1`; if (u < 1) timers.push(requestAnimationFrame(run)); }; timers.push(requestAnimationFrame(run)); bar.getBoundingClientRect(); set(); }
+        add(el('p', 'px-sub', `Behind most of the letters; ${d.low.toFixed(1)} : 1 at the weakest spot.`));
+      } else add(el('p', '', 'Here the words sit on a badge of their own, not on the photo.'));
       add(el('p', 'px-quote', `“${d.words}”`), el('p', 'px-sub', 'Typed again in the alt text, so a screen reader gets the words too.'));
     } else if (name === 'brand') {
-      const row = el('div', 'px-crops'); row.append(crop(v.img, d.icon, 34, true), crop(v.img, d.mark, 132)); add(row, el('p', '', 'The trillium and the Protect Ontario mark, in the same place on every post.'));
+      const row = el('div', 'px-crops'); row.append(crop(v.img, d.icon, 34, true), crop(v.img, d.mark, 132));
+      add(row, el('p', '', 'One template over every photo: the trillium, the Protect Ontario mark' + (d.wash ? `, and a ${d.wash} wash that keeps the copy readable.` : ', on a plain ground.')));
     } else {
       const tags = el('div', 'px-tags'); d.tags.forEach((t, k) => { const s = el('span'); s.style.setProperty('--t', k); [...t].forEach(ch => s.append(/[A-Z0-9]/.test(ch) ? el('b', '', ch) : ch)); tags.append(s); });
       add(el('p', '', d.opens), tags, el('p', 'px-sub', 'A capital starts each word, so a screen reader says them one by one.' + (d.link ? ` Link: ${d.link}` : '')));
@@ -1218,9 +1223,13 @@ function makePosts(slide) {
     px.setAttribute('role', 'group'); px.setAttribute('aria-label', 'One post, taken apart'); px.dataset.export = 'skip';
     const bg = el('i', 'px-bg'); bg.addEventListener('click', () => close());
     const plane = (name, i, cls) => { const p = el('div', 'px-pl ' + cls); p.dataset.l = name; p.style.setProperty('--i', i); p.append(el('i', 'px-a')); stack.append(p); planes.push(p); return p; };
-    const pic = img.cloneNode(); pic.removeAttribute('class'); pic.alt = d.alt; const photo = plane('photo', 0, 'px-pl--photo'); photo.prepend(pic); photo.addEventListener('pointerenter', () => focus('photo'));
-    const words = cut(img, d.box); plane('copy', 1, 'px-pl--sheet').append(words); words.addEventListener('pointerenter', () => focus('copy'));
-    const icon = cut(img, d.icon, true), mark = cut(img, d.mark); plane('brand', 2, 'px-pl--sheet').append(icon, mark); [icon, mark].forEach(e => e.addEventListener('pointerenter', () => focus('brand')));
+    const art = (src, cls, alt) => { const im = el('img', cls); im.src = src; im.alt = alt || ''; im.decoding = 'sync'; return im; };
+    const hit = (b, name) => { const s = el('span', 'px-hit'); s.style.cssText = `left:${b[0] * 100}%;top:${b[1] * 100}%;width:${b[2] * 100}%;height:${b[3] * 100}%`; s.addEventListener('pointerenter', () => focus(name)); return s; };
+    const photo = plane('photo', 0, 'px-pl--photo'); photo.prepend(art(d.photo, '', d.alt)); photo.addEventListener('pointerenter', () => focus('photo'));
+    plane('brand', 1, 'px-pl--sheet').append(art(DATA._brands[d.brand], 'px-art'), hit(d.icon, 'brand'), hit(d.mark, 'brand'));
+    const copy = plane('copy', 2, 'px-pl--sheet');
+    if (d.ratio) { const b = d.box, pl = el('i', 'px-plate' + (d.dark ? '' : ' is-dark')); pl.style.cssText = `left:${(b[0] - .035) * 100}%;top:${(b[1] - .022) * 100}%;width:${(b[2] + .07) * 100}%;height:${(b[3] + .044) * 100}%`; copy.append(pl); }
+    copy.append(art(d.copy, 'px-art' + (d.ratio ? '' : ' px-art--ink')), hit(d.box, 'copy'));
     [[0, 0], [1, 0], [0, 1], [1, 1]].forEach(([x, y]) => { const r = el('i', 'px-rod'); r.style.left = x * 100 + '%'; r.style.top = y * 100 + '%'; stack.append(r); });
     scene.append(stack); float.append(scene, svg);
     ORDER.forEach((name, i) => { const b = el('button', 'px-tab'); b.type = 'button'; b.dataset.l = name; b.style.setProperty('--i', i); b.append(el('i', '', i < 3 ? String(i + 1) : '+'), el('span', '', NAME[name])); b.addEventListener('click', () => focus(name)); b.addEventListener('pointerenter', () => focus(name)); float.append(b); tabs.push(b); });
@@ -1252,7 +1261,7 @@ function makePosts(slide) {
     if (!view) return; const v = view; still();
     if (instant === true || reduced()) { view = null; busy = false; v.px.remove(); wall.classList.remove('is-away'); checks.forEach(c => c.classList.remove('is-hot')); return; }
     if (busy) return; busy = true; focus(''); v.px.classList.remove('is-open'); await wait(820); if (view !== v) return;
-    const ghost = $('img', v.planes[0]).cloneNode(); ghost.className = 'px-ghost'; ghost.alt = ''; put(ghost, FLAT); v.px.append(ghost); v.stack.style.visibility = 'hidden';
+    const ghost = v.img.cloneNode(); ghost.className = 'px-ghost'; ghost.alt = ''; put(ghost, FLAT); v.px.append(ghost); v.stack.style.visibility = 'hidden';
     wall.classList.remove('is-away'); v.px.classList.remove('is-in'); await fly(ghost, FLAT, v.from, 600);
     if (view === v) { view = null; busy = false; } v.px.remove();
   }
