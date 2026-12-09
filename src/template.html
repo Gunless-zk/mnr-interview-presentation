@@ -282,36 +282,30 @@ button,input{font:inherit;color:inherit;letter-spacing:inherit}
 .jr-s{margin-top:4px;font:400 13px/1.4 var(--font);letter-spacing:-.005em;color:var(--mut)}
 .jr-tag{position:absolute;left:0;top:-29px;margin-left:var(--tx,0px);padding:3px 8px;border-radius:999px;background:var(--ink);color:#fff;font:600 11px/1.3 var(--font);white-space:nowrap}
 
-/* ---------- Ontario Wood opener: the brand, its three users, and where its partners are ---------- */
-.ow-lead{margin-top:16px;font:400 16px/1.5 var(--font);letter-spacing:-.012em;color:var(--ink-2)}
-.ow-h{margin-top:22px;font:600 13px/1.2 var(--font);color:var(--mut)}
-.ow-users{margin-top:10px}
-.ow-users dd{font-size:15px;color:var(--ink)}
-.ow-r{position:absolute;left:540px;right:56px;top:96px;bottom:70px}
-.pm{position:absolute;left:14px;top:0;width:664px;height:412px}
-.pm-svg{display:block;width:100%;height:100%;overflow:hidden}
-.slide.is-in .pm-shore{animation:fade 1.4s ease both .25s}
-.slide.is-in .pm-land{animation:fade 1.2s ease both .4s}
-.slide.is-in .pm-dots circle{transform-box:fill-box;transform-origin:50% 50%;animation:pmdot .55s cubic-bezier(.34,1.56,.64,1) both;animation-delay:calc(750ms + var(--i) * 3.4ms)}
-@keyframes pmdot{from{opacity:0;transform:scale(0)}}
-.pm-big{position:absolute;left:-14px;top:258px;width:262px}
-.pm-n{font:700 92px/.86 var(--font);letter-spacing:-.06em;font-variant-numeric:tabular-nums}
-.pm-t{margin-top:12px;font:400 14.5px/1.42 var(--font);letter-spacing:-.01em;color:var(--ink-2)}
-.pm-leg{margin-top:8px;display:flex;align-items:center;gap:7px;font:400 12.5px/1.3 var(--font);color:var(--mut)}
-.pm-leg i{flex:none;display:block;width:6px;height:6px;border-radius:50%;background:var(--ink);opacity:.55}
-.ow-foot{margin-top:20px;font:400 14px/1.45 var(--font);letter-spacing:-.008em;color:var(--mut)}
-.pm-city{position:absolute;font:500 11.5px/1 var(--font);color:var(--mut);white-space:nowrap}
-.pm-desk{position:absolute;width:11px;height:11px;margin:-5.5px 0 0 -5.5px;border-radius:50%;background:var(--fire);box-shadow:0 0 0 3px var(--paper)}
-.pm-desk::after{content:"";position:absolute;inset:0;border-radius:50%;border:1.5px solid var(--fire);opacity:0}
-.slide.is-in .pm-desk{animation:pop .7s cubic-bezier(.34,1.56,.64,1) both 2.3s}
-.slide.is-in .pm-desk::after{animation:ping 2.6s ease-out infinite 3s}
-@keyframes ping{0%{opacity:.8;transform:scale(1)}70%,100%{opacity:0;transform:scale(3.6)}}
-.pm-desk-l{position:absolute;font:600 11.5px/1.25 var(--font);color:var(--fire-2);white-space:nowrap;text-align:right}
-.ow-next{position:absolute;left:0;right:0;top:432px;display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
-.ow-next li{position:relative;padding-top:13px;border-top:1px solid var(--ink)}
-.ow-k{font:500 12.5px/1 var(--font);color:var(--mut)}
-.ow-v{margin-top:10px;font:700 40px/1 var(--font);letter-spacing:-.05em;font-variant-numeric:tabular-nums}
-.ow-d{margin-top:8px;font:400 13.5px/1.4 var(--font);letter-spacing:-.008em;color:var(--ink-2)}
+/* ---------- A page shown live in a small browser window (the partner portal). The page itself is fetched,
+   decrypted and put in the frame when the slide comes up; a still stands in until then, and in every export. ---------- */
+.pd-foot{margin-top:16px;font:400 14px/1.45 var(--font);letter-spacing:-.008em;color:var(--mut)}
+.pd-foot b{font-weight:600;color:var(--ink-2)}
+.bw{position:absolute;left:540px;right:56px;top:96px;bottom:70px;z-index:3;display:flex;flex-direction:column;border:1px solid #CFCFCA;border-radius:10px;overflow:hidden;background:#fff;box-shadow:0 30px 60px -34px rgba(0,0,0,.4);transition:left .8s var(--ease-io),top .8s var(--ease-io),bottom .8s var(--ease-io),box-shadow .8s ease}
+.bw.is-big{left:56px;top:70px;bottom:44px;box-shadow:0 40px 90px -30px rgba(0,0,0,.55)}
+.bw-bar{flex:none;height:36px;display:flex;align-items:center;gap:12px;padding:0 6px 0 12px;background:#ECECE8;border-bottom:1px solid #D9D9D4}
+.bw-dots{flex:none;display:flex;gap:6px}
+.bw-dots i{display:block;width:9px;height:9px;border-radius:50%;background:#C4C4BF}
+.bw-addr{flex:1;min-width:0;height:24px;display:flex;align-items:center;gap:7px;padding:0 11px;border-radius:999px;background:#fff;color:var(--mut);font:500 12px/1 var(--font);white-space:nowrap;overflow:hidden}
+.bw-addr svg{flex:none}
+.bw-addr b{display:block;font-weight:600;color:var(--ink)}
+.bw-addr span{display:block}
+.bw-btn{flex:none;width:26px;height:26px;padding:0;display:grid;place-items:center;border:0;border-radius:6px;background:none;color:var(--ink-2);cursor:pointer;transition:background .2s ease,color .2s ease}
+.bw-btn:hover{background:#DADAD5;color:var(--ink)}
+.bw-btn .is-in,.bw.is-big .bw-btn .is-out{display:none}
+.bw.is-big .bw-btn .is-in{display:block}
+.bw-view{position:relative;flex:1;min-height:0;overflow:hidden;background:#1B1E1F}
+.bw-still{position:absolute;inset:0}
+.bw-still img{object-position:50% 0}
+.bw-frame{position:absolute;left:0;top:0;border:0;transform-origin:0 0;background:#1B1E1F;opacity:0;visibility:hidden;transition:opacity .5s ease,visibility 0s .5s}
+.bw.is-live .bw-frame{opacity:1;visibility:visible;transition:opacity .5s ease,visibility 0s}
+.bw-load{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);padding:6px 12px;border-radius:999px;background:rgba(12,12,12,.8);color:#fff;font:500 12.5px/1 var(--font);white-space:nowrap;opacity:0;transition:opacity .3s ease;pointer-events:none}
+.bw.is-loading .bw-load,.bw.is-failed .bw-load{opacity:1}
 
 /* ---------- Numbered points that light up one by one (right arrow, or point at one) ---------- */
 .pts-h{font:600 12.5px/1 var(--font);color:var(--mut)}
@@ -540,7 +534,8 @@ button,input{font:inherit;color:inherit;letter-spacing:inherit}
   .sw-col > :nth-child(n+3),.sw-fade{display:none!important}
   .pts li{opacity:1!important}
   .pts li i{background:var(--ink)!important}
-  .fl-screen video,.fl-play,.tl-tip{display:none!important}
+  .fl-screen video,.fl-play,.tl-tip,.bw-frame,.bw-load,.bw-btn{display:none!important}
+  .bw{left:540px!important;top:96px!important;bottom:70px!important}
   .fl .fl-screen{height:300px}
   .fl .fl-bar,.fl .fl-meta,.fl .fl-parts{display:none!important}
   .fl .fl-fold{top:310px}
@@ -710,7 +705,7 @@ async function unlock(pass, quiet) {
   if (!(window.crypto && crypto.subtle)) { if (!quiet) gateError('This page needs a secure (https) connection to open.'); return false; }
   let html;
   try { html = await decryptDeck(pass); } catch { return false; }
-  store.set('deck.unlock', pass);
+  store.set('deck.unlock', pass); deck.pass = pass;
   if (!quiet && !reduced() && document.body.animate) {
     const r = $('#cal-go').getBoundingClientRect(), at = `${r.left + r.width / 2}px ${r.top + r.height / 2}px`;
     const curtain = document.createElement('div'); curtain.className = 'curtain'; document.body.append(curtain);
@@ -792,6 +787,7 @@ function startDeck(html) {
     s._at = 0; s._hooks = []; s._shown = []; s._hidden = [];
     $$('[data-greet]', s).forEach(e => { const g = makeGreet(e); s._shown.push(g.start); s._hidden.push(g.stop); });
     if ($('[data-lens-toggle]', s)) { s._lens = makeLens(s); s._hidden.push(() => s._lens.set(false)); }
+    $$('[data-portal]', s).forEach(b => { const portal = makePortal(b); s._portal = portal; s._shown.push(portal.start); s._hidden.push(portal.stop); });
     $$('[data-wall] .sw-col', s).forEach(col => [...col.children].forEach(c => { const d = c.cloneNode(true); d.setAttribute('aria-hidden', 'true'); d.dataset.export = 'skip'; $$('img', d).forEach(i => { i.alt = ''; }); col.append(d); }));   // each column twice, so the loop has no seam
     $$('[data-film]', s).forEach(f => {             // one step on this slide: open the edit under the film
       const film = makeFilm(f), base = s._steps.length; s._film = film; s._steps.push([]);
@@ -922,17 +918,18 @@ document.addEventListener('keydown', e => {
     case 'f': case 'F': toggleFull(); break;
     case 'z': case 'Z': { const lens = deck.slides[deck.i]._lens; if (!lens) return; lens.toggle(); break; }
     case 'p': case 'P': { const film = deck.slides[deck.i]._film; if (!film) return; film.toggle(); break; }
+    case 'b': case 'B': { const portal = deck.slides[deck.i]._portal; if (!portal) return; portal.big(); break; }
     default: return;
   }
   e.preventDefault();
 });
 let swiped = false, down = null;
-viewport.addEventListener('pointerdown', e => { swiped = false; down = e.target.closest('[data-reader],[data-compare]') ? null : { x: e.clientX, y: e.clientY }; });
+viewport.addEventListener('pointerdown', e => { swiped = false; down = e.target.closest('[data-reader],[data-compare],[data-film],[data-portal]') ? null : { x: e.clientX, y: e.clientY }; });
 viewport.addEventListener('pointerup', e => {
   if (!down) return; const dx = e.clientX - down.x, dy = e.clientY - down.y; down = null;
   if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) { swiped = true; setTimeout(() => { swiped = false; }, 350); dx < 0 ? next() : prev(); }
 });
-stage.addEventListener('click', e => { if (swiped) { swiped = false; return; } if (e.target.closest('a,button,[data-reader],[data-compare],[data-film]')) return; next(); });
+stage.addEventListener('click', e => { if (swiped) { swiped = false; return; } if (e.target.closest('a,button,[data-reader],[data-compare],[data-film],[data-portal]')) return; next(); });
 $('#bar').addEventListener('click', e => { if (e.detail > 0) stage.focus({ preventScroll: true }); });
 $('#b-prev').addEventListener('click', prev);
 $('#b-next').addEventListener('click', next);
@@ -957,7 +954,8 @@ function staticCopy(s) {
   $$('.step', c).forEach(e => e.classList.add('is-on'));
   $$('[data-count]', c).forEach(e => { e.textContent = e.dataset.final; });
   $$('.tip', c).forEach(e => e.remove());
-  $$('video', c).forEach(v => v.remove());
+  $$('video,iframe', c).forEach(v => v.remove());
+  $$('.bw', c).forEach(b => b.classList.remove('is-live', 'is-big', 'is-loading', 'is-failed'));
   $$('.lens', c).forEach(e => e.remove()); c.classList.remove('is-lens'); $$('[data-lens-toggle]', c).forEach(b => b.classList.remove('is-on'));
   $$('[data-greet]', c).forEach(e => { e.textContent = e.dataset.greet.split('|')[0]; e.classList.remove('is-out', 'is-pre'); });
   $$('[data-film]', c).forEach(f => { f.classList.add('is-open'); filmPaint(f); });
@@ -992,6 +990,46 @@ window.addEventListener('resize', () => { if (!$('#overview').hidden) sizeThumbs
 $('#b-over').addEventListener('click', openOverview);
 $('#b-over-close').addEventListener('click', closeOverview);
 $('#b-pdf').addEventListener('click', () => window.print());
+
+/* ================= A live page in a browser window =================
+   <div class="bw" data-portal data-src="portal.bin" data-w="1200">: the page in data-src was encrypted by build.mjs
+   with the deck's unlock value (16 bytes of salt, 12 of IV, then AES-256-GCM data). It is fetched soon after the
+   deck opens, decrypted, and put in the sandboxed frame when the slide comes up; the frame is laid out data-w
+   pixels wide and scaled to fit, so the page shows its desktop layout. Leaving the slide empties the frame.
+   The two buttons in the window's bar start the page again and make the window larger (B does the same).
+   Keys typed while the pointer is in the page go to the page; moving the pointer out gives them back to the deck. */
+function makePortal(root) {
+  const frame = $('iframe', root), view = $('.bw-view', root), note = $('.bw-load', root), W = +(root.dataset.w || 1200);
+  let html = null, pending = null, on = false;
+  const size = () => { const k = view.clientWidth / W; if (!(k > 0)) return; frame.style.width = W + 'px'; frame.style.height = Math.round(view.clientHeight / k) + 'px'; frame.style.transform = `scale(${k})`; };
+  new ResizeObserver(size).observe(view); size();
+  const fetchPage = () => pending || (pending = (async () => {
+    const res = await fetch(root.dataset.src); if (!res.ok) throw new Error('not found');
+    const buf = new Uint8Array(await res.arrayBuffer());
+    const material = await crypto.subtle.importKey('raw', new TextEncoder().encode(deck.pass), 'PBKDF2', false, ['deriveKey']);
+    const key = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt: buf.slice(0, 16), iterations: CFG.iterations, hash: 'SHA-256' }, material, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+    html = new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: buf.slice(16, 28) }, key, buf.slice(28)));
+    return html;
+  })().catch(e => { pending = null; throw e; }));
+  const put = () => { root.classList.remove('is-live'); root.classList.add('is-loading'); frame.srcdoc = html; };
+  frame.addEventListener('load', () => { if (!on || !frame.hasAttribute('srcdoc')) return; root.classList.remove('is-loading'); root.classList.add('is-live'); });
+  const start = async () => {
+    on = true; root.classList.remove('is-failed'); root.classList.add('is-loading'); note.textContent = 'Opening the portal…';
+    try { await fetchPage(); if (on) put(); } catch { if (on) { root.classList.remove('is-loading'); root.classList.add('is-failed'); note.textContent = 'The live portal did not load here. This is a picture of it.'; } }
+  };
+  const stop = () => { on = false; root.classList.remove('is-live', 'is-loading', 'is-big'); frame.removeAttribute('srcdoc'); };
+  const big = () => root.classList.toggle('is-big');
+  root.addEventListener('click', e => {
+    const b = e.target.closest('.bw-btn'); if (!b) return;
+    if (b.dataset.do === 'again') { if (html && on) put(); } else big();
+    stage.focus({ preventScroll: true });
+  });
+  // The page takes the keyboard once it is clicked. The deck's document only hears the pointer when it is outside the
+  // page, so the first such move hands the keys back.
+  document.addEventListener('pointermove', e => { if (document.activeElement === frame && e.target !== frame) { window.focus(); stage.focus({ preventScroll: true }); } });
+  setTimeout(() => fetchPage().catch(() => {}), 2500);          // have it ready before its slide is reached
+  return { start, stop, big };
+}
 
 /* ================= Magnifier =================
    A slide with a [data-lens-toggle] button gets a lens. While the switch is on, the lens follows the pointer over

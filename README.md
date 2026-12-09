@@ -55,6 +55,7 @@ node build.mjs          # Node 18 以上，不需要安装依赖
 | 全部幻灯片 | G（Esc 关闭） |
 | 放大镜（有放大镜按钮的页面） | Z |
 | 播放 / 暂停影片（有影片的页面） | P |
+| 放大 / 缩小 portal 窗口（第 4 页） | B |
 
 触屏上左右滑动翻页。网址后面的 `#7` 表示第 7 页。
 
@@ -74,25 +75,28 @@ node build.mjs          # Node 18 以上，不需要安装依赖
 
 ## 目前的页面（7 页）
 
+Ontario Wood 这部分的讲法：我设计并开发了 partner portal；portal 里面有 catalogue 和 brand film；portal 之外还有社媒。
+
 | # | 页面 | 会动的地方 |
 | --- | --- | --- |
 | 1 | Cover | 作品卡片飞入后漂浮 |
 | 2 | About me | 标题第一行在 Hi, / Bonjour, / 你好， 之间切换；底部是一条经历线 |
 | 3 | Overview | 四站路线 |
-| 4 | Ontario Wood：a government brand, run as a product | 463 个 partner 的点从西到东出现，数字滚动 |
-| 5 | Point-of-sale catalogue | 新旧对比（可拖动），另有整本翻页视图；放大镜（Z） |
-| 6 | Social posts in plain language | 帖子墙四列反向滚动；按 → 依次点亮三条写法 |
-| 7 | Brand guidelines film | 默认暂停在一张剧照上，点画面（或按 P）播放 14 秒带声音的片段；按 → 或点影片下方那一栏，展开 DaVinci Resolve 的剪辑时间线（13 条视频轨、88 个片段、23 个标记），鼠标指到片段上显示名称 |
+| 4 | The partner portal | 右边的浏览器窗口里是真的在运行的 portal：选语言、滚动、翻 catalogue、搜地图都可以。窗口栏右侧两个按钮：重新开始、放大 / 缩小（也可以按 B） |
+| 5 | Point-of-sale catalogue（portal 里面，1/2） | 新旧对比（可拖动），另有整本翻页视图；放大镜（Z） |
+| 6 | Brand guidelines film（portal 里面，2/2） | 默认暂停在一张剧照上，点画面（或按 P）播放 14 秒带声音的片段；按 → 或点影片下方那一栏，展开 DaVinci Resolve 的剪辑时间线（13 条视频轨、88 个片段、23 个标记），鼠标指到片段上显示名称 |
+| 7 | Social posts in plain language（portal 之外） | 帖子墙四列反向滚动；按 → 依次点亮三条写法 |
 
-导出的 PPT 和 PDF 里，这些都是静止的完成画面（标题固定为 Hi,，帖子墙是 8 张的网格，影片是剧照加展开的剪辑时间线）。
+导出的 PPT 和 PDF 里，这些都是静止的完成画面（标题固定为 Hi,，portal 是首屏的截图，帖子墙是 8 张的网格，影片是剧照加展开的剪辑时间线）。
 
-## 第 4 页的地图
+## 第 4 页的 partner portal
 
-`src/partials/ow-map.svg` 是生成出来的：`python3 tools/build-ow-map.py <作品集仓库路径>`（需要 shapely）。
-它读作品集仓库里的两份数据：安大略底图（Overture Maps / OpenStreetMap）和 ministry 公开的 partner 名单（463 行）。
-名单更新后重新跑一次，再 `node build.mjs`。幻灯片里用一行 `@partial/ow-map.svg` 引入。
+- portal 是一个独立的网页，不在 `index.html` 里。`node tools/prepare-portal.mjs <portal 的 .html 文件>` 把它复制成 `src/portal/portal.html`，然后 `node build.mjs` 用解锁时间把它加密成 `public/portal.bin`。幻灯片解锁后才会去取这个文件并解密，放进一个隔离的框里运行。
+- **`src/portal/` 不进仓库**（见 `.gitignore`），仓库里只有加密后的 `portal.bin`。换了 portal 版本，或者改了 `deck.config.json` 里的解锁时间，都要重新跑上面两条命令。
+- 复制时做了两处改动，portal 的样子和功能没变：品牌影片的地址（内部 SharePoint 上的文件，需要政府账号）换成了演示用的 14 秒片段；点外部链接会开新标签页，不会把 portal 换掉。
+- 在 portal 里点过之后，键盘输入归 portal（方向键是滚动它）。把鼠标移出窗口，方向键就回到翻页。
 
-## 第 7 页的剪辑时间线
+## 第 6 页的剪辑时间线
 
 `src/partials/film-edit.html` 是生成出来的：`node tools/build-film-edit.mjs <作品集仓库路径>`。
 它读作品集仓库里的 `mnrTimeline.ts`（从 DaVinci Resolve 工程导出的时间线数据），画出每条轨道、每个片段、标记和音乐波形。

@@ -3,3 +3,6 @@ node_modules/
 *.pptx
 *.pdf
 .cloudflare/
+
+# The portal preview is published only in encrypted form (public/portal.bin); see tools/prepare-portal.mjs
+src/portal/
