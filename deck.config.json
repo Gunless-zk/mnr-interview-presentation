@@ -7,7 +7,8 @@
   "exportName": "Zikang-Deng-Interview-Presentation-250755",
   "pptxFonts": {
     "display": "Arial",
-    "body": "Arial"
+    "body": "Arial",
+    "accent": "Georgia"
   },
   "unlock": "2026-12-16T11:00",
   "iterations": 250000
