@@ -247,9 +247,9 @@ button,input{font:inherit;color:inherit;letter-spacing:inherit}
 .pd-title{margin-top:10px;font:var(--dw) 42px/1.05 var(--display);letter-spacing:var(--dt)}
 .pd-title em{color:var(--mut)}
 .kvs{margin-top:24px;border-top:1px solid var(--line)}
-.kvs > div{display:grid;grid-template-columns:128px 1fr;gap:0 12px;padding:10px 0 11px;border-bottom:1px solid var(--line)}
-.kvs dt{font:600 13px/1.55 var(--font)}
-.kvs dd{font:400 14.5px/1.45 var(--font);letter-spacing:-.01em;color:var(--ink-2)}
+.kvs > div{display:grid;grid-template-columns:132px 1fr;gap:0 12px;align-items:baseline;padding:9px 0 11px;border-bottom:1px solid var(--line)}
+.kvs dt{font:600 18px/1.25 var(--font);letter-spacing:-.025em}
+.kvs dd{font:400 14px/1.45 var(--font);letter-spacing:-.008em;color:var(--ink-2)}
 .todo-line{display:flex;align-items:center;gap:8px}
 .kvs dd p + .todo-line{margin-top:4px}
 .todo{flex:none;padding:1px 8px;border-radius:999px;background:#FBE3DB;color:var(--fire-2);font:600 11.5px/1.5 var(--font)}
@@ -259,6 +259,7 @@ button,input{font:inherit;color:inherit;letter-spacing:inherit}
 .tool{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 9px 0 6px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);font:500 12.5px/1 var(--font);letter-spacing:-.01em;white-space:nowrap}
 .tool-g{flex:none;display:grid;place-items:center;width:16px;height:16px;color:var(--ink-2)}
 .tool-g svg,.tool-g img{display:block;width:16px;height:16px;object-fit:contain}
+.tool-g img{filter:grayscale(1)}                  /* a supplied mark is shown in grey, whatever its own colours */
 .slide.is-in .tool{animation:rise .7s var(--ease) both;animation-delay:calc(var(--d,0ms) + var(--k,0) * 70ms)}
 
 /* ---------- About me: who is talking, and the line that led here ---------- */
@@ -271,7 +272,7 @@ button,input{font:inherit;color:inherit;letter-spacing:inherit}
 .static .greet{display:inline;opacity:1!important;transform:none!important}
 .ab-lead{margin-top:14px;max-width:590px;font:400 18px/1.5 var(--font);letter-spacing:-.015em;color:var(--ink-2)}
 .ab-l .kvs{margin-top:20px}
-.ab-l .kvs > div{grid-template-columns:118px 1fr;padding:9px 0 10px}
+.ab-l .kvs > div{grid-template-columns:132px 1fr;padding:8px 0 10px}
 .ab-photo{position:absolute;right:56px;top:100px;width:372px;height:425px;border-radius:10px;overflow:hidden;background:var(--soft)}
 .jr{position:absolute;left:56px;right:56px;top:574px;height:84px}
 .jr .hair{left:0;right:0;top:0}
@@ -1400,13 +1401,22 @@ function textRuns(e, extra) {
   return out.filter(r => r.text);
 }
 function imgData(img, w, h) {
-  const nw = img.naturalWidth, nh = img.naturalHeight; if (!nw || !nh || w < 1 || h < 1) return null;
-  let sx = 0, sy = 0, sw = nw, sh = nh;
-  if (getComputedStyle(img).objectFit === 'cover') { const r = w / h; if (nw / nh > r) { sw = nh * r; sx = (nw - sw) / 2; } else { sh = nw / r; sy = (nh - sh) / 2; } }
-  const k = Math.min(2.5, sw / w), cv = document.createElement('canvas');
+  if (w < 1 || h < 1) return null;
+  const cs = getComputedStyle(img), nw = img.naturalWidth, nh = img.naturalHeight, fit = cs.objectFit;
+  const cut = /^data:image\/(svg|png|webp|gif)/.test(img.currentSrc || img.src);       // may have clear parts: keep them (PNG), and draw small marks large
+  if (!cut && (!nw || !nh)) return null;
+  const k = cut ? Math.max(4, Math.min(8, 96 / Math.max(w, h))) : Math.min(2.5, Math.max(nw / w, nh / h)), cv = document.createElement('canvas');
   cv.width = Math.max(1, Math.round(w * k)); cv.height = Math.max(1, Math.round(h * k));
-  cv.getContext('2d').drawImage(img, sx, sy, sw, sh, 0, 0, cv.width, cv.height);
-  try { return cv.toDataURL('image/jpeg', 0.9); } catch { return null; }
+  const ctx = cv.getContext('2d'); if (/grayscale/.test(cs.filter)) ctx.filter = 'grayscale(1)';
+  const iw = nw || w, ih = nh || h, r = w / h, ir = iw / ih;
+  if (fit === 'cover' && nw && nh) {
+    let sx = 0, sy = 0, sw = nw, sh = nh; if (ir > r) { sw = nh * r; sx = (nw - sw) / 2; } else { sh = nw / r; sy = (nh - sh) / 2; }
+    ctx.drawImage(img, sx, sy, sw, sh, 0, 0, cv.width, cv.height);
+  } else if (fit === 'contain') {
+    const dw = ir > r ? cv.width : cv.height * ir, dh = ir > r ? cv.width / ir : cv.height;
+    ctx.drawImage(img, (cv.width - dw) / 2, (cv.height - dh) / 2, dw, dh);
+  } else ctx.drawImage(img, 0, 0, cv.width, cv.height);
+  try { return cut ? cv.toDataURL('image/png') : cv.toDataURL('image/jpeg', 0.9); } catch { return null; }
 }
 function svgToPng(svg, w, h) {
   return new Promise(resolve => {
