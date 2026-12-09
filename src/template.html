@@ -311,6 +311,41 @@ button,input{font:inherit;color:inherit;letter-spacing:inherit}
 .made-q{font-weight:400}
 .made-n{margin-top:10px;font:400 14px/1.5 var(--font);letter-spacing:-.008em;color:var(--ink-2)}
 .tool--plain{padding:0 11px}
+/* One graphic in four stages (Arknights): a frame with the stages laid one over another, each wiped in from the left; under it
+   the four stages as cards. Right arrow walks them; a card jumps to its stage. */
+.sg{position:absolute;left:540px;right:56px;top:96px;bottom:70px;display:flex;flex-direction:column;justify-content:space-between}
+.sg-frame{position:relative;flex:none;height:385px;border-radius:10px;overflow:hidden;background:var(--dark);box-shadow:0 30px 60px -34px rgba(0,0,0,.4)}
+.sg-layer{position:absolute;inset:0;margin:0;border-radius:10px;clip-path:inset(0 100% 0 0);transition:clip-path .9s var(--ease-io)}
+.sg-layer.is-on{clip-path:inset(0 0 0 0)}
+.sg-layer img{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover}
+.sg-edge{position:absolute;top:0;bottom:0;left:0;z-index:2;width:2px;margin-left:-1px;background:var(--fire);box-shadow:0 0 18px 2px rgba(242,73,29,.55);opacity:0;pointer-events:none}       /* the line the next stage comes in behind */
+.sg-shot{opacity:0;transition:opacity .8s ease}       /* the last stage runs through the released set */
+.sg-shot.is-on{opacity:1}
+.sg-ticks{position:absolute;right:16px;top:16px;display:flex;gap:4px}
+.sg-ticks i{display:block;width:16px;height:3px;border-radius:2px;background:rgba(255,255,255,.35);transition:background .3s ease}
+.sg-ticks i.is-on{background:#fff}
+.sg-pin{position:absolute;display:flex;align-items:center;gap:7px;height:24px;margin-top:-12px;padding:0 10px 0 8px;border-radius:999px;background:rgba(255,255,255,.96);box-shadow:0 6px 14px -6px rgba(0,0,0,.6);color:var(--ink);font:500 12.5px/1 var(--font);white-space:nowrap;opacity:0;transition:opacity .25s ease}       /* what is checked on the finished art */
+.sg-pin i{flex:none;display:block;width:8px;height:8px;border-radius:50%;background:var(--fire)}
+.sg[data-at="2"] .sg-pin{opacity:1;animation:sgpin .6s var(--ease) both;animation-delay:calc(850ms + var(--k) * 130ms)}
+@keyframes sgpin{from{opacity:0;transform:translateY(8px)}}
+.sg-cards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.sg-card{display:block;width:100%;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.sg-card:focus-visible{outline:2px solid var(--fire);outline-offset:4px;border-radius:6px}
+.sg-thumb{position:relative;display:block;aspect-ratio:16/9;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:var(--soft);transition:box-shadow .3s ease,border-color .3s ease}
+.sg-thumb img{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;opacity:.4;transition:opacity .4s ease}       /* a stage not reached yet: the picture is dimmed, the words stay readable */
+.sg-card.is-on .sg-thumb img,.sg-card.is-done .sg-thumb img,.sg-card:hover .sg-thumb img{opacity:1}
+.sg-card.is-on .sg-thumb{border-color:var(--fire);box-shadow:0 0 0 1px var(--fire)}
+.sg-name{display:flex;gap:7px;margin-top:9px;font:600 14px/1.3 var(--font);letter-spacing:-.012em;color:var(--mut);transition:color .4s ease}
+.sg-card.is-on .sg-name,.sg-card.is-done .sg-name{color:var(--ink)}
+.sg-name i{font-style:normal;font-weight:500;color:var(--mut);font-variant-numeric:tabular-nums}
+.sg-line{display:block;margin-top:3px;font:400 13.5px/1.4 var(--font);letter-spacing:-.005em;color:var(--ink-2)}
+.sg.no-anim,.sg.no-anim *{transition:none!important;animation:none!important}
+.static .sg-layer{display:none;clip-path:none}       /* a still copy shows one stage (data-static) */
+.static .sg-layer.is-still{display:block}
+.static .sg-thumb img{opacity:1}
+.static .sg-name{color:var(--ink)}
+.static .sg-pin{opacity:1}
+
 /* The social slide's left column: how a post goes out, as a line of five stops, with the accessibility check opened out under its stop */
 .fw-h{margin-top:auto;font:500 13.5px/1.4 var(--font);color:var(--mut)}
 .fw{position:relative;margin-top:14px;height:42px}
@@ -695,7 +730,11 @@ button,input{font:inherit;color:inherit;letter-spacing:inherit}
   .slide:last-of-type{break-after:auto;page-break-after:auto}
   .step{opacity:1!important;transform:none!important}
   .rd-strip button{opacity:1!important;transform:none!important}
-  .vt-row,.lens{display:none!important}
+  .vt-row,.lens,.sg-edge{display:none!important}
+  .sg-layer{display:none;clip-path:none!important}
+  .sg-layer.is-still{display:block}
+  .sg-thumb img,.sg-pin{opacity:1!important}
+  .sg-name{color:var(--ink)!important}
   .greet{opacity:1!important;transform:none!important}
   .sw-wall{padding-top:10px}
   .sw--solo .sw-wall{grid-template-columns:repeat(3,1fr);padding:10px 17.6px 0}
@@ -975,6 +1014,12 @@ function startDeck(html) {
       s._hooks.push(k => film.open(k > base)); s._shown.push(film.ready); s._hidden.push(film.stop);
       $('.fl-fold', f).addEventListener('click', e => { setSteps(s, s._at > base ? base : base + 1); ui(); if (e.detail > 0) stage.focus({ preventScroll: true }); });
     });
+    $$('[data-stages]', s).forEach(r => {           // the stages after the first are steps of the slide
+      const sg = makeStages(r, s), base = s._steps.length; r._sg = sg;
+      for (let k = 1; k < sg.n; k++) s._steps.push([]);
+      s._hooks.push((k, instant) => sg.go(k - base, instant)); s._shown.push(sg.start); s._hidden.push(sg.stop);
+      $$('.sg-card', r).forEach((cd, i) => cd.addEventListener('click', e => { setSteps(s, base + i); ui(); if (e.detail > 0) stage.focus({ preventScroll: true }); }));
+    });
     $$('[data-lights]', s).forEach(r => {
       const items = $$('[data-pt]', r), n = Math.max(-1, ...items.map(e => +e.dataset.pt)) + 1, base = s._steps.length; let stepHot = null;
       const light = k => { r.classList.toggle('has-hot', k != null); items.forEach(e => e.classList.toggle('is-hot', +e.dataset.pt === k)); };
@@ -1144,6 +1189,7 @@ function staticCopy(s) {
   $$('.fl-screen', c).forEach(e => e.classList.remove('is-playing', 'is-live')); $$('.tl-tip', c).forEach(e => e.remove());
   $$('[data-lights]', c).forEach(e => e.classList.remove('has-hot'));
   $$('[data-reader]', c).forEach(r => readerSet(r, +(r.dataset.static || 0)));
+  $$('[data-stages]', c).forEach(r => { const k = +(r.dataset.static || 0); r.dataset.at = k; $$('.sg-layer', r).forEach((l, i) => l.classList.toggle('is-still', i === k)); $$('.sg-card', r).forEach((cd, i) => { cd.classList.toggle('is-on', i === k); cd.classList.remove('is-done'); }); });
   if (c.dataset.views) $$('[data-view-panel]', c).forEach(pn => { pn.hidden = pn.dataset.viewPanel !== c.dataset.views; });
   $$('.ba-stage', c).forEach(st => { st.style.setProperty('--cut', '50%'); st.classList.remove('is-end-l', 'is-end-r', 'is-glide'); });
   $$('.ba', c).forEach(b => b.classList.remove('has-hot')); $$('.is-hot', c).forEach(e => e.classList.remove('is-hot'));
@@ -1178,6 +1224,34 @@ $('#b-pdf').addEventListener('click', () => window.print());
    A row label named Product, Audience, Demographics, Technology or Distribution gets its mark from the
    <template id="kv-icons">. A mark plays its motion (class pph-play, as in the set's own page) once shortly after
    its row has arrived, one after another down the column, and again whenever its row is pointed at. */
+// One graphic in four stages: the layers of a frame, wiped in from the left one over another; the cards under it name them.
+// go(k) shows stage k (0 is the first). The last stage runs through the released set while the slide is on screen.
+function makeStages(root, slide) {
+  const layers = $$('.sg-layer', root), cards = $$('.sg-card', root), edge = $('.sg-edge', root), n = layers.length;
+  $$('img[data-same]', root).forEach(im => { im.src = $('img', layers[+im.dataset.same]).src; });       // a picture used twice is in the file once
+  cards.forEach((c, i) => { const im = $('img', layers[i]).cloneNode(); im.removeAttribute('class'); im.alt = ''; $('.sg-thumb', c).append(im); });
+  const shots = $$('.sg-shot', root), ticks = $('.sg-ticks', root); shots.forEach(() => ticks.append(el('i')));
+  layers.forEach((l, i) => l.classList.toggle('is-still', i === +(root.dataset.static || 0)));       // the stage a still copy and print show
+  let at = 0, shot = 0, timer = null;
+  const paint = () => { shots.forEach((e, i) => e.classList.toggle('is-on', i === shot)); [...ticks.children].forEach((e, i) => e.classList.toggle('is-on', i === shot)); };
+  const run = on => { clearInterval(timer); timer = null; shot = 0; paint(); if (on && !reduced() && shots.length > 1) timer = setInterval(() => { shot = (shot + 1) % shots.length; paint(); }, 2000); };
+  function go(k, instant) {
+    k = Math.max(0, Math.min(n - 1, k)); const was = at; at = k;
+    if (instant) root.classList.add('no-anim');
+    layers.forEach((l, i) => l.classList.toggle('is-on', i <= k));
+    cards.forEach((c, i) => { c.classList.toggle('is-on', i === k); c.classList.toggle('is-done', i < k); if (i === k) c.setAttribute('aria-current', 'step'); else c.removeAttribute('aria-current'); });
+    root.dataset.at = k;
+    if (instant) { root.getBoundingClientRect(); root.classList.remove('no-anim'); }
+    else if (k !== was && !reduced() && edge) {
+      const a = k > was ? '0%' : '100%', b = k > was ? '100%' : '0%';
+      edge.animate([{ left: a }, { left: b }], { duration: 900, easing: 'cubic-bezier(.76,0,.24,1)' });
+      edge.animate([{ opacity: 1 }, { opacity: 1, offset: .88 }, { opacity: 0 }], { duration: 960 });
+    }
+    run(k === n - 1 && slide.classList.contains('is-active'));
+  }
+  return { go, n, at: () => at, start: () => run(at === n - 1), stop: () => run(false) };
+}
+
 // The post wall: a click on any post flies it out of the wall and takes it apart into its three layers, in the order they have in
 // the Canva file (photo, the Protect Ontario overlay, copy), standing upright one in front of the other, with what the accessibility
 // check reads off the layer in hand written underneath. The layers are separated from renders of the Canva pages (tools/build-post-layers.py); the rest of the data
@@ -1567,8 +1641,8 @@ function makeReader(root) {
   return root._reader;
 }
 // Printing shows each reader on its chosen spread, then puts it back
-window.addEventListener('beforeprint', () => { $$('[data-reader]', stage).forEach(r => { r._was = +r.dataset.spread || 0; readerSet(r, +(r.dataset.static || 0)); }); deck.slides.forEach(s => (s._hidden || []).forEach(f => f())); });
-window.addEventListener('afterprint', () => { $$('[data-reader]', stage).forEach(r => readerSet(r, r._was || 0)); const s = deck.slides[deck.i]; if (s) (s._shown || []).forEach(f => f()); });
+window.addEventListener('beforeprint', () => { $$('[data-reader]', stage).forEach(r => { r._was = +r.dataset.spread || 0; readerSet(r, +(r.dataset.static || 0)); }); $$('[data-stages]', stage).forEach(r => { if (!r._sg) return; r._wasAt = r._sg.at(); r._sg.go(+(r.dataset.static || 0), true); }); deck.slides.forEach(s => (s._hidden || []).forEach(f => f())); });
+window.addEventListener('afterprint', () => { $$('[data-reader]', stage).forEach(r => readerSet(r, r._was || 0)); $$('[data-stages]', stage).forEach(r => { if (r._sg) r._sg.go(r._wasAt || 0, true); }); const s = deck.slides[deck.i]; if (s) (s._shown || []).forEach(f => f()); });
 
 /* ================= Charts (SVG) ================= */
 const NS = 'http://www.w3.org/2000/svg';

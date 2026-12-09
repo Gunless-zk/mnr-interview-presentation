@@ -73,7 +73,7 @@ node build.mjs          # Node 18 以上，不需要安装依赖
 - 动效：解锁时黑色圆形铺满再打开；翻页是一道细边扫过，下一页紧跟着展开；标题逐词升起；封面作品卡片飞入后缓慢漂浮；路线从左到右画出，圆点依次出现。
 - 所有入场动效只在当前页播放，静止状态就是完成状态，所以导出的 PPT、PDF 和缩略图都是完整画面。系统开了“减少动态效果”时动效自动关闭。
 
-## 目前的页面（7 页）
+## 目前的页面（8 页）
 
 Ontario Wood 这部分的讲法：我设计并开发了 partner portal；portal 里面有 catalogue 和 brand film；portal 之外还有社媒。
 
@@ -86,8 +86,9 @@ Ontario Wood 这部分的讲法：我设计并开发了 partner portal；portal 
 | 5 | Point-of-sale catalogue（portal 里面，1/2） | 新旧对比（可拖动），另有整本翻页视图；放大镜（Z） |
 | 6 | Brand guidelines film（portal 里面，2/2） | 默认暂停在一张剧照上，点画面（或按 P）播放 14 秒带声音的片段；按 → 或点影片下方那一栏，展开 DaVinci Resolve 的剪辑时间线（13 条视频轨、88 个片段、23 个标记），鼠标指到片段上显示名称 |
 | 7 | Social posts in plain language（portal 之外） | 左边：发帖流程（Draft → Review → Accessibility check → Approval → Publish），无障碍检查那一站下面展开 AODA 的六项；右边：帖子墙四列反向滚动，点任意一张会把它拆成三个图层（见下）。这一页没有分步 |
+| 8 | Arknights assets, wireframe to release（Part 2 第一页） | 左边：这部分作品的五行信息表（只在这一页出现）。右边：一张图的四个阶段（Wireframe → Mid-fidelity → High-fidelity → Ready to use），按 → 一步一步从左向右擦入；到第 3 阶段出现四个检查点，到第 4 阶段画面在一组六张成品之间轮换。画面下面四张卡片，点任意一张直接跳到那个阶段 |
 
-导出的 PPT 和 PDF 里，这些都是静止的完成画面（标题固定为 Hi,，portal 是首屏的截图，帖子墙是 8 张的网格，影片是剧照加展开的剪辑时间线）。
+导出的 PPT 和 PDF 里，这些都是静止的完成画面（标题固定为 Hi,，portal 是首屏的截图，帖子墙是 6 张的网格，影片是剧照加展开的剪辑时间线，第 8 页停在第 3 阶段并带四个检查点）。
 
 ## 第 4 页的 partner portal
 
@@ -149,6 +150,16 @@ Ontario Wood 这部分的讲法：我设计并开发了 partner portal；portal 
 对比度是用文案颜色对“字母背后及紧邻的画面”（已经压过渐变）逐像素算的 WCAG 对比度：`ratio` 是中位数，`low` 是第 2 百分位（最弱处）。
 
 `posts.json` 的其余内容（caption、图片描述、标的位置）由 `python3 tools/build-post-data.py <作品集仓库>` 生成，要先跑它，再跑 `build-post-layers.py`。Alt text 用的是作品集里写的图片描述。
+
+## 第 8 页：一张图的四个阶段
+
+右边的画面（`.sg[data-stages]`）里叠着四层图，每一层从左向右擦入盖住上一层；`makeStages()` 把第 2 到第 4 阶段登记成这一页的三步，所以 → 和 ← 会一步一步走。下面四张卡片的小图是脚本从四层图复制出来的，不用单独准备。
+
+- 图在 `src/img/hg/`：`wire.webp`、`mid.webp`、`set-1.webp` 到 `set-6.webp`（1200×675），来自作品集仓库 `public/assets/work/hypergryph/stages/`。第 3 阶段用 `set-2`，第 4 阶段从 `set-1` 开始每 2 秒换一张。
+- 第 3 阶段的四个检查点（`.sg-pin`）写在 `slides.html` 里，位置用百分比。
+- `data-static="2"` 决定导出的 PPT、PDF 和总览里停在哪个阶段（从 0 数，2 是 High-fidelity）。
+- 第 2 阶段那张图和成品不是同一条公告（它是「調整裝扮輪換頻率」，成品是「終端展示優化」），讲的时候说明它是另一条帖子的例子。
+- 没到的阶段，卡片只把小图调暗，文字不变淡，保证一直读得清。
 
 ## 社媒页的平台图标
 
