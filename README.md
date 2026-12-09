@@ -118,14 +118,14 @@ Ontario Wood 这部分的讲法：我设计并开发了 partner portal；portal 
 
 ## 社媒页：点一张帖子，把它拆开
 
-第 7 页右边的帖子墙，点任意一张，它会从墙上飞出来，拆成三个图层叠着悬起来，顺序和 Canva 文件里一样：Photo（照片）、Protect Ontario（模板叠层：三叶草、Protect Ontario 标和压在文字后面的渐变）、Copy（文案）。旁边一张卡片显示无障碍检查在这一层看什么。
+第 7 页右边的帖子墙，点任意一张，它会从墙上飞出来，拆成三个图层，竖着前后排开，顺序和 Canva 文件里一样：Photo（照片，在最后面）、Protect Ontario（模板叠层：三叶草、Protect Ontario 标和压在文字后面的渐变）、Copy（文案，在最前面）。图层下面是一排图层名，再下面是说明：无障碍检查在这一层看什么。
 
 - **Photo**：Alt text（逐字打出来，像读屏器在念）
 - **Protect Ontario**：OPS identity（三叶草和 Protect Ontario 两个 logo，以及渐变是白还是黑）。两个 logo 用的是 Zikang 提供的文件，放在 `src/img/marks/`（`trillium.png`、`protect-ontario.png`），原样放在浅色和黑色的小底板上，没有改动图形本身；要换就放同名文件
 - **Copy**：Contrast（文案颜色对它背后画面的对比度：大数字是多数字母背后的值，下面一句给出最弱处的值；一条刻度上标着最低 3 : 1），以及图上的字本身
 - **Caption**（不是图层，是随图发的文字）：开头一句、话题标签（每个词的大写字母加粗）、链接
 
-操作：鼠标移到图层或右边的名字上切换；← → 依次走；Esc 或 “← All posts” 回到墙。左栏 AODA 六项里对应的那几项会变橙色。导出的 PPT 和 PDF 里只有静止的墙。
+操作：鼠标移到图层、图层上方的编号或下面那排名字上切换；← → 依次走；Esc 或 “← All posts” 回到墙。左栏 AODA 六项里对应的那几项会变橙色。导出的 PPT 和 PDF 里只有静止的墙。
 
 ### 图层是怎么来的
 
