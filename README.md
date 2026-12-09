@@ -85,7 +85,7 @@ Ontario Wood 这部分的讲法：我设计并开发了 partner portal；portal 
 | 4 | The partner portal | 右边的浏览器窗口里是真的在运行的 portal：选语言、滚动、翻 catalogue、搜地图都可以。窗口栏右侧两个按钮：重新开始、放大 / 缩小（也可以按 B） |
 | 5 | Point-of-sale catalogue（portal 里面，1/2） | 新旧对比（可拖动），另有整本翻页视图；放大镜（Z） |
 | 6 | Brand guidelines film（portal 里面，2/2） | 默认暂停在一张剧照上，点画面（或按 P）播放 14 秒带声音的片段；按 → 或点影片下方那一栏，展开 DaVinci Resolve 的剪辑时间线（13 条视频轨、88 个片段、23 个标记），鼠标指到片段上显示名称 |
-| 7 | Social posts in plain language（portal 之外） | 帖子墙四列反向滚动；按 → 依次点亮三条写法 |
+| 7 | Social posts in plain language（portal 之外） | 左边：发帖流程（Draft → Review → Accessibility check → Approval → Publish），无障碍检查那一站下面展开 AODA 的六项；右边：帖子墙四列反向滚动。这一页没有分步 |
 
 导出的 PPT 和 PDF 里，这些都是静止的完成画面（标题固定为 Hi,，portal 是首屏的截图，帖子墙是 8 张的网格，影片是剧照加展开的剪辑时间线）。
 
@@ -111,7 +111,7 @@ Ontario Wood 这部分的讲法：我设计并开发了 partner portal；portal 
 ## 信息表行标题上的小图标
 
 五行信息表（Product、Audience、Demographics、Technology、Distribution）每个作品只在第一页出现一次，Ontario Wood 是第 4 页（partner portal）。
-它后面的几页（第 5 到 7 页）左栏换成更简单的三样：一段话、三个数字（`.figs`）、用了什么软件或发在哪些平台（`.made`）。
+它后面的两页（第 5、6 页）左栏换成更简单的三样：一句话、三个数字（`.figs`）、用了什么软件（`.made`）。第 7 页左栏是发帖流程（`.fw`）和 AODA 六项检查（`.ac`）。
 
 五个行标题前面各有一个会动的小图标，取自 `Partner-Portal-Icon-Motion.html`。
 页面出现时从上到下各播一次，鼠标移到那一行再播一次。图标和动效规则都在 `src/template.html` 里（`<template id="kv-icons">` 和它上面的样式），行标题只要写这五个名字之一就会自动带上。
