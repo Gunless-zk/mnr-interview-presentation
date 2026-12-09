@@ -296,26 +296,27 @@
 </section>
 
 <!-- 7. Ontario Wood, beyond the portal: social posts. Left: how a post goes out, as a line of five stops, with the
-     accessibility check opened out under its stop. Right: a wall of twelve published posts; columns drift in opposite
-     directions. A click on any post flies it out of the wall and takes it apart into its three layers, as they are
+     accessibility check opened out under its stop. The column fills the panel's height: its first line stands level
+     with the top of the wall and its last row (the platforms) on the wall's bottom edge. Right: a wall of twelve
+     published posts; columns drift in opposite directions. A click on any post flies it out of the wall and takes it apart into its three layers, as they are
      in the Canva file (photo, the Protect Ontario overlay, copy), standing upright one in front of the other, with what
      the accessibility check reads off the layer in hand written underneath (data: src/partials/posts.json and src/img/layers, made by tools/build-post-data.py and
      tools/build-post-layers.py). Left and right arrows walk through the layers and the caption; Esc goes back. No steps.
-     Exports show eight posts in a still grid. -->
+     Exports show six posts in a still grid, three across, that fills the same panel. -->
 <section class="slide pd" data-section="Ontario Wood" data-stop="1" data-label="Social posts in plain language">
-  <div class="pd-l">
+  <div class="pd-l pd-l--fill">
     <p class="kick a-fade" style="--d:350ms">Beyond the portal · Social media</p>
     <h2 class="pd-title" data-split style="--d:400ms">Social posts<br><em>in plain language</em></h2>
-    <p class="pd-lead a-rise" style="--d:700ms">Technical forestry information, made readable in a scroll.</p>
+    <p class="pd-lead a-rise" style="--d:700ms">Technical forestry information,<br>made readable in a scroll.</p>
     <p class="fw-h a-fade" style="--d:840ms">How a post goes out</p>
     <div class="fw">
       <i class="fw-line a-drawx" style="--d:900ms"></i><i class="fw-run" data-export="skip"></i>
       <ol data-list="none">
-        <li style="--d:960ms"><i class="a-pop"></i><span class="a-fade" style="--x:80ms">Draft</span></li>
-        <li style="--d:1070ms"><i class="a-pop"></i><span class="a-fade" style="--x:80ms">Review</span></li>
-        <li class="is-key" style="--d:1180ms"><i class="a-pop"></i><span class="a-fade" style="--x:80ms">Accessibility check</span></li>
-        <li style="--d:1290ms"><i class="a-pop"></i><span class="a-fade" style="--x:80ms">Approval</span></li>
-        <li style="--d:1400ms"><i class="a-pop"></i><span class="a-fade" style="--x:80ms">Publish</span></li>
+        <li style="--d:960ms;--k:0"><i class="a-pop"></i><span class="a-fade" style="--x:80ms">Draft</span></li>
+        <li style="--d:1070ms;--k:1"><i class="a-pop"></i><span class="a-fade" style="--x:80ms">Review</span></li>
+        <li class="is-key" style="--d:1180ms;--k:2"><i class="a-pop"></i><span class="a-fade" style="--x:80ms">Accessibility check</span></li>
+        <li style="--d:1290ms;--k:3"><i class="a-pop"></i><span class="a-fade" style="--x:80ms">Approval</span></li>
+        <li style="--d:1400ms;--k:4"><i class="a-pop"></i><span class="a-fade" style="--x:80ms">Publish</span></li>
       </ol>
     </div>
     <div class="ac a-rise" style="--d:1700ms">
@@ -358,7 +359,7 @@
         <div class="sw-post" data-post="12"><img src="@img/post-12.jpg" alt="Post: Montreal Wood Convention, April 20 to 22, 2027. Speakers on a stage in front of an audience."></div>
         <div class="sw-post" data-post="11"><img src="@img/post-11.jpg" alt="Post: Last day to explore. Find local to take home! An exhibitor at a timber-framed booth."></div>
       </div>
-      <span class="sw-handle">@ontariowood · <span class="sw-live">click a post to take it apart</span><span class="sw-still">published posts</span></span>
+      <span class="sw-handle">@ontariowood<span class="sw-live"> · click a post to take it apart</span></span>
     </div>
   </div>
   <aside class="notes">Beyond the portal, I also make the program’s social posts, in English and French, for Ontario shoppers looking for local wood products and for the partners themselves. Most people meet Ontario Wood in a feed, so the design problem is translation: the source is technical forestry information and the reader is scrolling on a phone. More than 100 graphics and 15 videos so far. On the left is how a post goes out: draft, review, the accessibility check, approval, then publishing. The check is six things, in the order I run them: the picture has a description; the words on the picture are in the caption too; the headline stands out from the photo, at 3 to 1 or more; each word in a hashtag starts with a capital; emoji are few and at the end; plain words, and a link that says where it goes. Four of them are criteria from WCAG 2.0 at Level AA, the standard Ontario’s accessibility regulation under the AODA sets for government web content; the other two are good practice for social media. If there is time or a question: click any post on the wall to take it apart into its three layers, as they are in the Canva file: the photo, the Protect Ontario template, and the copy. Each layer shows what the accessibility check reads off it: the alt text for the photo, the measured contrast for the copy, and the hashtags for the caption. Left and right arrows walk through them; Esc goes back to the wall.</aside>
