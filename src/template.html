@@ -217,26 +217,21 @@ button,input{font:inherit;color:inherit;letter-spacing:inherit}
 /* ---------- Slide 2: overview ---------- */
 .ov-head{position:absolute;left:56px;right:56px;top:100px}
 .ov-lead{margin-top:14px;font:400 18px/1.45 var(--font);letter-spacing:-.015em;color:var(--mut)}
-.ov-line{position:absolute;left:56px;right:56px;top:246px}
-.ov-line .hair{left:0;right:0;top:0}
-.ov-stops{position:absolute;left:56px;right:56px;top:246px;bottom:66px;display:flex;gap:16px}
-.ov-stop{position:relative;flex:1 1 0;min-width:0;padding-top:20px}
-.ov-stop .dot{left:0;top:-4px}
-.ov-col{position:relative;height:100%;border-radius:10px;overflow:hidden;background:var(--dark);color:#fff;transition:transform .6s var(--ease),box-shadow .6s ease}
-.ov-stop:hover .ov-col{transform:translateY(-5px);box-shadow:0 26px 44px -26px rgba(0,0,0,.55)}
-.ov-col > img{position:absolute;inset:0;transition:transform 1.4s var(--ease)}
-.ov-stop:hover .ov-col > img{transform:scale(1.06)}
-.ov-shade{position:absolute;left:0;right:0;bottom:0;height:78%;background:linear-gradient(rgba(12,12,12,0),rgba(12,12,12,.7) 36%,rgba(12,12,12,.93) 62%,rgba(12,12,12,.96))}
-.ov-scrim{display:none}
-.static .ov-shade{display:none}
-.static .ov-scrim{display:block;position:absolute;left:0;right:0;bottom:0;height:176px;background:rgba(12,12,12,.84)}   /* a flat stand-in for the gradient, which PowerPoint shapes cannot carry */
-.ov-n{position:absolute;left:18px;top:16px;font:500 13px/1 var(--font);font-variant-numeric:tabular-nums;color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.5)}
-.ov-txt{position:absolute;left:18px;top:calc(100% - 137px);width:244px}      /* from a fixed line, so the four titles sit level whatever the length of the lines under them */
-.ov-txt h3{font:var(--dw) 26px/1.08 var(--display);letter-spacing:-.035em}
-.ov-m{margin-top:7px;font:500 12.5px/1.3 var(--font);color:#C9C9C5}
-.ov-s{margin-top:8px;font:400 14px/1.45 var(--font);letter-spacing:-.008em;color:#E6E6E2}
-.ov-col--tile .ov-big{position:absolute;left:18px;top:96px;font:700 74px/.9 var(--font);letter-spacing:-.055em;color:var(--fire)}
-.ov-col--tile .ov-small{position:absolute;left:18px;top:172px;font:400 13px/1.3 var(--font);color:var(--on-dark)}
+.ov-list{position:absolute;left:56px;right:56px;top:238px}
+.ov-row{position:relative;display:grid;grid-template-columns:52px 316px 1fr 168px;gap:0 24px;align-items:center;height:103px}
+.ov-row > .hair{left:0;right:0;top:0}
+.ov-row > .hair--end{top:auto;bottom:-1px}
+.ov-k{position:relative;height:20px}
+.ov-k .dot{left:0;top:5.5px}
+.ov-n{position:absolute;left:22px;top:0;font:500 13px/20px var(--font);font-variant-numeric:tabular-nums;color:var(--mut)}
+.ov-t,.ov-th{transition:transform .6s var(--ease)}
+.ov-row:hover .ov-t{transform:translateX(8px)}
+.ov-row:hover .ov-th{transform:scale(1.05)}
+.ov-t h3{font:var(--dw) 31px/1.1 var(--display);letter-spacing:-.035em}
+.ov-m{margin-top:5px;font:500 13px/1.3 var(--font);color:var(--mut)}
+.ov-s{max-width:540px;font:400 17px/1.45 var(--font);letter-spacing:-.014em;color:var(--ink-2);text-wrap:balance}
+.ov-th{justify-self:end;width:168px;height:83px;border-radius:8px;overflow:hidden;background:var(--dark)}
+.ov-th--tile{display:flex;align-items:center;justify-content:center;font:700 31px/1 var(--font);letter-spacing:-.05em;color:var(--fire)}
 
 /* ---------- Route rail in the master: where this slide sits on the line ---------- */
 .mast__r{display:flex;align-items:center;gap:18px}
@@ -1480,10 +1475,26 @@ function svgToPng(svg, w, h) {
   });
 }
 
+// A picture clipped by a rounded box that sits on the plain page (data-round on the box). PowerPoint pictures have square corners,
+// so for the export the corners are painted in the page colour.
+async function roundPictures(node) {
+  const page = getComputedStyle(node).backgroundColor;
+  for (const box of $$('[data-round]', node)) {
+    const img = $('img', box), w = box.offsetWidth, h = box.offsetHeight; if (!img || !w || !h || !img.naturalWidth) continue;
+    const nw = img.naturalWidth, nh = img.naturalHeight, k = Math.min(3, Math.max(nw / w, nh / h)), cv = document.createElement('canvas'); cv.width = Math.round(w * k); cv.height = Math.round(h * k);
+    const c = cv.getContext('2d'), r = (parseFloat(getComputedStyle(box).borderTopLeftRadius) || 0) * k, z = Math.max(cv.width / nw, cv.height / nh);
+    c.fillStyle = page; c.fillRect(0, 0, cv.width, cv.height);
+    c.beginPath(); if (c.roundRect) c.roundRect(0, 0, cv.width, cv.height, r); else c.rect(0, 0, cv.width, cv.height); c.clip();
+    c.drawImage(img, (cv.width - nw * z) / 2, (cv.height - nh * z) / 2, nw * z, nh * z);
+    try { img.src = cv.toDataURL('image/jpeg', .92); await img.decode(); } catch { /* keep the square picture */ }
+  }
+}
+
 async function exportSlide(pptx, src) {
   const root = $('#export-root'); root.textContent = '';
   const node = staticCopy(src); root.append(node);
   $$('[data-chart]', node).forEach(drawChart);       // redraw so text metrics match this copy
+  await roundPictures(node);
   const slide = pptx.addSlide();
   const bg = rgba(getComputedStyle(node).backgroundColor); if (bg && bg.a > 0) slide.background = { color: hex(bg) };
   const notes = $('.notes', node); if (notes && notes.textContent.trim()) slide.addNotes(notes.textContent.trim().replace(/[ \t]*\n[ \t]*/g, '\n'));
