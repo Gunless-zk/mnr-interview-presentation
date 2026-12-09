@@ -28,6 +28,8 @@ const payload = JSON.stringify({ i: cfg.iterations, s: salt.toString('base64'), 
 
 // Fonts are embedded so the page is one self-contained file that also works offline.
 const fonts = [
+  ['Bricolage Grotesque', 700, 'bricolage-grotesque-latin-700-normal.woff2'],
+  ['Bricolage Grotesque', 800, 'bricolage-grotesque-latin-800-normal.woff2'],
   ['Inter', 400, 'inter-latin-400-normal.woff2'],
   ['Inter', 500, 'inter-latin-500-normal.woff2'],
   ['Inter', 600, 'inter-latin-600-normal.woff2'],

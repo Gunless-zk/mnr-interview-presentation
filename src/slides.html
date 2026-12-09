@@ -2,9 +2,9 @@
   Slide content. This file is encrypted into public/index.html by build.mjs; it is never served as-is.
 
   Authoring rules (they keep the PowerPoint export faithful):
-  - One <section class="slide"> per slide. data-section sets the "(Label)" at the top left; data-label is the name in
-    the control bar. data-master="off" leaves out the top line, counter and footer.
-  - Motion classes: a-rise, a-fade, a-drawx, a-drawy, a-pop, a-reveal (image wrapper). style="--d:400ms" sets the delay.
+  - One <section class="slide"> per slide. data-section sets the label pill at the top left; data-label is the name
+    in the control bar. data-master="off" leaves out the pill, counter and footer.
+  - Motion classes: a-rise, a-fade, a-pop, a-card, a-reveal (image wrapper). style="--d:400ms" sets the delay.
     data-split on a heading makes its words rise one by one; data-split="chars" does it letter by letter.
   - class="step" = appears on the next click (same data-step number = together).
   - Images: src="@img/name.jpg" is inlined from src/img/ at build time.
@@ -14,77 +14,64 @@
 
 <!-- 1. Cover -->
 <section class="slide cover" data-master="off" data-label="Cover">
-  <i class="hair hair--v a-drawy" style="left:640px;--o:50% 50%;--d:150ms"></i>
-  <i class="hair hair--h a-drawx" style="top:360px;--o:50% 50%;--d:150ms"></i>
-  <i class="dot a-pop" style="left:48px;top:296px;--d:900ms"></i>
-  <i class="dot a-pop" style="left:344px;top:296px;--d:980ms"></i>
-  <i class="dot a-pop" style="left:636px;top:296px;--d:1060ms"></i>
-  <i class="dot a-pop" style="left:944px;top:296px;--d:1140ms"></i>
-  <i class="dot dot--lg pulse a-pop" style="left:630px;top:350px;--d:550ms"></i>
-
-  <div class="cv-nav">
-    <span class="cv-brand a-fade" style="--d:500ms"><svg class="zmark" width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="16" fill="#0B0B0B"/><path d="M10.5 11h11l-11 10h11" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="square"/></svg><span>Zikang</span></span>
-    <span class="a-fade" style="left:344px;--d:580ms">Interview presentation</span>
-    <span class="a-fade" style="left:656px;--d:660ms">Competition 250755</span>
-    <span class="a-fade" style="left:944px;--d:740ms">December 16, 2026</span>
-    <span class="a-fade" style="right:48px;--d:820ms" data-n>01 / 02</span>
+  <svg class="topo" data-topo data-cx="965" data-cy="330" aria-hidden="true"></svg>
+  <div class="cv-top a-fade" style="--d:500ms"><span class="chip"><i></i><span>Interview presentation</span></span><span>Competition 250755 · December 16, 2026</span></div>
+  <div class="cv-left">
+    <h1 class="cv-title" data-split style="--d:450ms">Digital media<br><em>portfolio</em></h1>
+    <p class="cv-sub a-rise" style="--d:1000ms">and one new recruitment poster</p>
+  </div>
+  <div class="cv-who a-rise" style="--d:1150ms">
+    <p class="cv-name">Zikang Deng</p>
+    <p class="cv-role">Communications and Digital Media Specialist · Ministry of Natural Resources</p>
   </div>
 
-  <div class="cv-a">
-    <p class="cv-role a-rise" style="--d:700ms">Communications and Digital Media Specialist</p>
-    <p class="cv-status a-rise" style="--d:780ms"><i class="status"></i><span>Ministry of Natural Resources</span></p>
-    <ul class="cv-list" data-list="none">
-      <li class="a-rise" style="--d:880ms">Ontario Wood</li>
-      <li class="a-rise" style="--d:950ms">Arknights, Traditional Chinese</li>
-      <li class="a-rise" style="--d:1020ms">Frontier Messenger</li>
-      <li class="a-rise" style="--d:1090ms">FireRanger recruitment poster</li>
-    </ul>
-  </div>
+  <div class="cv-fly" style="left:762px;top:66px;width:206px;height:267px;--d:600ms"><div class="cv-card" style="--r:-7deg;--f:0s"><img src="@img/cat-01.jpg" alt="Cover of the Ontario Wood 2026 point-of-sale catalogue"></div></div>
+  <div class="cv-fly" style="left:1018px;top:50px;width:188px;height:235px;--d:720ms"><div class="cv-card" style="--r:6deg;--f:-2.3s"><img src="@img/post-08.jpg" alt="Ontario Wood social post for World Lake Day"></div></div>
+  <div class="cv-fly" style="left:880px;top:292px;width:332px;height:187px;--d:840ms"><div class="cv-card" style="--r:-3deg;--f:-4.1s"><img src="@img/film-poster.jpg" alt="Frame from the Ontario Wood brand guidelines film"></div></div>
+  <div class="cv-fly" style="left:742px;top:450px;width:268px;height:151px;--d:960ms"><div class="cv-card" style="--r:5deg;--f:-1.2s"><img src="@img/hg-2.jpg" alt="A localized Arknights event key visual"></div></div>
+  <div class="cv-fly" style="left:1040px;top:468px;width:216px;height:144px;--d:1080ms"><div class="cv-card" style="--r:-6deg;--f:-5.4s"><img src="@img/fm-glow.jpg" alt="An audience in a dark screening room holding up green glow sticks"></div></div>
 
-  <div class="cv-b">
-    <p class="cv-tag a-rise" style="--d:820ms">I turn research and data into campaigns, content and digital experiences that people understand, trust and act on.</p>
-    <div class="cv-cta a-rise" style="--d:940ms"><span class="pill">Digital media portfolio</span></div>
+  <div class="ticker" aria-hidden="true">
+    <div class="ticker__track" data-export="skip"><p>Catalogue&ensp;/&ensp;Social posts&ensp;/&ensp;Brand film&ensp;/&ensp;Localized assets&ensp;/&ensp;Font guide&ensp;/&ensp;Event campaign&ensp;/&ensp;Recruitment poster&ensp;/&ensp;Catalogue&ensp;/&ensp;Social posts&ensp;/&ensp;Brand film&ensp;/&ensp;Localized assets&ensp;/&ensp;Font guide&ensp;/&ensp;Event campaign&ensp;/&ensp;Recruitment poster&ensp;/&ensp;</p><p>Catalogue&ensp;/&ensp;Social posts&ensp;/&ensp;Brand film&ensp;/&ensp;Localized assets&ensp;/&ensp;Font guide&ensp;/&ensp;Event campaign&ensp;/&ensp;Recruitment poster&ensp;/&ensp;Catalogue&ensp;/&ensp;Social posts&ensp;/&ensp;Brand film&ensp;/&ensp;Localized assets&ensp;/&ensp;Font guide&ensp;/&ensp;Event campaign&ensp;/&ensp;Recruitment poster&ensp;/&ensp;</p></div>
+    <p class="ticker__static">Catalogue&ensp;/&ensp;Social posts&ensp;/&ensp;Brand film&ensp;/&ensp;Localized assets&ensp;/&ensp;Font guide&ensp;/&ensp;Event campaign&ensp;/&ensp;Recruitment poster</p>
   </div>
-  <p class="cv-note a-fade" style="--d:1300ms">Three bodies of work, one new poster</p>
-
-  <p class="giant giant--l" data-split="chars" style="--d:600ms">Zikang</p>
-  <p class="giant giant--r" data-split="chars" style="--d:820ms">Deng</p>
   <aside class="notes">Open: name, the role, and what the next ten minutes cover: three bodies of work, then one new recruitment poster.</aside>
 </section>
 
 <!-- 2. Overview -->
 <section class="slide ov" data-section="Overview" data-label="Overview">
-  <i class="hair hair--v a-drawy" style="left:640px;top:73px;bottom:72px;--d:350ms"></i>
-  <div class="ov-l">
-    <h2 class="h-xl" data-split style="--d:450ms">Three bodies<br>of work.<br><span class="g2">One new poster.</span></h2>
-    <p class="ov-p a-rise" style="--d:1000ms">For each product: what it is, who it was for, what I used to make it, and how it reached people.</p>
+  <div class="ov-head">
+    <h2 class="title" data-split style="--d:400ms">Three bodies of work, <em>one new poster</em></h2>
+    <p class="ov-lead a-rise" style="--d:900ms">For each product: what it is, who it was for, what I used to make it, and how it reached people.</p>
   </div>
-  <p class="lab ov-time a-fade" style="--d:1400ms">(10 minutes)</p>
-
-  <ol class="ov-list" data-list="none">
-    <li class="ov-row" style="--d:550ms">
-      <i class="hair hair--h a-drawx"></i>
-      <span class="ov-n a-rise">01</span>
-      <div class="ov-t a-rise"><h3>Ontario Wood</h3><p class="ov-m">(Ministry of Natural Resources, 2026)</p><p class="ov-s">Catalogue, social posts and a brand film</p></div>
-      <div class="ov-th a-reveal" style="--x:150ms"><img src="@img/th-ow.jpg" alt="Ontario Wood catalogue, stickers and a phone showing the social feed, laid out on dark wood"></div>
+  <ol class="ov-cards" data-list="none">
+    <li class="ov-card a-card" style="--d:550ms">
+      <div class="ov-img"><img src="@img/th-ow.jpg" alt="Ontario Wood catalogue, stickers and a phone showing the social feed, laid out on dark wood"></div>
+      <span class="num">01</span>
+      <h3>Ontario Wood</h3>
+      <p class="ov-m">Ministry of Natural Resources · 2026</p>
+      <p class="ov-s">Catalogue, social posts and a brand film</p>
     </li>
-    <li class="ov-row" style="--d:700ms">
-      <i class="hair hair--h a-drawx"></i>
-      <span class="ov-n a-rise">02</span>
-      <div class="ov-t a-rise"><h3>Arknights</h3><p class="ov-m">(Hypergryph, 2025)</p><p class="ov-s">About 1,100 assets localized into Traditional Chinese, and the font guide behind them</p></div>
-      <div class="ov-th a-reveal" style="--x:150ms"><img src="@img/th-hg.jpg" alt="A localized Arknights event key visual"></div>
+    <li class="ov-card a-card" style="--d:680ms">
+      <div class="ov-img"><img src="@img/th-hg.jpg" alt="A localized Arknights event key visual"></div>
+      <span class="num">02</span>
+      <h3>Arknights</h3>
+      <p class="ov-m">Hypergryph · 2025</p>
+      <p class="ov-s">About 1,100 assets localized into Traditional Chinese, and the font guide behind them</p>
     </li>
-    <li class="ov-row" style="--d:850ms">
-      <i class="hair hair--h a-drawx"></i>
-      <span class="ov-n a-rise">03</span>
-      <div class="ov-t a-rise"><h3>Frontier Messenger</h3><p class="ov-m">(Community events, 2025)</p><p class="ov-s">An event campaign, from the first post to a full room</p></div>
-      <div class="ov-th a-reveal" style="--x:150ms"><img src="@img/th-fm.jpg" alt="An audience in a dark screening room holding up green glow sticks"></div>
+    <li class="ov-card a-card" style="--d:810ms">
+      <div class="ov-img"><img src="@img/th-fm.jpg" alt="An audience in a dark screening room holding up green glow sticks"></div>
+      <span class="num">03</span>
+      <h3>Frontier Messenger</h3>
+      <p class="ov-m">Community events · 2025</p>
+      <p class="ov-s">An event campaign, from the first post to a full room</p>
     </li>
-    <li class="ov-row" style="--d:1000ms">
-      <i class="hair hair--h a-drawx"></i>
-      <span class="ov-n a-rise">04</span>
-      <div class="ov-t a-rise"><h3>FireRanger poster</h3><p class="ov-m">(New, for this assignment)</p><p class="ov-s">For ages 18 to 25, on campus career boards</p></div>
-      <div class="ov-th ov-th--tile a-reveal" style="--x:150ms"><span>18–25</span></div>
+    <li class="ov-card a-card" style="--d:940ms">
+      <div class="ov-img ov-img--tile"><p class="ov-big">18–25</p><p class="ov-small">New, for this assignment</p></div>
+      <span class="num">04</span>
+      <h3>FireRanger poster</h3>
+      <p class="ov-m">Recruitment · 2026</p>
+      <p class="ov-s">One slide, for campus career boards</p>
     </li>
   </ol>
   <aside class="notes">Three bodies of work, then the poster. For every product I will cover the same points: the product, the audience and demographics, the technology and platforms, and how it was distributed.</aside>

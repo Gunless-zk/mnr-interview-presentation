@@ -59,9 +59,9 @@ node build.mjs          # Node 18 以上，不需要安装依赖
 
 ## 样式和动效
 
-- 演示本身参考 zikangdeng.com：Inter 字体、黑白灰、括号小标签、细线和圆点、黑灰双色大标题、黑色胶囊按钮。
+- 一套独立的演示风格：深森林绿配橙色（题材是自然资源和山火），浅灰绿底，标题用 Bricolage Grotesque、正文用 Inter，圆角卡片、胶囊标签、等高线纹理。不照搬政府模板，也不照搬个人网站。
 - 招聘海报那一页单独按 Ontario 的视觉规范做。
-- 动效：解锁时黑色圆形铺满再打开；翻页是圆形从中心扩散，上一页下沉变暗；标题逐词或逐字升起；细线画出、圆点弹出、图片遮罩展开。
+- 动效：解锁时绿色圆形铺满再打开；翻页是橙绿双色色带扫过，下一页紧跟着展开；标题逐词升起；封面作品卡片飞入后缓慢漂浮，等高线缓慢转动，底部滚动字幕；总览卡片依次飞入。
 - 所有入场动效只在当前页播放，静止状态就是完成状态，所以导出的 PPT、PDF 和缩略图都是完整画面。系统开了“减少动态效果”时动效自动关闭。
 
 ## 图片和视频
@@ -71,5 +71,5 @@ node build.mjs          # Node 18 以上，不需要安装依赖
 
 ## 第三方内容
 
-- 字体：Inter（SIL Open Font License，见 `src/fonts/Inter-LICENSE.txt`）；Raleway Modified、Open Sans（SIL Open Font License，见 `src/fonts/OFL.txt`，海报页用），来自 `@ongov/ontario-design-system-global-styles`
+- 字体：Bricolage Grotesque（SIL Open Font License，见 `src/fonts/Bricolage-Grotesque-LICENSE.txt`）；Inter（SIL Open Font License，见 `src/fonts/Inter-LICENSE.txt`）；Raleway Modified、Open Sans（SIL Open Font License，见 `src/fonts/OFL.txt`，海报页用），来自 `@ongov/ontario-design-system-global-styles`
 - PptxGenJS 4.0.1（MIT，见 `public/vendor/pptxgenjs-LICENSE.txt`）
