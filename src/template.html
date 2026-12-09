@@ -231,6 +231,104 @@ button,input{font:inherit;color:inherit;letter-spacing:inherit}
 .ov-m{margin-top:8px;font:500 13px/1.3 var(--font);color:var(--ink-2)}
 .ov-s{margin-top:8px;font:400 15px/1.42 var(--font);letter-spacing:-.012em;color:var(--mut)}
 
+/* ---------- Route rail in the master: where this slide sits on the line ---------- */
+.mast__r{display:flex;align-items:center;gap:18px}
+.rail{display:flex;align-items:center}
+.rail i{flex:none;display:block;width:7px;height:7px;border-radius:50%;border:1.5px solid #B4B4AF}
+.rail b{flex:none;display:block;width:22px;height:1px;background:#B4B4AF}
+.rail i.is-done{border-color:var(--ink);background:var(--ink)}
+.rail i.is-now{width:9px;height:9px;border-color:var(--ink);background:var(--ink)}
+.rail i.is-fire{border-color:var(--fire)}
+.rail i.is-fire.is-now{background:var(--fire)}
+
+/* ---------- Product slides: the five required points on the left, the work on the right ---------- */
+.pd-l{position:absolute;left:56px;top:100px;width:440px}
+.kick{font:500 13.5px/1.3 var(--font);color:var(--mut)}
+.pd-title{margin-top:10px;font:var(--dw) 42px/1.05 var(--display);letter-spacing:var(--dt)}
+.pd-title em{color:var(--mut)}
+.kvs{margin-top:24px;border-top:1px solid var(--line)}
+.kvs > div{display:grid;grid-template-columns:128px 1fr;gap:0 12px;padding:10px 0 11px;border-bottom:1px solid var(--line)}
+.kvs dt{font:600 13px/1.55 var(--font)}
+.kvs dd{font:400 14.5px/1.45 var(--font);letter-spacing:-.01em;color:var(--ink-2)}
+.todo-line{display:flex;align-items:center;gap:8px}
+.kvs dd p + .todo-line{margin-top:4px}
+.todo{flex:none;padding:1px 8px;border-radius:999px;background:#FBE3DB;color:var(--fire-2);font:600 11.5px/1.5 var(--font)}
+
+/* ---------- Views: a slide can hold two panels and a switch between them ---------- */
+.vt-row{position:absolute;left:540px;top:29px;display:flex;align-items:center;gap:4px}
+.vt{height:30px;padding:0 12px;border:1px solid var(--line);border-radius:999px;background:none;color:var(--ink-2);font:500 13px/1 var(--font);cursor:pointer;transition:background .25s ease,color .25s ease,border-color .25s ease}
+.vt:hover{border-color:var(--ink)}
+.vt.is-on{border-color:var(--ink);background:var(--ink);color:#fff}
+[data-view-panel]{animation:fade .5s ease both}
+
+/* ---------- Before and after: two layers, one line between them (after the compare module on zikangdeng.com) ---------- */
+@property --cut{syntax:'<percentage>';inherits:true;initial-value:50%}
+.ba{position:absolute;left:540px;right:56px;top:96px;bottom:70px}
+.ba-stage{position:absolute;left:0;right:0;top:0;height:443px;overflow:hidden;border-radius:10px;background:var(--soft);box-shadow:0 0 0 1px rgba(0,0,0,.08);cursor:ew-resize;touch-action:pan-y;user-select:none;-webkit-user-select:none;--cut:50%}
+.ba-stage.is-glide{transition:--cut .8s var(--ease-io)}
+.ba-layer{position:absolute;inset:0}
+.ba-layer.is-after{clip-path:inset(0 0 0 var(--cut))}
+.ba-layer.is-before{clip-path:inset(0 calc(100% - var(--cut)) 0 0)}
+.ba-half{position:absolute;top:0;bottom:0;width:50%;background:#fff}
+.ba-half.is-l{left:0}
+.ba-half.is-r{left:50%}
+.ba-half img{pointer-events:none}
+.ba-line{position:absolute;top:0;bottom:0;left:var(--cut);width:2px;margin-left:-1px;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.22)}
+.ba-knob{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;display:grid;place-items:center;border-radius:50%;background:var(--ink);color:#fff;box-shadow:0 0 0 3px #fff,0 10px 24px -8px rgba(0,0,0,.6);transition:transform .3s var(--ease)}
+.ba-stage:hover .ba-knob{transform:scale(1.08)}
+.ba-tag{position:absolute;top:12px;z-index:2;padding:7px 14px;border-radius:999px;color:#fff;font:600 13.5px/1 var(--font);pointer-events:none;transition:opacity .3s ease}
+.ba-tag.is-before{left:12px;background:var(--ink-2)}
+.ba-tag.is-after{right:12px;background:var(--ink)}
+.ba-stage.is-end-l .ba-tag.is-before,.ba-stage.is-end-r .ba-tag.is-after{opacity:0}
+.ba-pin{position:absolute;z-index:1;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;background:var(--ink);color:#fff;font:600 14px/30px var(--font);text-align:center;font-variant-numeric:tabular-nums;box-shadow:0 0 0 2.5px #fff,0 0 0 9px rgba(255,255,255,.5),0 6px 14px -3px rgba(0,0,0,.55);cursor:default;transition:transform .35s var(--ease),opacity .3s ease,background .3s ease}
+.slide.is-in .ba-pin{animation:pop .7s cubic-bezier(.34,1.56,.64,1) both;animation-delay:calc(1300ms + var(--i,0) * 160ms)}
+.ba.has-hot .ba-pin:not(.is-hot){opacity:.3}
+.ba-pin.is-hot{transform:scale(1.3);background:var(--fire)}
+.ba-notes{position:absolute;left:0;right:0;top:457px;display:grid;grid-template-columns:1fr 1fr;gap:0 18px}
+.ba-note-h{margin-bottom:8px;font:600 12.5px/1 var(--font);color:var(--mut)}
+.ba-note ol{display:flex;flex-direction:column;gap:6px}
+.ba-note li{display:grid;grid-template-columns:20px 1fr;gap:9px;align-items:start;font:400 13.5px/1.42 var(--font);letter-spacing:-.008em;color:var(--ink-2);cursor:default;transition:opacity .3s ease,color .3s ease}
+.ba-note li i{display:block;width:20px;height:20px;border-radius:50%;background:var(--ink);color:#fff;font:600 11.5px/20px var(--font);font-style:normal;text-align:center;transition:background .3s ease}
+.ba-note.is-before li i{background:var(--ink-2)}
+.ba.has-hot .ba-note li:not(.is-hot){opacity:.35}
+.ba-note li.is-hot{color:var(--ink)}
+.ba-note li.is-hot i{background:var(--fire)}
+.static .ba-pin,.static .ba-note li{opacity:1!important;transform:none!important}
+
+/* ---------- Catalogue reader ---------- */
+.rd{position:absolute;left:540px;right:56px;top:96px;bottom:70px}
+.rd-stage{position:absolute;left:0;right:0;top:0;height:446px;display:flex;justify-content:center;perspective:2600px}
+.rd-book{position:relative;flex:none;width:668px;height:432px;margin-top:4px;transition:transform .9s var(--ease-io)}
+.rd-book.is-cover{transform:translateX(-25%)}
+.rd-book.is-end{transform:translateX(25%)}
+.rd-slot{position:absolute;top:0;width:50%;height:100%;overflow:hidden;background:#fff;box-shadow:0 34px 50px -34px rgba(0,0,0,.5),0 0 0 1px rgba(0,0,0,.06);cursor:pointer}
+.rd-l{left:0;border-radius:5px 0 0 5px}
+.rd-r{left:50%;border-radius:0 5px 5px 0}
+.rd-slot.is-empty{visibility:hidden}
+.rd-l::after,.rd-r::after{content:"";position:absolute;top:0;bottom:0;width:34px;pointer-events:none}
+.rd-l::after{right:0;background:linear-gradient(to left,rgba(0,0,0,.14),transparent)}
+.rd-r::after{left:0;background:linear-gradient(to right,rgba(0,0,0,.14),transparent)}
+.rd-leaf{position:absolute;left:50%;top:0;width:50%;height:100%;z-index:2;transform-style:preserve-3d;transform-origin:0 50%;transition:transform .9s cubic-bezier(.45,.05,.25,1)}
+.rd-leaf.is-turned{transform:rotateY(-180deg)}
+.rd-leaf.no-tr{transition:none}
+.rd-face{position:absolute;inset:0;overflow:hidden;background:#fff;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:0 0 0 1px rgba(0,0,0,.06)}
+.rd-back{transform:rotateY(180deg)}
+.rd-bar{position:absolute;left:0;right:0;top:462px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.rd-nav{display:flex;align-items:center;gap:4px;font:500 13.5px/1 var(--font)}
+.rd-btn{width:32px;height:32px;padding:0;display:grid;place-items:center;border:1px solid var(--line);border-radius:50%;background:var(--card);color:var(--ink);cursor:pointer}
+.rd-btn:hover{border-color:var(--ink)}
+.rd-count{min-width:132px;text-align:center;font-variant-numeric:tabular-nums}
+.rd-secs{display:flex;gap:2px}
+.rd-sec{height:30px;padding:0 11px;border:0;border-radius:999px;background:none;color:var(--mut);font:500 13px/1 var(--font);cursor:pointer;transition:background .25s ease,color .25s ease}
+.rd-sec:hover{color:var(--ink)}
+.rd-sec.is-on{background:var(--ink);color:#fff}
+.rd-strip{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-between}
+.rd-strip button{flex:none;width:27px;height:35px;padding:0;border:0;border-radius:2px;overflow:hidden;background:var(--soft);cursor:pointer;opacity:.4;transition:opacity .3s ease,transform .4s var(--ease),box-shadow .3s ease}
+.rd-strip button:hover{opacity:.8}
+.rd-strip button.is-on{opacity:1;transform:translateY(-5px);box-shadow:0 0 0 1.5px var(--ink)}
+.slide.is-in .rd-strip button{animation:rise .6s var(--ease) both;animation-delay:calc(150ms + var(--k,0) * 24ms)}
+.static .rd-strip button{opacity:1!important;transform:none!important}
+
 /* ---------- Charts ---------- */
 .chartbox{display:flex;flex-direction:column;gap:10px}
 .chart__t{font-size:18px;font-weight:600;line-height:1.3}
@@ -269,6 +367,15 @@ button,input{font:inherit;color:inherit;letter-spacing:inherit}
   .slide,.slide *,.slide *::after{animation:none!important;transition:none!important}
   .slide:last-of-type{break-after:auto;page-break-after:auto}
   .step{opacity:1!important;transform:none!important}
+  .rd-strip button{opacity:1!important;transform:none!important}
+  .vt-row{display:none!important}
+  .slide[data-views="compare"] [data-view-panel="compare"]{display:block!important}
+  .slide[data-views="compare"] [data-view-panel]:not([data-view-panel="compare"]){display:none!important}
+  .ba-stage{--cut:50%!important}
+  .ba-tag,.ba-pin,.ba-note li{opacity:1!important}
+  .ba-pin{transform:none!important;background:var(--ink)!important}
+  .ba-note li i{background:var(--ink)!important}
+  .ba-note.is-before li i{background:var(--ink-2)!important}
   .chart .mark{transform:none!important}
   .chart .fade{opacity:1!important}
   .chart .line{stroke-dashoffset:0!important}
@@ -494,7 +601,10 @@ function startDeck(html) {
     if (s.dataset.master !== 'off') {
       const mast = el('div', 'mast a-fade'), pill = el('span', 'tagpill');
       pill.append(el('i', 'tagdot'), el('span', '', s.dataset.section || s.dataset.label));
-      mast.append(pill, el('span', 'mast__n', `${pad(i + 1)} / ${pad(n)}`)); mast.style.setProperty('--d', '350ms');
+      const right = el('span', 'mast__r');
+      if (s.dataset.stop) { const rail = el('span', 'rail'), now = +s.dataset.stop; rail.setAttribute('aria-hidden', 'true'); for (let k = 1; k <= 4; k++) { if (k > 1) rail.append(el('b')); rail.append(el('i', (k < now ? 'is-done' : k === now ? 'is-now' : '') + (k === 4 ? ' is-fire' : ''))); } right.append(rail); }
+      right.append(el('span', 'mast__n', `${pad(i + 1)} / ${pad(n)}`));
+      mast.append(pill, right); mast.style.setProperty('--d', '350ms');
       const foot = el('div', 'foot a-fade'); foot.style.setProperty('--d', '900ms');
       foot.append(el('span', '', CFG.presenter), el('span', '', `${CFG.job} · Competition ${CFG.jobId}`));
       s.prepend(mast); s.append(foot);
@@ -503,7 +613,24 @@ function startDeck(html) {
     const groups = new Map();
     $$('.step', s).forEach((e, k) => { const key = e.dataset.step ? +e.dataset.step : 1000 + k; (groups.get(key) || groups.set(key, []).get(key)).push(e); });
     s._steps = [...groups.entries()].sort((a, b) => a[0] - b[0]).map(g => g[1]);
-    s._at = 0;
+    s._at = 0; s._hooks = []; s._shown = [];
+    // Interactive pieces can add their own steps (an empty group each) and react as the count changes
+    $$('[data-compare]', s).forEach(c => {
+      const cmp = makeCompare(c), base = s._steps.length, n = $$('.ba-note.is-after li', c).length;
+      for (let k = 0; k < n; k++) s._steps.push([]);
+      s._hooks.push(k => cmp.point(k > base ? k - base - 1 : null));
+      s._shown.push(cmp.demo);
+    });
+    $$('[data-reader]', s).forEach(r => {
+      const reader = makeReader(r), seq = (r.dataset.steps || '').split(',').filter(Boolean).map(Number), base = s._steps.length;
+      seq.forEach(() => s._steps.push([]));
+      if (seq.length) s._hooks.push((k, instant) => reader.go(k <= base ? 0 : seq[k - base - 1], instant));
+    });
+    if (s.dataset.views) {
+      const setView = v => { $$('[data-view-panel]', s).forEach(pn => { pn.hidden = pn.dataset.viewPanel !== v; }); $$('.vt', s).forEach(b => { const on = b.dataset.view === v; b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', on); }); };
+      s.addEventListener('click', e => { const b = e.target.closest('.vt'); if (!b) return; setView(b.dataset.view); if (e.detail > 0) stage.focus({ preventScroll: true }); });
+      setView(s.dataset.views);
+    }
     $$('[data-count]', s).forEach(e => { e.dataset.final = e.textContent; });
     s.setAttribute('aria-hidden', 'true'); s.inert = true;
   });
@@ -524,8 +651,9 @@ function fit() {
 }
 new ResizeObserver(fit).observe(viewport);
 
-function setSteps(s, k) {
+function setSteps(s, k, instant) {
   s._at = k;
+  (s._hooks || []).forEach(h => h(k, instant));
   s._steps.forEach((group, j) => group.forEach(e => {
     const on = j < k, was = e.classList.contains('is-on');
     e.classList.toggle('is-on', on);
@@ -545,9 +673,10 @@ function show(i, atEnd) {
   }
   deck.i = i;
   next.classList.remove('is-in', 'is-leaving');
-  setSteps(next, atEnd ? next._steps.length : 0);
+  setSteps(next, atEnd ? next._steps.length : 0, true);
   next.classList.add('is-active'); next.removeAttribute('aria-hidden'); next.inert = false;
   void next.offsetWidth; next.classList.add('is-in');
+  (next._shown || []).forEach(f => f());
   $$('[data-count]', next).forEach(e => { const st = e.closest('.step'); if (!st || st.classList.contains('is-on')) countUp(e); });
   ui();
 }
@@ -604,12 +733,12 @@ document.addEventListener('keydown', e => {
   e.preventDefault();
 });
 let swiped = false, down = null;
-viewport.addEventListener('pointerdown', e => { down = { x: e.clientX, y: e.clientY }; swiped = false; });
+viewport.addEventListener('pointerdown', e => { swiped = false; down = e.target.closest('[data-reader],[data-compare]') ? null : { x: e.clientX, y: e.clientY }; });
 viewport.addEventListener('pointerup', e => {
   if (!down) return; const dx = e.clientX - down.x, dy = e.clientY - down.y; down = null;
   if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) { swiped = true; setTimeout(() => { swiped = false; }, 350); dx < 0 ? next() : prev(); }
 });
-stage.addEventListener('click', e => { if (swiped) { swiped = false; return; } if (e.target.closest('a,button')) return; next(); });
+stage.addEventListener('click', e => { if (swiped) { swiped = false; return; } if (e.target.closest('a,button,[data-reader],[data-compare]')) return; next(); });
 $('#bar').addEventListener('click', e => { if (e.detail > 0) stage.focus({ preventScroll: true }); });
 $('#b-prev').addEventListener('click', prev);
 $('#b-next').addEventListener('click', next);
@@ -634,6 +763,10 @@ function staticCopy(s) {
   $$('.step', c).forEach(e => e.classList.add('is-on'));
   $$('[data-count]', c).forEach(e => { e.textContent = e.dataset.final; });
   $$('.tip', c).forEach(e => e.remove());
+  $$('[data-reader]', c).forEach(r => readerSet(r, +(r.dataset.static || 0)));
+  if (c.dataset.views) $$('[data-view-panel]', c).forEach(pn => { pn.hidden = pn.dataset.viewPanel !== c.dataset.views; });
+  $$('.ba-stage', c).forEach(st => { st.style.setProperty('--cut', '50%'); st.classList.remove('is-end-l', 'is-end-r', 'is-glide'); });
+  $$('.ba', c).forEach(b => b.classList.remove('has-hot')); $$('.is-hot', c).forEach(e => e.classList.remove('is-hot'));
   $$('[data-split-id]', c).forEach(e => { e.innerHTML = ORIGINAL.get(e.dataset.splitId); });
   return c;
 }
@@ -659,6 +792,102 @@ window.addEventListener('resize', () => { if (!$('#overview').hidden) sizeThumbs
 $('#b-over').addEventListener('click', openOverview);
 $('#b-over-close').addEventListener('click', closeOverview);
 $('#b-pdf').addEventListener('click', () => window.print());
+
+/* ================= Before and after =================
+   Two layers lie one over the other and a line cuts between them. Drag the line (or focus it and use the
+   arrow keys) to show more of either side. Numbered points sit on both pictures and in the cards below;
+   pointing at a number lights the same number everywhere. */
+function makeCompare(root) {
+  const st = $('.ba-stage', root); let x = 50, drag = null, stepHot = null, timers = [];
+  const setX = (v, glide) => {
+    x = Math.max(0, Math.min(100, v));
+    st.classList.toggle('is-glide', !!glide && !reduced());
+    st.style.setProperty('--cut', x + '%');
+    st.classList.toggle('is-end-l', x < 12); st.classList.toggle('is-end-r', x > 88);
+    st.setAttribute('aria-valuenow', Math.round(x));
+    st.setAttribute('aria-valuetext', `Before ${Math.round(x)}%, after ${100 - Math.round(x)}%`);
+  };
+  const light = k => { root.classList.toggle('has-hot', k != null); $$('[data-pt]', root).forEach(e => e.classList.toggle('is-hot', +e.dataset.pt === k)); };
+  const at = cx => { const r = st.getBoundingClientRect(); return ((cx - r.left) / r.width) * 100; };
+  const stop = () => { timers.forEach(clearTimeout); timers = []; };
+  st.addEventListener('pointerdown', e => { if (e.button !== 0 || e.target.closest('.ba-pin')) return; stop(); drag = e.pointerId; st.setPointerCapture(e.pointerId); setX(at(e.clientX)); });
+  st.addEventListener('pointermove', e => { if (drag === e.pointerId) setX(at(e.clientX)); });
+  const end = e => { if (drag !== e.pointerId) return; drag = null; stage.focus({ preventScroll: true }); };   // arrow keys go back to the deck
+  st.addEventListener('pointerup', end); st.addEventListener('pointercancel', end);
+  st.addEventListener('keydown', e => {
+    const step = e.shiftKey ? 20 : 5, v = e.key === 'ArrowLeft' ? x - step : e.key === 'ArrowRight' ? x + step : e.key === 'Home' ? 0 : e.key === 'End' ? 100 : null;
+    if (v === null) return; e.preventDefault(); e.stopPropagation(); stop(); setX(v, true);
+  });
+  $$('[data-pt]', root).forEach(el => {
+    el.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') light(+el.dataset.pt); });
+    el.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') light(stepHot); });
+  });
+  setX(50);
+  return {
+    point(k) { stepHot = k; light(k); },
+    demo() { stop(); setX(50); if (reduced()) return; timers = [setTimeout(() => setX(74, true), 1500), setTimeout(() => setX(50, true), 2400)]; }   // the line sweeps once to show it moves
+  };
+}
+
+/* ================= Catalogue reader =================
+   A printed piece to leaf through: the cover alone, then two pages side by side; a leaf turns over the spine.
+   The small pages in the strip hold the pictures; the open pages and the turning leaf borrow from them. */
+function readerPages(root) { return $$('.rd-strip img', root); }
+function readerIdx(s, n) { return [s === 0 ? -1 : 2 * s - 1, 2 * s < n ? 2 * s : -1]; }
+function readerPut(holder, pages, i) {
+  const im = $('img', holder); holder.classList.toggle('is-empty', i < 0);
+  if (i < 0) { im.removeAttribute('src'); im.alt = ''; } else { im.src = pages[i].src; im.alt = pages[i].alt; }
+}
+function readerPaint(root, s) {
+  const n = readerPages(root).length, [l, r] = readerIdx(s, n), book = $('.rd-book', root);
+  book.classList.toggle('is-cover', s === 0); book.classList.toggle('is-end', s > 0 && r < 0);
+  $$('.rd-strip button', root).forEach((b, i) => b.classList.toggle('is-on', i === l || i === r));
+  $('.rd-count', root).textContent = s === 0 ? `Cover · ${n} pages` : r < 0 ? `Page ${l + 1} of ${n}` : `Pages ${l + 1}–${r + 1} of ${n}`;
+  const at = Math.max(l, r); let on = null;
+  $$('.rd-sec', root).forEach(b => { if (+b.dataset.page - 1 <= at) on = b; });
+  $$('.rd-sec', root).forEach(b => b.classList.toggle('is-on', b === on));
+  root.dataset.spread = s;
+}
+function readerSet(root, s) {              // show a spread with no motion; also used for the static copies
+  const pages = readerPages(root), [l, r] = readerIdx(s, pages.length), leaf = $('.rd-leaf', root);
+  readerPut($('.rd-l', root), pages, l); readerPut($('.rd-r', root), pages, r);
+  leaf.hidden = true; leaf.className = 'rd-leaf';
+  readerPaint(root, s);
+}
+function makeReader(root) {
+  const pages = readerPages(root), n = pages.length, max = Math.ceil(n / 2), leaf = $('.rd-leaf', root);
+  let cur = 0, timer = null, target = 0;
+  const set = s => { cur = s; readerSet(root, s); };
+  function go(s, instant) {
+    s = Math.max(0, Math.min(max, s));
+    if (timer) { clearTimeout(timer); timer = null; set(target); }
+    if (s === cur) return;
+    if (instant || reduced()) return set(s);
+    const [cl, cr] = readerIdx(cur, n), [tl, tr] = readerIdx(s, n), fwd = s > cur;
+    $('.rd-front img', leaf).src = pages[fwd ? cr : tr].src;      // the side of the leaf seen on the right
+    $('.rd-back img', leaf).src = pages[fwd ? tl : cl].src;       // the side seen once it lies on the left
+    if (fwd) readerPut($('.rd-r', root), pages, tr); else readerPut($('.rd-l', root), pages, tl);
+    leaf.hidden = false; leaf.className = 'rd-leaf no-tr' + (fwd ? '' : ' is-turned'); void leaf.offsetWidth;
+    leaf.classList.remove('no-tr'); leaf.classList.toggle('is-turned', fwd);
+    readerPaint(root, s);
+    target = s; timer = setTimeout(() => { timer = null; set(s); }, 930);
+  }
+  root.addEventListener('click', e => {
+    const t = e.target;
+    if (t.closest('[data-go="next"]') || t.closest('.rd-r')) go((timer ? target : cur) + 1);
+    else if (t.closest('[data-go="prev"]') || t.closest('.rd-l')) go((timer ? target : cur) - 1);
+    else if (t.closest('.rd-sec')) go(Math.ceil((+t.closest('.rd-sec').dataset.page - 1) / 2));
+    else if (t.closest('.rd-strip button')) go(Math.ceil($$('.rd-strip button', root).indexOf(t.closest('button')) / 2));
+    if (e.detail > 0) stage.focus({ preventScroll: true });          // keep the arrow keys with the deck
+  });
+  $$('.rd-strip button', root).forEach((b, i) => b.style.setProperty('--k', i));
+  set(0);
+  root._reader = { go, spread: () => cur };
+  return root._reader;
+}
+// Printing shows each reader on its chosen spread, then puts it back
+window.addEventListener('beforeprint', () => $$('[data-reader]', stage).forEach(r => { r._was = +r.dataset.spread || 0; readerSet(r, +(r.dataset.static || 0)); }));
+window.addEventListener('afterprint', () => $$('[data-reader]', stage).forEach(r => readerSet(r, r._was || 0)));
 
 /* ================= Charts (SVG) ================= */
 const NS = 'http://www.w3.org/2000/svg';
@@ -871,7 +1100,8 @@ async function exportSlide(pptx, src) {
     const flex = /flex|grid/.test(cs.display);
     let align = { center: 'center', right: 'right', end: 'right' }[cs.textAlign] || 'left';
     if (flex && cs.justifyContent === 'center') align = 'center';
-    const valign = flex && cs.alignItems === 'center' ? 'middle' : 'top';
+    let valign = flex && cs.alignItems === 'center' ? 'middle' : 'top';
+    if (e.tagName === 'BUTTON') { align = 'center'; valign = 'middle'; }
     const runs = textRuns(e); if (!runs.length) return;
     const o = { x: IN(b.x + pl), y: IN(b.y + pt), w: IN(w), h: IN(h), margin: 0, align, valign, lineSpacing: PT(lh), fit: 'none', wrap: lines > 1, isTextBox: true };
     if (lines > 1) o.w = IN(w + 2);
@@ -931,7 +1161,16 @@ async function exportSlide(pptx, src) {
     decoration(e, cs, b);
     if ((e.tagName === 'UL' || e.tagName === 'OL') && e.dataset.list !== 'none' && e.children.length && [...e.children].every(li => li.tagName === 'LI' && isTextBlock(li) && !/flex|grid/.test(getComputedStyle(li).display) && !(getComputedStyle(li).backgroundColor !== 'rgba(0, 0, 0, 0)'))) return listBox(e, cs, b);
     if (isTextBlock(e)) return textBox(e, cs, b);
-    for (const c of e.children) await walk(c);
+    for (const c of e.childNodes) {
+      if (c.nodeType === 1) await walk(c);
+      else if (c.nodeType === 3 && c.nodeValue.trim()) looseText(c, cs);
+    }
+  }
+  function looseText(textNode, cs) {          // text that sits directly beside block-level children
+    const runs = textRuns({ childNodes: [textNode] }); if (!runs.length) return;
+    const rg = document.createRange(); rg.selectNodeContents(textNode); const r = rg.getBoundingClientRect(); if (!r.width) return;
+    const fs = parseFloat(cs.fontSize), lh = parseFloat(cs.lineHeight) || fs * 1.2, lines = Math.max(1, Math.round(r.height / lh));
+    slide.addText(runs, { x: IN(r.left - O.left), y: IN(r.top - O.top - Math.max(0, (lh * lines - r.height) / 2)), w: IN(r.width + (lines > 1 ? 2 : 24)), h: IN(lh * lines), margin: 0, valign: 'top', lineSpacing: PT(lh), fit: 'none', wrap: lines > 1, isTextBox: true });
   }
   for (const c of node.children) await walk(c);
   root.textContent = '';
