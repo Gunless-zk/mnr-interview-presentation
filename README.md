@@ -54,6 +54,7 @@ node build.mjs          # Node 18 以上，不需要安装依赖
 | 全屏 | F |
 | 全部幻灯片 | G（Esc 关闭） |
 | 放大镜（有放大镜按钮的页面） | Z |
+| 播放 / 暂停影片（有影片的页面） | P |
 
 触屏上左右滑动翻页。网址后面的 `#7` 表示第 7 页。
 
@@ -81,15 +82,26 @@ node build.mjs          # Node 18 以上，不需要安装依赖
 | 4 | Ontario Wood：a government brand, run as a product | 463 个 partner 的点从西到东出现，数字滚动 |
 | 5 | Point-of-sale catalogue | 新旧对比（可拖动），另有整本翻页视图；放大镜（Z） |
 | 6 | Social posts in plain language | 帖子墙四列反向滚动；按 → 依次点亮三条写法 |
-| 7 | Brand guidelines film | 14 秒片段静音循环，下方的标记显示它在全片十个部分里的位置；点画面暂停 |
+| 7 | Brand guidelines film | 默认暂停在一张剧照上，点画面（或按 P）播放 14 秒带声音的片段；按 → 或点影片下方那一栏，展开 DaVinci Resolve 的剪辑时间线（13 条视频轨、88 个片段、23 个标记），鼠标指到片段上显示名称 |
 
-导出的 PPT 和 PDF 里，这些都是静止的完成画面（标题固定为 Hi,，帖子墙是 8 张的网格，影片是一张剧照）。
+导出的 PPT 和 PDF 里，这些都是静止的完成画面（标题固定为 Hi,，帖子墙是 8 张的网格，影片是剧照加展开的剪辑时间线）。
 
 ## 第 4 页的地图
 
 `src/partials/ow-map.svg` 是生成出来的：`python3 tools/build-ow-map.py <作品集仓库路径>`（需要 shapely）。
 它读作品集仓库里的两份数据：安大略底图（Overture Maps / OpenStreetMap）和 ministry 公开的 partner 名单（463 行）。
 名单更新后重新跑一次，再 `node build.mjs`。幻灯片里用一行 `@partial/ow-map.svg` 引入。
+
+## 第 7 页的剪辑时间线
+
+`src/partials/film-edit.html` 是生成出来的：`node tools/build-film-edit.mjs <作品集仓库路径>`。
+它读作品集仓库里的 `mnrTimeline.ts`（从 DaVinci Resolve 工程导出的时间线数据），画出每条轨道、每个片段、标记和音乐波形。
+影片片段是 `public/media/brand-film-excerpt.mp4`（全片 0:52 到 1:06，带声音）。
+
+## 软件标签上的图标
+
+Technology 一栏的软件标签（Figma、Blender 等）默认配的是示意性的小图形，不是各家的官方标志。
+想换成官方图标：把官方文件放进 `src/img/tools/`，文件名对应标签的 `data-logo`（如 `figma.svg`），再 `node build.mjs`，详见该文件夹里的 README。
 
 ## Catalogue 那一页的两个视图
 

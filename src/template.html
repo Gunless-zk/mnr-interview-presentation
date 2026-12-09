@@ -253,6 +253,13 @@ button,input{font:inherit;color:inherit;letter-spacing:inherit}
 .todo-line{display:flex;align-items:center;gap:8px}
 .kvs dd p + .todo-line{margin-top:4px}
 .todo{flex:none;padding:1px 8px;border-radius:999px;background:#FBE3DB;color:var(--fire-2);font:600 11.5px/1.5 var(--font)}
+/* Tools used: a row of small labels, each with a mark. The mark is a plain drawing of what the tool is for,
+   unless a file with the tool's name is put in src/img/tools/ (build.mjs then uses that file instead). */
+.tools{display:flex;flex-wrap:wrap;gap:6px 5px;padding:1px 0 2px}
+.tool{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 9px 0 6px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);font:500 12.5px/1 var(--font);letter-spacing:-.01em;white-space:nowrap}
+.tool-g{flex:none;display:grid;place-items:center;width:16px;height:16px;color:var(--ink-2)}
+.tool-g svg,.tool-g img{display:block;width:16px;height:16px;object-fit:contain}
+.slide.is-in .tool{animation:rise .7s var(--ease) both;animation-delay:calc(var(--d,0ms) + var(--k,0) * 70ms)}
 
 /* ---------- About me: who is talking, and the line that led here ---------- */
 .ab-l{position:absolute;left:56px;top:100px;width:752px}
@@ -334,26 +341,69 @@ button,input{font:inherit;color:inherit;letter-spacing:inherit}
 .sw .pts-h{position:absolute;left:0;top:446px}
 .sw .pts{position:absolute;left:0;right:0;top:458px}
 
-/* ---------- Brand film: a muted excerpt on a loop, and where it sits in the film's ten parts ---------- */
-.fl{position:absolute;left:540px;right:56px;top:96px;bottom:70px}
-.fl-screen{position:absolute;left:0;right:0;top:0;height:385px;border-radius:10px;overflow:hidden;background:#000;cursor:pointer}
-.fl-screen video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .5s ease}
-.fl-screen.is-playing video{opacity:1}
+/* ---------- Brand film: an excerpt that plays on a click, where it sits in the film's ten parts, and (one step on)
+   the edit behind it: the project's tracks, clips and markers with the same marker running through them ---------- */
+.fl{position:absolute;left:540px;right:56px;top:96px;bottom:70px;--at:50%}
+.fl-screen{position:absolute;left:0;right:0;top:0;height:385px;display:flex;justify-content:center;border-radius:10px;overflow:hidden;background:#0C0C0C;cursor:pointer;transition:height .8s var(--ease-io)}
+.fl-pic{position:relative;flex:none;height:100%;aspect-ratio:16/9;overflow:hidden}
+.fl-pic video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .35s ease}
+.fl-screen.is-live video{opacity:1}
+.fl-play{position:absolute;left:50%;top:50%;width:70px;height:70px;margin:-35px 0 0 -35px;display:grid;place-items:center;border-radius:50%;background:rgba(12,12,12,.7);color:#fff;box-shadow:0 0 0 1.5px rgba(255,255,255,.75),0 14px 30px -10px rgba(0,0,0,.6);transition:opacity .3s ease,transform .45s var(--ease)}
+.fl-play svg{margin-left:4px}
+.fl-screen:hover .fl-play{transform:scale(1.07)}
+.fl-screen.is-playing .fl-play{opacity:0;transform:scale(.75)}
 .fl-badge{position:absolute;left:12px;bottom:12px;z-index:1;padding:6px 12px;border-radius:999px;background:rgba(12,12,12,.78);color:#fff;font:500 12.5px/1 var(--font)}
-.fl-state{position:absolute;right:12px;bottom:12px;z-index:1;padding:6px 12px;border-radius:999px;background:rgba(12,12,12,.78);color:#fff;font:500 12.5px/1 var(--font);opacity:0;transition:opacity .3s ease}
-.fl-screen.is-paused .fl-state{opacity:1}
 .fl-bar{position:absolute;left:0;right:0;top:405px;height:10px}
 .fl-seg{position:absolute;top:0;height:10px;border-radius:2px;background:var(--line);transition:background .3s ease}
 .fl-seg.is-now{background:var(--ink)}
 .fl-win{position:absolute;top:-5px;height:20px;border-left:1px solid var(--ink);border-right:1px solid var(--ink);background:rgba(11,11,11,.06)}
-.fl-head{position:absolute;top:-7px;width:2px;height:24px;margin-left:-1px;background:var(--fire)}
+.fl-head{position:absolute;left:var(--at);top:-7px;width:2px;height:24px;margin-left:-1px;background:var(--fire)}
 .fl-head::after{content:"";position:absolute;left:-4px;top:-5px;width:10px;height:10px;border-radius:50%;background:var(--fire)}
-.fl-meta{position:absolute;left:0;right:0;top:432px;display:flex;justify-content:space-between;font:500 12.5px/1 var(--font);color:var(--mut);font-variant-numeric:tabular-nums}
-.fl-parts{position:absolute;left:0;right:0;top:462px;display:grid;grid-template-columns:repeat(5,1fr);gap:8px 12px}
-.fl-parts li{display:grid;grid-template-columns:20px 1fr;gap:5px;align-items:baseline;padding-top:7px;border-top:1px solid var(--line);font:400 12.5px/1.3 var(--font);letter-spacing:-.012em;white-space:nowrap;color:var(--mut);transition:color .3s ease,border-color .3s ease}
+.fl-meta{position:absolute;left:0;right:0;top:430px;display:flex;justify-content:space-between;font:500 12.5px/1 var(--font);color:var(--mut);font-variant-numeric:tabular-nums}
+.fl-parts{position:absolute;left:0;right:0;top:456px;display:grid;grid-template-columns:repeat(5,1fr);gap:6px 12px}
+.fl-parts li{display:grid;grid-template-columns:20px 1fr;gap:5px;align-items:baseline;padding-top:6px;border-top:1px solid var(--line);font:400 12.5px/1.3 var(--font);letter-spacing:-.012em;white-space:nowrap;color:var(--mut);transition:color .3s ease,border-color .3s ease}
 .fl-parts li b{font:500 11.5px/1.3 var(--font);font-variant-numeric:tabular-nums}
 .fl-parts li.is-now{color:var(--ink);border-top-color:var(--ink);font-weight:600}
 .fl-parts li.is-now b{color:var(--fire-2)}
+.fl-bar,.fl-meta,.fl-parts{transition:opacity .4s ease .35s,visibility 0s}
+.fl-fold{position:absolute;left:0;right:0;top:520px;height:34px;display:flex;align-items:center;gap:9px;padding:0 12px 0 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:500 13px/1 var(--font);text-align:left;cursor:pointer;transition:top .8s var(--ease-io),border-color .25s ease}
+.fl-fold:hover{border-color:var(--ink)}
+.fl-fold svg{flex:none;transition:transform .6s var(--ease)}
+.fl-fold-m{margin-left:auto;font-weight:400;font-size:12.5px;color:var(--mut)}
+.tl{position:absolute;left:0;right:0;top:352px;height:202px;border-radius:10px;background:#141414;color:#9C9C97;opacity:0;visibility:hidden;transform:translateY(22px);transition:opacity .35s ease,transform .6s var(--ease),visibility 0s .6s}
+.tl-gut{position:absolute;left:0;top:8px;width:46px}
+.tl-lab{display:block;height:11px;padding-right:7px;font:500 8px/11px var(--font);letter-spacing:.02em;text-align:right;white-space:nowrap}
+.tl-lab.is-time{height:20px;padding-right:0;text-align:center;color:#E9E9E5}
+.tl-lab.is-time b{font:600 9.5px/16px var(--font);font-variant-numeric:tabular-nums;letter-spacing:-.01em;color:#fff}
+.tl-lab.is-off{opacity:.45}
+.tl-lab.is-a{height:22px;margin-top:4px;line-height:22px;color:#7FCB8E}
+.tl-body{position:absolute;left:46px;right:10px;top:8px;bottom:8px;cursor:crosshair}
+.tl-ruler{position:relative;height:16px;border-bottom:1px solid #2E2E2C}
+.tl-tm{position:absolute;top:0;padding-left:3px;border-left:1px solid #3A3A38;font:500 8px/9px var(--font);font-variant-numeric:tabular-nums;color:#7E7E7A}
+.tl-tm.is-end{padding:0 3px 0 0;border-left:0;border-right:1px solid #3A3A38;transform:translateX(-100%)}
+.tl-mk{position:absolute;bottom:0;width:5px;height:7px;margin-left:-2.5px;border-radius:1px 1px 0 0;clip-path:polygon(0 0,100% 0,100% 60%,50% 100%,0 60%)}
+.tl-rows{margin-top:4px}
+.tl-row{position:relative;height:10px;margin-bottom:1px;background:#1D1D1C;border-radius:1.5px}
+.tl-row.is-off{opacity:.4}
+.tl-clip{position:absolute;top:0;bottom:0;min-width:2px;border-radius:1.5px;box-shadow:inset 0 0 0 .5px rgba(0,0,0,.35);transition:filter .2s ease}
+.tl-clip:hover,.tl-mk:hover{filter:brightness(1.35)}
+.tl-audio{height:22px;margin-top:4px}
+.tl-wave{display:block;width:100%;height:100%}
+.tl-win{position:absolute;top:0;bottom:0;border-left:1px solid rgba(255,255,255,.55);border-right:1px solid rgba(255,255,255,.55);background:rgba(255,255,255,.07);pointer-events:none}
+.tl-head{position:absolute;left:var(--at);top:-3px;bottom:-3px;width:1.5px;margin-left:-.75px;background:var(--fire);pointer-events:none}
+.tl-head::after{content:"";position:absolute;left:-3.5px;top:-2px;width:8.5px;height:8.5px;border-radius:50%;background:var(--fire)}
+.slide.is-in .fl.is-open .tl-clip{animation:tlclip .5s var(--ease) both;animation-delay:calc(.3s + var(--i,0) * 6ms)}
+@keyframes tlclip{from{opacity:0;transform:scaleX(.2)}}
+.tl-tip{position:absolute;z-index:4;max-width:300px;padding:7px 10px;border-radius:7px;background:#fff;color:var(--ink);box-shadow:0 0 0 1px rgba(0,0,0,.1),0 12px 28px -10px rgba(0,0,0,.5);transform:translate(-50%,-100%);opacity:0;pointer-events:none;transition:opacity .15s ease}
+.tl-tip.is-on{opacity:1}
+.tl-tip b{display:block;font:600 12px/1.35 var(--font)}
+.tl-tip span{display:block;margin-top:2px;font:400 11.5px/1.35 var(--font);color:var(--mut)}
+/* open: the picture makes room, the ten parts give way to the tracks */
+.fl.is-open .fl-screen{height:300px}
+.fl.is-open .fl-bar,.fl.is-open .fl-meta,.fl.is-open .fl-parts{opacity:0;visibility:hidden;transition:opacity .25s ease,visibility 0s .25s}
+.fl.is-open .fl-fold{top:310px}
+.fl.is-open .fl-fold svg{transform:rotate(180deg)}
+.fl.is-open .tl{opacity:1;visibility:visible;transform:none;transition:opacity .45s ease .3s,transform .7s var(--ease) .3s,visibility 0s}
 
 /* ---------- Views: a slide can hold two panels and a switch between them ---------- */
 .vt-row{position:absolute;left:540px;top:29px;display:flex;align-items:center;gap:4px}
@@ -490,7 +540,11 @@ button,input{font:inherit;color:inherit;letter-spacing:inherit}
   .sw-col > :nth-child(n+3),.sw-fade{display:none!important}
   .pts li{opacity:1!important}
   .pts li i{background:var(--ink)!important}
-  .fl-screen video,.fl-state{display:none!important}
+  .fl-screen video,.fl-play,.tl-tip{display:none!important}
+  .fl .fl-screen{height:300px}
+  .fl .fl-bar,.fl .fl-meta,.fl .fl-parts{display:none!important}
+  .fl .fl-fold{top:310px}
+  .fl .tl{opacity:1!important;visibility:visible!important;transform:none!important}
   .slide[data-views="compare"] [data-view-panel="compare"]{display:block!important}
   .slide[data-views="compare"] [data-view-panel]:not([data-view-panel="compare"]){display:none!important}
   .ba-stage{--cut:50%!important}
@@ -739,7 +793,11 @@ function startDeck(html) {
     $$('[data-greet]', s).forEach(e => { const g = makeGreet(e); s._shown.push(g.start); s._hidden.push(g.stop); });
     if ($('[data-lens-toggle]', s)) { s._lens = makeLens(s); s._hidden.push(() => s._lens.set(false)); }
     $$('[data-wall] .sw-col', s).forEach(col => [...col.children].forEach(c => { const d = c.cloneNode(true); d.setAttribute('aria-hidden', 'true'); d.dataset.export = 'skip'; $$('img', d).forEach(i => { i.alt = ''; }); col.append(d); }));   // each column twice, so the loop has no seam
-    $$('[data-film]', s).forEach(f => { const film = makeFilm(f); s._shown.push(film.start); s._hidden.push(film.stop); });
+    $$('[data-film]', s).forEach(f => {             // one step on this slide: open the edit under the film
+      const film = makeFilm(f), base = s._steps.length; s._film = film; s._steps.push([]);
+      s._hooks.push(k => film.open(k > base)); s._shown.push(film.ready); s._hidden.push(film.stop);
+      $('.fl-fold', f).addEventListener('click', e => { setSteps(s, s._at > base ? base : base + 1); ui(); if (e.detail > 0) stage.focus({ preventScroll: true }); });
+    });
     $$('[data-lights]', s).forEach(r => {
       const items = $$('[data-pt]', r), n = Math.max(-1, ...items.map(e => +e.dataset.pt)) + 1, base = s._steps.length; let stepHot = null;
       const light = k => { r.classList.toggle('has-hot', k != null); items.forEach(e => e.classList.toggle('is-hot', +e.dataset.pt === k)); };
@@ -863,6 +921,7 @@ document.addEventListener('keydown', e => {
     case 'End': show(deck.slides.length - 1, true); break;
     case 'f': case 'F': toggleFull(); break;
     case 'z': case 'Z': { const lens = deck.slides[deck.i]._lens; if (!lens) return; lens.toggle(); break; }
+    case 'p': case 'P': { const film = deck.slides[deck.i]._film; if (!film) return; film.toggle(); break; }
     default: return;
   }
   e.preventDefault();
@@ -873,7 +932,7 @@ viewport.addEventListener('pointerup', e => {
   if (!down) return; const dx = e.clientX - down.x, dy = e.clientY - down.y; down = null;
   if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) { swiped = true; setTimeout(() => { swiped = false; }, 350); dx < 0 ? next() : prev(); }
 });
-stage.addEventListener('click', e => { if (swiped) { swiped = false; return; } if (e.target.closest('a,button,[data-reader],[data-compare],.fl-screen')) return; next(); });
+stage.addEventListener('click', e => { if (swiped) { swiped = false; return; } if (e.target.closest('a,button,[data-reader],[data-compare],[data-film]')) return; next(); });
 $('#bar').addEventListener('click', e => { if (e.detail > 0) stage.focus({ preventScroll: true }); });
 $('#b-prev').addEventListener('click', prev);
 $('#b-next').addEventListener('click', next);
@@ -901,8 +960,8 @@ function staticCopy(s) {
   $$('video', c).forEach(v => v.remove());
   $$('.lens', c).forEach(e => e.remove()); c.classList.remove('is-lens'); $$('[data-lens-toggle]', c).forEach(b => b.classList.remove('is-on'));
   $$('[data-greet]', c).forEach(e => { e.textContent = e.dataset.greet.split('|')[0]; e.classList.remove('is-out', 'is-pre'); });
-  $$('[data-film]', c).forEach(filmPaint);
-  $$('.fl-screen', c).forEach(e => e.classList.remove('is-playing', 'is-paused'));
+  $$('[data-film]', c).forEach(f => { f.classList.add('is-open'); filmPaint(f); });
+  $$('.fl-screen', c).forEach(e => e.classList.remove('is-playing', 'is-live')); $$('.tl-tip', c).forEach(e => e.remove());
   $$('[data-lights]', c).forEach(e => e.classList.remove('has-hot'));
   $$('[data-reader]', c).forEach(r => readerSet(r, +(r.dataset.static || 0)));
   if (c.dataset.views) $$('[data-view-panel]', c).forEach(pn => { pn.hidden = pn.dataset.viewPanel !== c.dataset.views; });
@@ -995,34 +1054,61 @@ function makeGreet(e) {
 }
 
 /* ================= Film excerpt =================
-   A short muted clip on a loop. data-from = the second of the whole film the clip starts at, data-total = the
-   film's length, data-parts = the second each part starts at. The marker under the picture follows the clip
-   along the whole film, and the part it is in lights up. Click the picture to pause or play. */
+   A short clip that plays, with its sound, when the picture is clicked (or P is pressed); it starts paused on a
+   still. data-from = the second of the whole film the clip starts at, data-still = the second the still is from,
+   data-total = the film's length, data-parts = the second each part starts at. A marker follows the picture along
+   the whole film, in the ten-part bar and in the edit below it, and the part it is in lights up.
+   The edit (.tl, built by tools/build-film-edit.mjs) opens as the slide's one step, or from the bar under the film;
+   pointing at a clip, a marker or a track names it, and a click inside the excerpt's window moves the picture there. */
 const mmss = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
 function filmPaint(root, t) {
-  const from = +root.dataset.from, total = +root.dataset.total, starts = root.dataset.parts.split(',').map(Number), at = from + (t || 0);
+  const from = +root.dataset.from, total = +root.dataset.total, starts = root.dataset.parts.split(',').map(Number);
+  const at = t == null ? +(root.dataset.still || from) : from + t;
   let now = 0; starts.forEach((st, k) => { if (at >= st) now = k; });
-  const head = $('.fl-head', root), time = $('.fl-time', root);
-  if (head) head.style.left = (at / total) * 100 + '%';
-  if (time) time.textContent = `${mmss(at)} / ${mmss(total)}`;
+  root.style.setProperty('--at', (at / total) * 100 + '%');
+  $$('.fl-time', root).forEach(e => { e.textContent = `${mmss(at)} / ${mmss(total)}`; });
+  $$('.fl-now', root).forEach(e => { e.textContent = mmss(at); });
   $$('[data-part]', root).forEach(e => e.classList.toggle('is-now', +e.dataset.part === now));
 }
 function makeFilm(root) {
-  const v = $('video', root), scr = $('.fl-screen', root), total = +root.dataset.total, starts = root.dataset.parts.split(',').map(Number);
-  const bar = $('.fl-bar', root); let raf = 0, on = false;
+  const v = $('video', root), scr = $('.fl-screen', root), from = +root.dataset.from, total = +root.dataset.total, starts = root.dataset.parts.split(',').map(Number);
+  const bar = $('.fl-bar', root), fold = $('.fl-fold', root), tl = $('.tl', root); let raf = 0, live = false, loaded = false;
   starts.forEach((st, k) => {                                 // the ten parts, to scale
     const end = k + 1 < starts.length ? starts[k + 1] : total, seg = el('i', 'fl-seg');
     seg.dataset.part = k; seg.style.left = `calc(${(st / total) * 100}% + 1.5px)`; seg.style.width = `calc(${((end - st) / total) * 100}% - 3px)`;
     bar.prepend(seg);
   });
-  const loop = () => { filmPaint(root, v.currentTime || 0); if (on) raf = requestAnimationFrame(loop); };
-  v.addEventListener('playing', () => { scr.classList.add('is-playing'); scr.classList.remove('is-paused'); });
-  v.addEventListener('pause', () => { if (on) scr.classList.add('is-paused'); });
-  scr.addEventListener('click', () => { if (v.paused) v.play().catch(() => {}); else v.pause(); stage.focus({ preventScroll: true }); });
-  filmPaint(root, 0);
+  const win = `left:${(from / total) * 100}%;width:${(+(root.dataset.length || 14) / total) * 100}%`;
+  $$('.fl-win,.tl-win', root).forEach(e => { e.style.cssText = win; });
+  $$('.tl-clip', root).forEach((c, k) => c.style.setProperty('--i', k));
+  const loop = () => { filmPaint(root, v.currentTime || 0); if (!v.paused && !v.ended) raf = requestAnimationFrame(loop); };
+  const idle = () => { live = false; cancelAnimationFrame(raf); v.pause(); scr.classList.remove('is-live', 'is-playing'); filmPaint(root); };
+  const play = () => { if (!live || v.ended) { try { v.currentTime = 0; } catch {} } live = true; scr.classList.add('is-live'); v.play().catch(() => {}); };
+  const toggle = () => { if (v.paused || v.ended) play(); else v.pause(); };
+  v.addEventListener('playing', () => { scr.classList.add('is-playing'); cancelAnimationFrame(raf); raf = requestAnimationFrame(loop); });
+  v.addEventListener('pause', () => scr.classList.remove('is-playing'));
+  v.addEventListener('ended', idle);
+  scr.addEventListener('click', () => { toggle(); stage.focus({ preventScroll: true }); });
+  if (tl) {
+    const tip = el('div', 'tl-tip'), body = $('.tl-body', tl); tip.dataset.export = 'skip'; tip.setAttribute('aria-hidden', 'true'); root.append(tip);
+    tl.addEventListener('pointermove', e => {
+      const c = e.target.closest('[data-t]'); if (!c) { tip.classList.remove('is-on'); return; }
+      const rr = root.getBoundingClientRect(), k = rr.width / root.offsetWidth || 1, x = (e.clientX - rr.left) / k, y = (e.clientY - rr.top) / k;
+      tip.textContent = ''; tip.append(el('b', '', c.dataset.t)); if (c.dataset.k) tip.append(el('span', '', c.dataset.k));
+      tip.style.left = Math.max(150, Math.min(root.offsetWidth - 150, x)) + 'px'; tip.style.top = y - 12 + 'px'; tip.classList.add('is-on');
+    });
+    tl.addEventListener('pointerleave', () => tip.classList.remove('is-on'));
+    body.addEventListener('click', e => {                     // inside the excerpt's window: move the picture there
+      const b = body.getBoundingClientRect(), t = ((e.clientX - b.left) / b.width) * total - from, len = v.duration || +(root.dataset.length || 14);
+      if (t < 0 || t > len) return;
+      live = true; scr.classList.add('is-live'); try { v.currentTime = t; } catch {} filmPaint(root, t);
+    });
+  }
+  filmPaint(root);
   return {
-    start() { on = true; scr.classList.remove('is-paused'); try { v.currentTime = 0; } catch {} v.play().catch(() => {}); cancelAnimationFrame(raf); raf = requestAnimationFrame(loop); },
-    stop() { on = false; cancelAnimationFrame(raf); v.pause(); scr.classList.remove('is-playing', 'is-paused'); filmPaint(root, 0); }
+    toggle, stop: idle,
+    ready() { if (!loaded) { loaded = true; v.preload = 'auto'; try { v.load(); } catch {} } },      // fetch the clip once the slide is up, so a click plays at once
+    open(o) { root.classList.toggle('is-open', !!o); fold.setAttribute('aria-expanded', !!o); }
   };
 }
 

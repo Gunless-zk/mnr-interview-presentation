@@ -9,7 +9,9 @@
   - <em> inside a heading is its second, grey part (two-tone headings).
   - class="step" = appears on the next click (same data-step number = together).
   - Images: src="@img/name.jpg" is inlined from src/img/ at build time.
-  - A line "@partial/name.svg" is replaced by that file from src/partials/ (generated drawings).
+  - A line "@partial/name.svg" (or .html) is replaced by that file from src/partials/ (generated drawings).
+  - Tools used: <span class="tool"><span class="tool-g" data-logo="name"><svg>…</svg></span><span>Name</span></span>. The svg is a plain
+    stand-in; if src/img/tools/name.svg (or .png, .webp, .jpg) exists, the build puts that file there instead.
   - Always wrap text in its own element (p, h2, h3, li, span). Do not mix loose text with block elements.
   - Speaker notes: <aside class="notes">…</aside>. Not shown on screen; exported to the PowerPoint notes pane.
 -->
@@ -184,10 +186,10 @@
     <p class="kick a-fade" style="--d:350ms">Product 1 of 3 · Print and PDF</p>
     <h2 class="pd-title" data-split style="--d:400ms">Point-of-sale catalogue<br><em>30 materials, 22 pages</em></h2>
     <dl class="kvs">
-      <div class="a-rise" style="--d:700ms"><dt>Product</dt><dd>The 2026 catalogue of free materials for partners. Each section opens on one piece at full size, lists every item with its number and size, marks what is in stock, and ends on a table to order from.</dd></div>
-      <div class="a-rise" style="--d:780ms"><dt>Audience</dt><dd>Ontario Wood partner businesses: companies that make or sell Ontario wood products.</dd></div>
+      <div class="a-rise" style="--d:700ms"><dt>Product</dt><dd>The 2026 catalogue of free materials for partners. Each section lists every item with its size, marks what is in stock, and ends on a table to order from.</dd></div>
+      <div class="a-rise" style="--d:780ms"><dt>Audience</dt><dd>Ontario Wood partners: businesses that make or sell Ontario wood products.</dd></div>
       <div class="a-rise" style="--d:860ms"><dt>Demographics</dt><dd>463 partners in 239 towns, across six kinds of product.</dd></div>
-      <div class="a-rise" style="--d:940ms"><dt>Technology</dt><dd><p class="todo-line"><span class="todo">To confirm</span><span>design software used</span></p></dd></div>
+      <div class="a-rise" style="--d:940ms"><dt>Technology</dt><dd><div class="tools" style="--d:1000ms"><span class="tool" style="--k:0"><span class="tool-g" data-logo="figma"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 18.5c1.6-10 12.4-10 14 0"/><rect x="3.4" y="16.9" width="3.2" height="3.2" rx=".6"/><rect x="17.4" y="16.9" width="3.2" height="3.2" rx=".6"/><path d="M7 8h10"/><circle cx="12" cy="8" r="1.7"/></svg></span><span>Figma</span></span><span class="tool" style="--k:1"><span class="tool-g" data-logo="canva"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="3.7"/><rect x="13.4" y="4.3" width="7.2" height="7.2" rx="1.2"/><path d="M12 13.6l5.2 6.9H6.8z"/></svg></span><span>Canva</span></span><span class="tool" style="--k:2"><span class="tool-g" data-logo="blender"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.2l7.8 4.4v8.8L12 20.8l-7.8-4.4V7.6z"/><path d="M12 12l7.8-4.4M12 12v8.8M12 12L4.2 7.6"/></svg></span><span>Blender</span></span><span class="tool" style="--k:3"><span class="tool-g" data-logo="lightroom"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h8M18 7h2M4 12h2M12 12h8M4 17h10M20 17h0"/><circle cx="15" cy="7" r="2.1"/><circle cx="9" cy="12" r="2.1"/><circle cx="17" cy="17" r="2.1"/></svg></span><span>Adobe Lightroom</span></span><span class="tool" style="--k:4"><span class="tool-g" data-logo="copilot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4l1.9 5.1L18 11l-5.1 1.9L11 18l-1.9-5.1L4 11l5.1-1.9z"/><path d="M18.5 15.5v4M16.5 17.5h4"/></svg></span><span>Microsoft Copilot</span></span></div></dd></div>
       <div class="a-rise" style="--d:1020ms"><dt>Distribution</dt><dd><p>Ordered with one form; items in stock arrive within 15 business days.</p><p class="todo-line"><span class="todo">To confirm</span><span>how it reaches partners</span></p></dd></div>
     </dl>
   </div>
@@ -287,31 +289,36 @@
   <aside class="notes">Most people meet Ontario Wood in a feed, so the design problem is translation: the source is technical forestry information and the reader is scrolling on a phone. More than 100 graphics and 15 videos so far. Right arrow lights the three rules of the pattern: plain words first; the words on the picture repeated in the caption, so a screen reader gets them too; and a link that says where it goes. Every post passes review, an accessibility check and approval before it is published.</aside>
 </section>
 
-<!-- 7. Ontario Wood: brand guidelines film. A 14-second excerpt (0:52 to 1:06 of the two-minute film) plays muted on a loop;
-     the marker under it shows where the excerpt sits in the film's ten parts. Click the picture to pause.
-     Exports show the still. The clip is public/media/brand-film-loop.mp4 (not encrypted with the slides). -->
+<!-- 7. Ontario Wood: brand guidelines film. A 14-second excerpt (0:52 to 1:06 of the two-minute film), with its sound.
+     It starts paused on a still; click the picture (or press P) to play or pause. The marker under it shows where the
+     picture is in the film's ten parts. Right arrow, or the bar under the film, opens the edit: the DaVinci Resolve
+     project's 13 video tracks, 88 clips, 23 markers and music, with the same marker running through them
+     (generated: node tools/build-film-edit.mjs <portfolio repo> writes src/partials/film-edit.html).
+     Exports show the still above the edit. The clip is public/media/brand-film-excerpt.mp4 (not encrypted with the slides). -->
 <section class="slide pd" data-section="Ontario Wood" data-stop="1" data-label="Brand guidelines film">
   <div class="pd-l">
     <p class="kick a-fade" style="--d:350ms">Product 3 of 3 · Video</p>
     <h2 class="pd-title" data-split style="--d:400ms">Brand guidelines film<br><em>two minutes, ten parts</em></h2>
     <dl class="kvs">
       <div class="a-rise" style="--d:700ms"><dt>Product</dt><dd>The Ontario Wood brand guidelines as a two-minute film in ten parts. Guidelines get opened for one rule at a time, so each rule can be found and watched in seconds.</dd></div>
-      <div class="a-rise" style="--d:780ms"><dt>Audience</dt><dd><p class="todo-line"><span class="todo">To confirm</span><span>partners, ministry colleagues, or both</span></p></dd></div>
-      <div class="a-rise" style="--d:860ms"><dt>Demographics</dt><dd><p class="todo-line"><span class="todo">To confirm</span><span>who uses the guidelines, and how many</span></p></dd></div>
-      <div class="a-rise" style="--d:940ms"><dt>Technology</dt><dd><p>Edited in DaVinci Resolve: 13 video tracks and 88 clips.</p><p class="todo-line"><span class="todo">To confirm</span><span>3D and motion software</span></p></dd></div>
+      <div class="a-rise" style="--d:780ms"><dt>Audience</dt><dd><p class="todo-line"><span class="todo">To confirm</span><span>partners, colleagues, or both</span></p></dd></div>
+      <div class="a-rise" style="--d:860ms"><dt>Demographics</dt><dd><p class="todo-line"><span class="todo">To confirm</span><span>who uses it, and how many</span></p></dd></div>
+      <div class="a-rise" style="--d:940ms"><dt>Technology</dt><dd><div class="tools" style="--d:1000ms"><span class="tool" style="--k:0"><span class="tool-g" data-logo="resolve"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="2"/><path d="M8 5v14M16 5v14M3.5 9.7H8M3.5 14.3H8M16 9.7h4.5M16 14.3h4.5"/></svg></span><span>DaVinci Resolve</span></span><span class="tool" style="--k:1"><span class="tool-g" data-logo="blender"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.2l7.8 4.4v8.8L12 20.8l-7.8-4.4V7.6z"/><path d="M12 12l7.8-4.4M12 12v8.8M12 12L4.2 7.6"/></svg></span><span>Blender</span></span><span class="tool" style="--k:2"><span class="tool-g" data-logo="html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 7.5L4 12l4.5 4.5M15.5 7.5L20 12l-4.5 4.5M13.3 5.5l-2.6 13"/></svg></span><span>HTML and CSS</span></span></div><p style="margin-top:5px">3D leaves rendered in Blender, 2D scenes filmed from HTML, edited on 13 video tracks.</p></dd></div>
       <div class="a-rise" style="--d:1020ms"><dt>Distribution</dt><dd><p class="todo-line"><span class="todo">To confirm</span><span>where it is published</span></p></dd></div>
     </dl>
   </div>
 
-  <div class="fl" data-film data-from="52" data-total="120" data-parts="0,37.5,43.6,52.7,61.6,65.5,74.2,81.9,90.1,112">
-    <div class="fl-screen a-rise" style="--d:500ms" role="button" aria-label="Brand film excerpt. Click to pause or play.">
-      <img src="@img/film-poster.jpg" alt="A frame from the Ontario Wood brand guidelines film.">
-      <video src="media/brand-film-loop.mp4" muted loop playsinline preload="none" data-export="skip" aria-hidden="true"></video>
-      <span class="fl-badge">Excerpt · 0:52 to 1:06 · no sound</span>
-      <span class="fl-state" data-export="skip">Paused</span>
+  <div class="fl" data-film data-from="52" data-length="14" data-still="60" data-total="120" data-parts="0,37.5,43.6,52.7,61.6,65.5,74.2,81.9,90.1,112">
+    <div class="fl-screen a-rise" style="--d:500ms" role="button" aria-label="Brand film excerpt, 14 seconds, with sound. Click to play or pause.">
+      <div class="fl-pic">
+        <img src="@img/film-still.jpg" alt="A frame from the film’s Community part: “400+ Ontario Wood partners” beside a map of Ontario made of leaves, with Sault Ste. Marie, Sudbury, Peterborough, Ottawa and Toronto marked.">
+        <video src="media/brand-film-excerpt.mp4" playsinline preload="none" data-export="skip" aria-hidden="true"></video>
+        <span class="fl-play" data-export="skip" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5z"/></svg></span>
+      </div>
+      <span class="fl-badge">Excerpt · 0:52 to 1:06 · with sound</span>
     </div>
-    <div class="fl-bar a-fade" style="--d:900ms" aria-hidden="true"><i class="fl-win" style="left:43.333%;width:11.667%"></i><i class="fl-head" style="left:43.333%"></i></div>
-    <p class="fl-meta a-fade" style="--d:950ms"><span>The film’s ten parts, to scale. The marker follows the excerpt.</span><span class="fl-time">0:52 / 2:00</span></p>
+    <div class="fl-bar a-fade" style="--d:900ms" aria-hidden="true"><i class="fl-win"></i><i class="fl-head"></i></div>
+    <p class="fl-meta a-fade" style="--d:950ms"><span>The film’s ten parts, to scale. The marker shows where the picture is.</span><span class="fl-time">1:00 / 2:00</span></p>
     <ol class="fl-parts a-rise" data-list="none" style="--d:1050ms">
       <li data-part="0"><b>01</b><span>Logo</span></li>
       <li data-part="1"><b>02</b><span>Colour</span></li>
@@ -324,6 +331,8 @@
       <li data-part="8"><b>09</b><span>Applications</span></li>
       <li data-part="9"><b>10</b><span>Questions</span></li>
     </ol>
+    <button type="button" class="fl-fold a-rise" style="--d:1150ms" aria-expanded="false"><svg width="16" height="16" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 7l4.5 4.5L13.5 7"/></svg><span>The edit, in DaVinci Resolve</span><span class="fl-fold-m">13 video tracks · 88 clips · 23 markers</span></button>
+    @partial/film-edit.html
   </div>
-  <aside class="notes">The brand guidelines are a document people open for one rule at a time, so I turned them into a two-minute film in ten parts, in the order of the guidelines. What plays here is a 14-second excerpt with no sound: the end of Typography, Community, Vision and the start of the Brand pyramid. I edited it in DaVinci Resolve. Click the picture to pause it.</aside>
+  <aside class="notes">The brand guidelines are a document people open for one rule at a time, so I turned them into a two-minute film in ten parts, in the order of the guidelines. The picture is paused: click it, or press P, to play a 14-second excerpt with sound: the Community part, where more than 400 partners appear on a map of Ontario made of leaves, then Vision. Right arrow opens the edit as it stands in DaVinci Resolve: 13 video tracks, 88 clips and 23 markers, with the music underneath. The 3D leaves were rendered in Blender, and the 2D scenes were filmed from HTML. Point at a clip to read its name.</aside>
 </section>

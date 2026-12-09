@@ -2,7 +2,7 @@
 // The slide content is encrypted (AES-256-GCM, key derived with PBKDF2-SHA256 from the unlock value in
 // deck.config.json), so the published page holds no readable slide text until the right date and time are picked.
 // Usage: node build.mjs      (Node 18+, no dependencies)
-import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { pbkdf2Sync, randomBytes, createCipheriv } from 'node:crypto';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -19,7 +19,13 @@ const mime = { jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'i
 // A line "@partial/name.svg" is replaced by that file from src/partials/ (generated drawings that would drown the slide text).
 const slides = read('src/slides.html').replace(/<!--[\s\S]*?-->/g, '').trim()
   .replace(/@partial\/([\w.-]+)/g, (m, name) => read(join('src/partials', name)).trim())
-  .replace(/@img\/([\w.-]+)/g, (m, name) => `data:${mime[name.split('.').pop().toLowerCase()]};base64,${readFileSync(join(root, 'src/img', name)).toString('base64')}`);
+  // Tool marks: <span class="tool-g" data-logo="name"><svg>stand-in</svg></span>. A file src/img/tools/name.(svg|png|webp|jpg),
+  // supplied by the deck's owner, takes the stand-in's place.
+  .replace(/(<span class="tool-g" data-logo="([\w-]+)">)[\s\S]*?<\/svg>(<\/span>)/g, (m, open, name, close) => {
+    const ext = ['svg', 'png', 'webp', 'jpg'].find(x => existsSync(join(root, 'src/img/tools', `${name}.${x}`)));
+    return ext ? `${open}<img src="@img/tools/${name}.${ext}" alt="">${close}` : m;
+  })
+  .replace(/@img\/([\w./-]+)/g, (m, name) => `data:${mime[name.split('.').pop().toLowerCase()]};base64,${readFileSync(join(root, 'src/img', name)).toString('base64')}`);
 const count = (slides.match(/<section\b[^>]*class="[^"]*\bslide\b/g) || []).length;
 
 const salt = randomBytes(16), iv = randomBytes(12);
