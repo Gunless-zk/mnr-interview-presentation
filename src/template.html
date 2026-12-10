@@ -395,13 +395,26 @@ button.io-tile:hover .io-th img{transform:scale(1.045)}
 .vf .io-n{margin-top:0}
 .vf h3{margin-top:2px;font:var(--dw) 23px/1.15 var(--display);letter-spacing:-.035em}
 .vf .io-s{margin-top:5px}
-.vf .io-g{color:#B4B4AF;transition:color .4s ease,border-color .4s ease,background .4s ease}       /* a stop not reached yet is quiet; the words stay readable */
-.vf h3{color:var(--mut);transition:color .4s ease}
-.vf li.is-on .io-g,.vf li.is-done .io-g{color:var(--ink)}
-.vf li.is-on .io-g{border-color:var(--ink)}
-.vf li.is-on h3,.vf li.is-done h3{color:var(--ink)}
+.vf-fill{position:absolute;left:21.5px;top:22px;display:block;width:2px;height:calc(var(--at,0) * 92px);background:var(--ink);transition:height .7s var(--ease)}       /* the line is inked as far as the current stop */
+.vf-hi{position:absolute;left:-14px;right:-6px;top:-13px;display:block;height:96px;border-radius:12px;background:var(--card);box-shadow:0 0 0 1px var(--line),0 20px 36px -22px rgba(0,0,0,.4);transform:translateY(calc(var(--at,0) * 92px));transition:transform .7s var(--ease)}       /* a card that slides to the current stop */
+.vf .io-g{color:#B4B4AF;transition:color .4s ease,border-color .4s ease,background .4s ease,transform .6s var(--ease)}
+.vf h3{color:#A3A39E;transition:color .4s ease}
+.vf .io-s{color:#A3A39E;transition:color .4s ease}
+.vf .io-n{transition:color .4s ease}
+.vf li.is-done .io-g{border-color:var(--ink);color:var(--ink)}
+.vf li.is-done h3{color:var(--ink-2)}
+.vf li.is-done .io-s{color:var(--mut)}
+.vf li.is-on .io-g{border-color:var(--ink);background:var(--ink);color:#fff;transform:scale(1.14)}       /* the current stop: filled, a little larger, on the card */
+.vf li.is-on h3{color:var(--ink)}
+.vf li.is-on .io-s{color:var(--ink-2)}
+.vf li.is-on .io-n{color:var(--fire-2)}
 .vf .io-g--go{border-color:var(--line);background:var(--paper)}
 .vf li.is-on .io-g--go{border-color:var(--fire);background:var(--fire);color:#fff}
+.static .vf-hi,.static .vf-fill{display:none}
+.static .vf li h3{color:var(--ink)}
+.static .vf li .io-s{color:var(--ink-2)}
+.static .vf li .io-g{transform:none}
+.static .vf li.is-done .io-g{background:var(--paper)}
 .kvis{position:absolute;left:596px;top:96px;width:628px;height:554px;z-index:3;display:block;padding:0;border:0;border-radius:10px;overflow:hidden;background:var(--dark);color:#fff;font:inherit;text-align:left;cursor:zoom-in;box-shadow:0 30px 60px -34px rgba(0,0,0,.45);transition:left .9s var(--ease-io),width .9s var(--ease-io)}       /* a button does not stretch between left and right: the size is given */
 .kvis.is-wide{left:56px;width:1168px;cursor:zoom-out}       /* the whole graphic, over the left column */
 .kvis:focus-visible{outline:2px solid var(--fire);outline-offset:3px}
@@ -410,7 +423,11 @@ button.io-tile:hover .io-th img{transform:scale(1.045)}
 .kv-pic img.is-on{clip-path:inset(0 0 0 0)}       /* each step's picture wipes in over the one before */
 .kv-pic img[data-stage="1"]{z-index:2}.kv-pic img[data-stage="2"]{z-index:3}.kv-pic img[data-stage="3"]{z-index:4}       /* the picture keeps its size; the frame around it opens */
 .kv-tag,.kv-hint{position:absolute;z-index:5;bottom:14px;padding:6px 10px;border-radius:999px;background:rgba(12,12,12,.84);font:500 12.5px/1 var(--font);white-space:nowrap}
-.kv-tag{left:14px}
+.kv-tag{left:14px;padding:9px 14px;font:600 14.5px/1 var(--font);letter-spacing:-.01em}
+.kv-tag.is-pop{animation:kvpop .7s var(--ease) both}       /* the name of the step, each time it changes */
+@keyframes kvpop{from{opacity:0;transform:translateY(14px) scale(.86)}}
+.kv-edge{position:absolute;top:0;bottom:0;left:0;z-index:5;display:block;width:3px;margin-left:-1.5px;background:var(--fire);box-shadow:0 0 22px 4px rgba(242,73,29,.6);opacity:0;pointer-events:none}       /* the line a step's picture comes in behind */
+.static .kv-tag{padding:6px 10px;font:500 12.5px/1 var(--font);animation:none}
 .kv-hint{right:14px;color:var(--on-dark);transition:opacity .3s ease}
 .kvis.is-wide .kv-hint{opacity:0}
 .static .kv-pic img{left:0;width:100%;height:100%;object-fit:cover;clip-path:none}
@@ -842,6 +859,10 @@ button.io-tile:hover .io-th img{transform:scale(1.045)}
   .kvis{left:596px!important;width:628px!important}
   .kv-pic img{clip-path:none!important}
   .vf h3,.vf .io-g:not(.io-g--go){color:var(--ink)!important}
+  .vf .io-s{color:var(--ink-2)!important}
+  .vf-hi,.vf-fill,.kv-edge{display:none!important}
+  .vf .io-g{transform:none!important}
+  .vf li .io-g:not(.io-g--go){background:var(--paper)!important}
   .pd-l{opacity:1!important}
   .kv-hint{display:none!important}
   .kd-t{color:var(--ink)!important}
@@ -1135,7 +1156,21 @@ function startDeck(html) {
     }));
     $$('[data-keyvis]', s).forEach(k => {           // the steps of the flow, then one more: the frame opens to show the whole graphic
       const layers = $$('.kv-pic img', k).sort((a, b) => a.dataset.stage - b.dataset.stage), stops = $$('.vf li', s), tag = $('.kv-tag', k), n = layers.length, base = s._steps.length; let at = 0, open = false;
-      const paint = () => { layers.forEach((l, i) => l.classList.toggle('is-on', i <= at)); stops.forEach((li, i) => { li.classList.toggle('is-on', i === at); li.classList.toggle('is-done', i < at); }); tag.textContent = layers[at].dataset.tag; k.classList.toggle('is-wide', open); s.classList.toggle('is-kv-wide', open); };
+      const vf = $('.vf', s), edge = $('.kv-edge', k); let shown = -1;
+      const paint = () => {
+        layers.forEach((l, i) => l.classList.toggle('is-on', i <= at)); stops.forEach((li, i) => { li.classList.toggle('is-on', i === at); li.classList.toggle('is-done', i < at); });
+        if (vf) vf.style.setProperty('--at', at);
+        if (at !== shown) {                                   // a new step: its name pops, and a line of light runs ahead of its picture
+          tag.textContent = layers[at].dataset.tag;
+          if (shown >= 0 && s.classList.contains('is-active') && !reduced()) {
+            tag.classList.remove('is-pop'); void tag.offsetWidth; tag.classList.add('is-pop');
+            const a = 'calc(50% - 492.5px)', b = 'calc(50% + 492.5px)', fwd = at > shown;
+            if (edge) { edge.animate([{ left: fwd ? a : b }, { left: fwd ? b : a }], { duration: 900, easing: 'cubic-bezier(.76,0,.24,1)' }); edge.animate([{ opacity: 1 }, { opacity: 1, offset: .9 }, { opacity: 0 }], { duration: 940 }); }
+          }
+          shown = at;
+        }
+        k.classList.toggle('is-wide', open); s.classList.toggle('is-kv-wide', open);
+      };
       for (let i = 0; i < n; i++) s._steps.push([]);
       s._hooks.push(v => { const r = v - base; at = Math.max(0, Math.min(n - 1, r)); open = r >= n; paint(); });
       k.addEventListener('click', e => { open = !open; paint(); if (e.detail > 0) stage.focus({ preventScroll: true }); });
