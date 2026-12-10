@@ -87,10 +87,10 @@ Ontario Wood 这部分的讲法：我设计并开发了 partner portal；portal 
 | 6 | Brand guidelines film（portal 里面，2/2） | 默认暂停在一张剧照上，点画面（或按 P）播放 14 秒带声音的片段；按 → 或点影片下方那一栏，展开 DaVinci Resolve 的剪辑时间线（13 条视频轨、88 个片段、23 个标记），鼠标指到片段上显示名称 |
 | 7 | Social posts in plain language（portal 之外） | 左边：发帖流程（Draft → Review → Accessibility check → Approval → Publish），无障碍检查那一站下面展开 AODA 的六项；右边：帖子墙四列反向滚动，点任意一张会把它拆成三个图层（见下）。这一页没有分步 |
 | 8 | Arknights, in Traditional Chinese（Part 2 的 intro） | 版式和第 3 页相同：一句话介绍鹰角和这份工作；四项工作内容（Listen、Measure、Coordinate、Produce，来自简历）；四张素材图（这里不是链接）。没有分步 |
-| 9 | Arknights assets, wireframe to release | 左边：这部分作品的五行信息表（只在这一页出现）。右边：一张图的四个阶段（Wireframe → Mid-fidelity → High-fidelity → Ready to use），按 → 一步一步从左向右擦入；到第 3 阶段出现四个检查点，到第 4 阶段画面在一组六张成品之间轮换。画面下面四张卡片，点任意一张直接跳到那个阶段 |
+| 9 | One key visual, from sketch to final | 左边：竖着的流程四站（Sketch → Base art → Rough layout → Final），红橙色的点沿线走一遍。右边：成稿 KV 占右半屏（裁成半屏）；按 →（一步）或点图，画框向左展开成整张图，再按一次收回。五行信息表不在这一页了 |
 | 10 | Arknights posts, in the feed | 左边：三类图文贴（Gameplay explainer、Event announcement、Character showcase）。中间：一部手机，里面是五条贴文的 feed。右边：当前这条贴文的大图和图上文字的英文。按 → 走三类（两步），feed 滚到那一类的第一条；点左边的行、右下的小图也可以跳；手机里可以用滚轮或拖动。第一条的六张图自己轮播 |
 
-导出的 PPT 和 PDF 里，这些都是静止的完成画面（标题固定为 Hi,，portal 是首屏的截图，帖子墙是 6 张的网格，影片是剧照加展开的剪辑时间线，第 9 页停在第 3 阶段并带四个检查点，第 10 页是 feed 的最上面两条）。
+导出的 PPT 和 PDF 里，这些都是静止的完成画面（标题固定为 Hi,，portal 是首屏的截图，帖子墙是 6 张的网格，影片是剧照加展开的剪辑时间线，第 9 页是半屏的 KV，第 10 页是 feed 的最上面两条）。
 
 ## 第 4 页的 partner portal
 
@@ -116,7 +116,7 @@ Ontario Wood 这部分的讲法：我设计并开发了 partner portal；portal 
 
 ## 信息表行标题上的小图标
 
-五行信息表（Product、Audience、Demographics、Technology、Distribution）每组作品只出现一次，放在 intro 之后的第一页：Ontario Wood 是第 4 页（partner portal），Arknights 是第 9 页。
+五行信息表（Product、Audience、Demographics、Technology、Distribution）每组作品只出现一次，放在 intro 之后的第一页：Ontario Wood 是第 4 页（partner portal）。Arknights 这一组现在没有五行表（见第 9 页的说明）。
 它后面的两页（第 5、6 页）左栏换成更简单的三样：一句话、三个数字（`.figs`）、用了什么软件（`.made`）。第 7 页左栏是发帖流程（`.fw`）和 AODA 六项检查（`.ac`）。
 
 五个行标题前面各有一个会动的小图标，取自 `Partner-Portal-Icon-Motion.html`。
@@ -156,15 +156,13 @@ Ontario Wood 这部分的讲法：我设计并开发了 partner portal；portal 
 
 `posts.json` 的其余内容（caption、图片描述、标的位置）由 `python3 tools/build-post-data.py <作品集仓库>` 生成，要先跑它，再跑 `build-post-layers.py`。Alt text 用的是作品集里写的图片描述。
 
-## 第 9 页：一张图的四个阶段
+## 第 9 页：一张 KV 的流程
 
-右边的画面（`.sg[data-stages]`）里叠着四层图，每一层从左向右擦入盖住上一层；`makeStages()` 把第 2 到第 4 阶段登记成这一页的三步，所以 → 和 ← 会一步一步走。下面四张卡片的小图是脚本从四层图复制出来的，不用单独准备。
-
-- 图在 `src/img/hg/`：`wire.webp`、`mid.webp`、`set-1.webp` 到 `set-6.webp`（1200×675），来自作品集仓库 `public/assets/work/hypergryph/stages/`。第 3 阶段用 `set-2`，第 4 阶段从 `set-1` 开始每 2 秒换一张。
-- 第 3 阶段的四个检查点（`.sg-pin`）写在 `slides.html` 里，位置用百分比。
-- `data-static="2"` 决定导出的 PPT、PDF 和总览里停在哪个阶段（从 0 数，2 是 High-fidelity）。
-- 第 2 阶段那张图和成品不是同一条公告（它是「調整裝扮輪換頻率」，成品是「終端展示優化」），讲的时候说明它是另一条帖子的例子。
-- 没到的阶段，卡片只把小图调暗，文字不变淡，保证一直读得清。
+- 左边的流程是 `.vf`（竖线、圆形图标、四站），文字在 `slides.html` 里直接改。
+- 右边的图是 `.kvis[data-kv]`，图片 `src/img/hg/kv.webp`（1600×900）。图本身大小不变，展开的是画框；这是这一页唯一的一步。换图只要换这个文件，保持 16:9。
+- 导出的 PPT、PDF 里是半屏的裁切图。
+- 之前这一页的“一张图的四个阶段”（线框、中保真、高保真、成品轮换，`.sg[data-stages]` 和 `makeStages()`）已经从页面上拿掉，样式和脚本还留在模板里，图在 `src/img/hg/wire.webp`、`mid.webp`；六张成品图现在由第 10 页使用。
+- 五行信息表（Product、Audience、Demographics、Technology、Distribution）不在这一页了：同样的内容分散在第 8 页（受众、数字、产出）和第 10 页（发布渠道）。
 
 ## 第 10 页：手机里的贴文
 

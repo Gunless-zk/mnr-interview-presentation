@@ -385,6 +385,32 @@ button.io-tile:hover .io-th img{transform:scale(1.045)}
 .static .fd-post{padding:6px 0 8px}       /* a little tighter, so the second picture ends above the screen's round corners (a PowerPoint picture is not clipped by them) */
 .static .fd-cap{padding:7px 13px 8px}
 
+/* A flow down the left column (four stops on a vertical line) and one large picture on the right half (Arknights key visual) */
+.vf{position:relative;margin-top:34px}
+.vf-line{position:absolute;left:22px;top:22px;display:block;width:1px;height:276px;background:var(--line);transform-origin:50% 0}
+.slide.is-in .vf-line{animation:drawy 1.5s var(--ease-io) both;animation-delay:var(--d,0ms)}
+@keyframes drawy{from{transform:scaleY(0)}}
+.vf-run{position:absolute;left:22px;top:22px;z-index:1;display:block;width:9px;height:9px;margin:-4.5px 0 0 -4.5px;border-radius:50%;background:var(--fire);box-shadow:0 0 0 4px rgba(242,73,29,.18);opacity:0}
+.slide.is-in .vf-run{animation:vfrun 1.8s cubic-bezier(.45,0,.55,1) .75s both}
+@keyframes vfrun{0%{top:22px;opacity:0}7%{opacity:1}93%{opacity:1}100%{top:298px;opacity:0}}
+.vf ol{position:relative}
+.vf li{display:grid;grid-template-columns:44px 1fr;gap:0 20px;height:92px}
+.vf .io-n{margin-top:0}
+.vf h3{margin-top:2px;font:var(--dw) 23px/1.15 var(--display);letter-spacing:-.035em}
+.vf .io-s{margin-top:5px}
+.kvis{position:absolute;left:596px;top:96px;width:628px;height:554px;z-index:3;display:block;padding:0;border:0;border-radius:10px;overflow:hidden;background:var(--dark);color:#fff;font:inherit;text-align:left;cursor:zoom-in;box-shadow:0 30px 60px -34px rgba(0,0,0,.45);transition:left .9s var(--ease-io),width .9s var(--ease-io)}       /* a button does not stretch between left and right: the size is given */
+.kvis.is-wide{left:56px;width:1168px;cursor:zoom-out}       /* the whole graphic, over the left column */
+.kvis:focus-visible{outline:2px solid var(--fire);outline-offset:3px}
+.kv-pic{position:absolute;inset:0;display:block;border-radius:10px}
+.kv-pic img{position:absolute;top:0;left:calc(50% - 492.5px);display:block;width:985px;height:554px;max-width:none}       /* the picture keeps its size; the frame around it opens */
+.kv-tag,.kv-hint{position:absolute;bottom:14px;padding:6px 10px;border-radius:999px;background:rgba(12,12,12,.84);font:500 12.5px/1 var(--font);white-space:nowrap}
+.kv-tag{left:14px}
+.kv-hint{right:14px;color:var(--on-dark);transition:opacity .3s ease}
+.kvis.is-wide .kv-hint{opacity:0}
+.static .kv-pic img{left:0;width:100%;height:100%;object-fit:cover}
+.pd-l{transition:opacity .35s ease}
+.is-kv-wide .pd-l{opacity:0}       /* the left column steps back while the whole graphic is open */
+
 /* One graphic in four stages (Arknights): a frame with the stages laid one over another, each wiped in from the left; under it
    the four stages as cards. Right arrow walks them; a card jumps to its stage. */
 .sg{position:absolute;left:540px;right:56px;top:96px;bottom:70px;display:flex;flex-direction:column;justify-content:space-between}
@@ -806,6 +832,9 @@ button.io-tile:hover .io-th img{transform:scale(1.045)}
   .rd-strip button{opacity:1!important;transform:none!important}
   .vt-row,.lens,.sg-edge,.io-tn svg{display:none!important}
   .fd-feed,.fd-track{transform:none!important}
+  .kvis{left:596px!important;width:628px!important}
+  .pd-l{opacity:1!important}
+  .kv-hint{display:none!important}
   .kd-t{color:var(--ink)!important}
   .sg-layer{display:none;clip-path:none!important}
   .sg-layer.is-still{display:block}
@@ -1095,6 +1124,11 @@ function startDeck(html) {
       const i = deck.slides.findIndex(x => x.dataset.label === b.dataset.go); if (i < 0) return;
       show(i); if (e.detail > 0) stage.focus({ preventScroll: true });
     }));
+    $$('[data-kv]', s).forEach(k => {               // one step: the picture opens to show the whole graphic
+      const base = s._steps.length; s._steps.push([]);
+      s._hooks.push(n => { k.classList.toggle('is-wide', n > base); s.classList.toggle('is-kv-wide', n > base); });
+      k.addEventListener('click', e => { setSteps(s, s._at > base ? base : base + 1); ui(); if (e.detail > 0) stage.focus({ preventScroll: true }); });
+    });
     $$('[data-feed]', s).forEach(r => {             // the kinds of post after the first are steps of the slide
       const fd = makeFeed(r, s), base = s._steps.length; r._fd = fd;
       for (let k = 1; k < fd.n; k++) s._steps.push([]);
@@ -1276,6 +1310,7 @@ function staticCopy(s) {
   $$('.fl-screen', c).forEach(e => e.classList.remove('is-playing', 'is-live')); $$('.tl-tip', c).forEach(e => e.remove());
   $$('[data-lights]', c).forEach(e => e.classList.remove('has-hot'));
   $$('[data-reader]', c).forEach(r => readerSet(r, +(r.dataset.static || 0)));
+  $$('[data-kv]', c).forEach(k => k.classList.remove('is-wide')); c.classList.remove('is-kv-wide');
   $$('[data-feed]', c).forEach(f => { $('.fd-feed', f).style.transform = ''; $$('.fd-track', f).forEach(t => { t.style.transform = ''; }); $$('.fd-post', f).forEach((p, i) => p.classList.toggle('is-cur', i === 0)); $$('.fz', f).forEach((z, i) => z.classList.toggle('is-on', i === 0)); $$('.fz-th', f).forEach((z, i) => z.classList.toggle('is-on', i === 0)); $$('.fz-pic', f).forEach(pic => $$('img', pic).forEach((im, i) => im.classList.toggle('is-on', i === 0))); $$('.fz-c', f).forEach(e => { e.textContent = e.textContent.replace(/\d+ of/, '1 of'); }); });
   $$('.kd-row', c).forEach((r, i) => r.classList.toggle('is-on', i === 0));
   $$('[data-stages]', c).forEach(r => { const k = +(r.dataset.static || 0); r.dataset.at = k; $$('.sg-layer', r).forEach((l, i) => l.classList.toggle('is-still', i === k)); $$('.sg-card', r).forEach((cd, i) => { cd.classList.toggle('is-on', i === k); cd.classList.remove('is-done'); }); });
