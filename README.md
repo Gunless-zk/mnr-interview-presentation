@@ -8,7 +8,7 @@
 |---|---|
 | `public/index.html` | 成品页面，Cloudflare 只托管 `public/` 这个文件夹 |
 | `src/partials/` | 生成的图（目前只有第 4 页的地图），构建时并入幻灯片 |
-| `tools/` | 生成这些图的脚本（第 4 页的地图、第 9 页的示意图、FireRanger 海报） |
+| `tools/` | 生成这些图的脚本（封面的 Blender 循环动画、第 4 页的地图、第 9 页的示意图、FireRanger 海报） |
 | `public/vendor/pptxgen.bundle.js` | 导出 PowerPoint 用的库（点“Download PowerPoint”时才加载） |
 | `src/slides.html` | **幻灯片内容**，改内容只改这个文件，文件开头有写法说明 |
 | `src/template.html` | 页面外壳：密码门、播放引擎、样式、图表、导出 |
@@ -85,7 +85,7 @@ Ontario Wood 这部分的讲法：我设计并开发了 partner portal；portal 
 
 | # | 页面 | 会动的地方 |
 | --- | --- | --- |
-| 1 | Cover | 作品卡片飞入后漂浮 |
+| 1 | Cover | 文字后面是一段 Blender 做的循环动画：等高线画出的山体，山顶一个火橙色标记，线条从山顶往下流，镜头左右缓慢摆动。进入时画面从山顶的标记向外打开。原来的作品卡片拿掉了 |
 | 2 | About me | 标题第一行在 Hi, / Bonjour, / 你好， 之间切换；底部是一条经历线 |
 | 3 | Ontario Wood, and how I work（Part 1 的 intro） | 标题旁边是一句话介绍和职位；左边五行（Take initiative、Research、Propose、Present、Build：序号、名称、一行说明），高度和右边两行两列的作品小图对齐；小图上有名称标签，点任意一张跳到那一页。这一页没有分步 |
 | 4 | The partner portal | 右边的浏览器窗口里是真的在运行的 portal：选语言、滚动、翻 catalogue、搜地图都可以。窗口栏右侧两个按钮：重新开始、放大 / 缩小（也可以按 B） |
@@ -96,9 +96,28 @@ Ontario Wood 这部分的讲法：我设计并开发了 partner portal；portal 
 | 9 | One key visual, from sketch to final | 左边：竖着的流程四站（Sketch → Base art → Rough layout → Final），当前一站在白卡片上。右边：画框里依次是三张设计工具画布的示意图（草图和各团队评论、选底图、嵌字和间距），第四步擦到成稿 KV；第五次按 →（或点图）画框展开成整张 KV |
 | 10 | Arknights posts, in the feed | 左边：三类图文贴（Gameplay explainer、Event announcement、Character showcase）。中间：手机里是 Facebook 页面模块，能滚动、点图放大。右边：手机里当前这条帖子的英文和它的几张图。按 → 走三类（两步），手机滚到那条帖子 |
 | 11 | An event campaign, first post to a full room（Part 3，Frontier Messenger，只有这一页） | 左边：五行（Product、Audience、Demographics、Technology、Distribution，年龄段还标着 To confirm）。右边：三张活动照片和三个结果（约 500 人、200K+ 曝光、400+ 报名和订单，来自简历） |
-| 12 | Thank you | 和封面同一个深色底和路线，三站都走过了；catalogue 封面和 KV 两张卡片飞入 |
+| 12 | Thank you | 深色底、等高线背景和路线，三站都走过了；catalogue 封面和 KV 两张卡片飞入 |
 
 导出的 PPT 和 PDF 里，这些都是静止的完成画面（标题固定为 Hi,，portal 是首屏的截图，帖子墙是 6 张的网格，影片是剧照加展开的剪辑时间线，第 9 页是半屏的 KV，第 10 页是 feed 的最上面两条）。
+
+## 封面的循环动画（Blender）
+
+封面文字后面的山体是用 Blender 做的（2026-12-10，参考的是 Zikang 给的一段 Blender 教程录屏：等高线山体、点阵地面、山顶标记、镜头环绕、景深），颜色跟着演示：深色底 #0C0C0C、纸白色的线、火橙色只用在山顶的标记和最上面刚出现的那几条线。
+
+- 场景由 `tools/cover-loop/make.py` 生成，不依赖任何插件和外部素材：山体是 numpy 噪声算出来的高度场；等高线是材质画的（按高度取小数，线宽按坡度修正，每四条一条粗线）；地面是一片小圆点；地面以下有一份倒置的山体当倒影；山顶是一个始终朝向镜头的加号、一个圆环、一个向外扩散的脉冲环；辉光在合成器里（Glare / Bloom）。
+- 循环 10 秒（24 帧/秒，240 帧），首尾无缝：线条在一个循环里正好往下走 8 个间距（粗线每 4 条一条，所以粗线也对得上），镜头摆动是一个完整的正弦周期（±11°），脉冲环每出现一条粗线跳一次。
+- 渲染用 Cycles（只有自发光，没有反弹），1280 × 720，自适应采样最多 96。在云端两核 CPU 上每帧约 7 秒，全片约 28 分钟；在有显卡的电脑上会快很多。
+
+```
+pip install bpy                                   # Blender 5.x 的 Python 模块；或者用装好的 Blender：blender -b -P tools/cover-loop/make.py -- <参数>
+python3 tools/cover-loop/make.py <输出文件夹> --blend --frames 1-240
+sh tools/cover-loop/encode.sh <输出文件夹>          # 生成 public/media/cover-loop.mp4 和 src/img/cover-loop.webp（第 1 帧）
+node build.mjs
+```
+
+`--blend` 会在输出文件夹里存一份 `cover-loop.blend`，可以直接在 Blender 里打开改（山的形状在脚本里，其他都能在界面里调：材质 Contour lines、相机、`Camera arm` 的摆动、View Layer 上的两个自定义属性 `flow` 和 `pulse`）。`--still 1,61` 只渲几帧看效果，`--where` 打印山顶等位置落在画面的哪里。
+
+幻灯片这边：`.cv-loop` 里先放第 1 帧的图，视频加载好开始播放后盖在上面；离开封面时暂停。左侧和底部有一层渐变压暗，保证标题、姓名和路线清楚。进入时用圆形裁切从山顶标记（928, 196）向外打开。系统开了“减少动态效果”时不播放，只显示第 1 帧；导出的 PPT 和 PDF 里也是第 1 帧。山顶在画面里的位置如果变了，要改 `@keyframes cvopen` 里的坐标。
 
 ## 第 4 页的 partner portal
 
@@ -226,7 +245,7 @@ Technology 一栏的软件标签（Figma、Blender 等）默认配的是示意�
 ## 图片和视频
 
 - 幻灯片里写 `src="@img/文件名.jpg"`，build 时从 `src/img/` 内联进页面并一起加密。
-- `public/media/` 放视频（不加密，单独的文件）。
+- `public/media/` 放视频（不加密，单独的文件）：第 6 页的 brand film 片段，和封面的循环动画 `cover-loop.mp4`。
 
 ## 第三方内容
 

@@ -200,6 +200,16 @@ button,input{font:inherit;color:inherit;letter-spacing:inherit}
 
 /* ---------- Slide 1: cover ---------- */
 .cover{background:var(--dark);color:#fff}
+/* The cover's loop (a Blender render, tools/cover-loop): its first frame as a picture, the clip over it once it plays.
+   A shade on the left and along the bottom keeps the words clear of the floor's dots. On arrival the picture opens
+   outward from the summit's mark. */
+.cv-loop{position:absolute;inset:0;overflow:hidden;background:var(--dark)}
+.cv-loop img,.cv-loop video{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover}
+.cv-loop video{opacity:0;transition:opacity .5s ease}
+.cv-loop.is-playing video{opacity:1}
+.cv-loop::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(12,12,12,.78) 0,rgba(12,12,12,.55) 28%,rgba(12,12,12,0) 50%),linear-gradient(0deg,rgba(12,12,12,.82) 0,rgba(12,12,12,0) 19%)}
+.slide.is-in .cv-loop{animation:cvopen 2.4s var(--ease-io) both .2s}
+@keyframes cvopen{from{clip-path:circle(0px at 928px 196px)}to{clip-path:circle(1100px at 928px 196px)}}
 .slide.is-in .topo{animation:fade 1.6s ease both .3s}
 .slide.is-in .topo g{animation:drift 46s ease-in-out infinite alternate}
 .cv-top{position:absolute;left:56px;right:56px;top:30px;height:28px;font:500 14px/28px var(--font);color:var(--on-dark)}
@@ -929,6 +939,7 @@ button.io-tile:hover .io-th img{transform:scale(1.045)}
   .vf .io-s{color:var(--ink-2)!important}
   .vf-hi,.vf-fill,.kv-edge{display:none!important}
   .gl{display:none!important}.is-gl .io-works{opacity:1!important}
+  .cv-loop video{display:none!important}.cv-loop{clip-path:none!important}
   .pz-zone{opacity:1!important;box-shadow:none!important}.pz-pin{transform:none!important}.pz-row::before{display:none!important}.pz-row .pz-n{color:var(--ink)!important}.pz-sw{box-shadow:none!important}
   .vf .io-g{transform:none!important}
   .vf li .io-g:not(.io-g--go){background:var(--paper)!important}
@@ -1244,6 +1255,12 @@ function startDeck(html) {
       s._hooks.push(v => { const r = v - base; at = Math.max(0, Math.min(n - 1, r)); open = r >= n; paint(); });
       k.addEventListener('click', e => { open = !open; paint(); if (e.detail > 0) stage.focus({ preventScroll: true }); });
       paint();
+    });
+    $$('[data-loop]', s).forEach(r => {               // the cover's loop plays while its slide is shown
+      const v = $('video', r); if (!v) return;
+      v.muted = true; v.addEventListener('playing', () => r.classList.add('is-playing'));
+      s._shown.push(() => { if (!reduced()) v.play().catch(() => {}); });
+      s._hidden.push(() => v.pause());
     });
     $$('[data-gallery]', s).forEach(g => {           // one step: the wall of assets opens; the four tiles fly into its lower row
       const base = s._steps.length, figs = $$('.gl-f', g), ths = $$('.io-works .io-th', s);
