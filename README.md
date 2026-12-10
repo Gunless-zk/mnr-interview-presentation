@@ -109,7 +109,7 @@ Ontario Wood 这部分的讲法：我设计并开发了 partner portal；portal 
 
 ## 两页 intro（第 3、8 页）
 
-两页用同一套版式（`.io-*`）：左栏（`.io-l`）是标题、一句话和五行（`dl.kvs.io-rows`，和 About me 的信息行同一种样式，行首是序号），右边是四张小图两行两列（`.io-works`），左右两边底部对齐。
+两页用同一套版式（`.io-*`）：左栏（`.io-l`）是标题和五行（`dl.kvs.io-rows`，和 About me 的信息行同一种样式，行首是序号）；右边上面是一句话和职位（`.io-side`），下面是四张小图两行两列（`.io-works`）。五行的高度和图片对齐：第一条线在第一排图的上边，最后一条线在第二排图的下边（`.io-rows` 的 `top:161.5px` 是按图片尺寸算出来的，改了图片大小或间距要一起改）。
 
 - 第 3 页的小图是按钮：`data-go="那一页的 data-label"`，点了跳到那一页，页面顺序变了也不用改。四张小图在 `src/img/th-portal.jpg`、`th-cat.jpg`、`th-film.jpg`、`th-social.jpg`（640×360），都是从这套幻灯片已有的图裁出来或拼出来的。
 - 第 8 页的小图是 `src/img/hg-1.jpg` 到 `hg-4.jpg`。
