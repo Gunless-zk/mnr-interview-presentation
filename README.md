@@ -181,7 +181,7 @@ Ontario Wood 这部分的讲法：我设计并开发了 partner portal；portal 
 手机里是 Zikang 做的 Facebook 页面模块（2026-12-10 换上的，原文件是 `arknights-feed-module.html`）。做法和第 4 页的 portal 一样：
 
 - 源文件放在 `src/feed/feed.html`，**不进仓库**（`.gitignore`），build 时加密成 `public/feed.bin`（用同一个解锁值），放映时解密后放进 `<iframe srcdoc>`，宽 390（手机版式），缩放到手机屏幕里。没有源文件时，build 保留已有的 `feed.bin`。
-- 和原文件相比改了三处：宽于 1280 的图缩到 1280 宽的 webp（8.1 MB 变 3.3 MB）；脚本末尾加了一行 `window.__fb={posts,PICS,alts,states}`，让幻灯片读到帖子和图片；页面头像换成 Zikang 给的阿米娅头像（`const avatar`，用在主页头像和每条帖子的头像上，封面上的小字标仍是 `logo`）。换新版本时照这三步处理，再跑 `node build.mjs`。
+- 和原文件相比改了这几处：宽于 1280 的图缩到 1280 宽的 webp（8.1 MB 变 3.3 MB）；脚本末尾加了一行 `window.__fb={posts,PICS,alts,states}`，让幻灯片读到帖子和图片；页面头像换成 Zikang 给的阿米娅头像（`const avatar`，用在主页头像和每条帖子的头像上，封面上的小字标仍是 `logo`）；帖子时间改成 Facebook 英文界面的写法（July 16, 2025 at 2:00 AM），公开图标的提示改成 Public；样式末尾加了一行隐藏滚动条（手机上没有滚动条，Windows 的滚动条还会让全屏看图窄一截）。换新版本时照这些处理，再跑 `node build.mjs`。
 - 右边的英文栏跟着手机走：手机滚到哪条帖子、在手机里点开哪张图，英文栏就显示哪条、哪张。英文写在 `slides.html` 的 `.fb-en` 里，每条帖子一行，顺序和模块里的 `posts` 一致（`data-graphics` 是这条有几张图；`data-img` 是页面还没加载时先用的图）。
 - 左边三行（`data-post` 是帖子的序号：0、2、7）是这一页的三步：按 → 或点行，手机滚到那条帖子（帖子顶端停在手机顶栏下面）。
 - 页面在幻灯片打开后约 3.5 秒就在后台解密、放进手机，之后一直留着，所以到这一页时已经是活的、停在第一条帖子。

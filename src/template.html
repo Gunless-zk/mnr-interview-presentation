@@ -420,11 +420,12 @@ button.io-tile:hover .io-th img{transform:scale(1.045)}
 .kd-row.is-on .kd-n{color:var(--fire-2)}
 .fb{position:absolute;left:540px;right:56px;top:96px;bottom:70px}
 .fb-phone{position:absolute;left:0;top:0;bottom:0;width:286px;padding:9px;border-radius:44px;background:var(--dark);box-shadow:0 34px 60px -34px rgba(0,0,0,.6)}
-.fb-screen{position:relative;height:100%;border-radius:35px;background:#fff;overflow:hidden;isolation:isolate}
-.fb-view{position:absolute;inset:0;overflow:hidden;background:#fff}
+.fb-screen{position:relative;height:100%;border-radius:35px;background:var(--dark);overflow:hidden;isolation:isolate}       /* dark under the page, so the rounded edge shows no light rim when the page goes dark (its photo viewer) */
+.fb-view{position:absolute;inset:0;overflow:hidden}
 .fb-still{position:absolute;inset:0}
+.fb.is-live .fb-still{visibility:hidden;transition:visibility 0s .5s}       /* once the page is in, the picture under it goes, so its white cannot show at the frame's edge */
 .fb-still img{display:block;width:100%;height:auto}
-.fb-frame{position:absolute;left:0;top:0;border:0;transform-origin:0 0;background:#fff;opacity:0;visibility:hidden;transition:opacity .5s ease,visibility 0s .5s}
+.fb-frame{position:absolute;left:0;top:0;border:0;transform-origin:0 0;background:transparent;opacity:0;visibility:hidden;transition:opacity .5s ease,visibility 0s .5s}
 .fb.is-live .fb-frame{opacity:1;visibility:visible;transition:opacity .5s ease,visibility 0s}
 .fb-load{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);padding:6px 12px;border-radius:999px;background:rgba(12,12,12,.8);color:#fff;font:500 12px/1 var(--font);white-space:nowrap;opacity:0;transition:opacity .3s ease;pointer-events:none}
 .fb.is-loading .fb-load,.fb.is-failed .fb-load{opacity:1}
