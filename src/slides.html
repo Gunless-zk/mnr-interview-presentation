@@ -408,7 +408,7 @@
       </ol>
     </div>
   </div>
-  <button type="button" class="kvis a-reveal" data-keyvis style="--d:450ms" aria-label="The finished key visual. Press to see the whole graphic.">
+  <button type="button" class="kvis a-reveal" data-keyvis data-match="kv-phone" style="--d:450ms" aria-label="The finished key visual. Press to see the whole graphic.">
     <span class="kv-pic" data-round><img data-stage="3" data-tag="04 Final · Ending a Grand Overture" data-pic="kv" src="@img/hg/kv.webp" alt="The finished key visual, in Traditional Chinese: a character in a gold crown and a white cloak, both hands on a sword, in warm gold light. Text on it: event preview, side story, Ending a Grand Overture, limited-time event opening soon. The Arknights logo is at the top left."><img data-stage="0" data-tag="01 Sketch · illustration" class="is-on" src="@img/hg/kv-1.webp" alt="Illustration of step 1 in a design tool: the pencil rough of the key visual (version 2) on the canvas, two alternative roughs under it, and comments from the marketing, art and editorial teams in the side panel."><img data-stage="1" data-tag="02 Base art · illustration" src="@img/hg/kv-2.webp" alt="Illustration of step 2 in a design tool: the chosen base art selected at 1920 by 1080, over a row from the asset library with the chosen picture ticked, and a comment from the art team."><img data-stage="2" data-tag="03 Rough layout · illustration" src="@img/hg/kv-3.webp" alt="Illustration of step 3 in a design tool: the event label, Traditional Chinese title, English name and call to action set over the art, the title selected with its spacing measured, and a 200 percent view of the title lock-up."></span>
     <i class="kv-edge" data-export="skip"></i>
     <span class="kv-tag" data-final="04 Final · Ending a Grand Overture">04 Final · Ending a Grand Overture</span>
@@ -422,7 +422,8 @@
      on slide 4); it scrolls, and its pictures open large. Left: the three kinds of image post. The right arrow walks them
      (two steps) and the phone scrolls to that post; a row jumps to it too. Beside the phone: the post in view, in
      English, with its graphics; it follows the phone as it scrolls or opens a picture. Before the page has loaded, and in
-     exports, the phone is a picture of the page's top. -->
+     exports, the phone is a picture of the page at the first post (data-hit: where that post's picture sits in it, in the
+     page's own pixels; the match cut from slide 9 lands the key visual there). -->
 <section class="slide pd" data-section="Arknights" data-stop="2" data-label="Arknights posts, in the feed">
   <div class="pd-l pd-l--fill">
     <p class="kick a-fade" style="--d:350ms">Part 2 · Arknights · 2 of 2, distribution</p>
@@ -437,10 +438,10 @@
   </div>
 
   <div class="fb a-rise" data-fb data-src="feed.bin" style="--d:500ms">
-    <div class="fb-phone">
+    <div class="fb-phone" data-match="kv-phone">
       <div class="fb-screen">
         <div class="fb-view">
-          <div class="fb-still"><img src="@img/hg/fb-phone.webp" alt="The Arknights Traditional Chinese page on Facebook, on a phone: the cover, the page name, 246K followers, and the Posts tab."></div>
+          <div class="fb-still" data-hit="0 324.1 390 219.4"><img src="@img/hg/fb-post.webp" alt="The Arknights Traditional Chinese page on Facebook, on a phone, at its first post: the gameplay explainer for Ending a Grand Overture, its caption, its cover graphic and three more of its eight graphics."></div>
           <iframe class="fb-frame" title="The Arknights Facebook page, on a phone" tabindex="-1"></iframe>
           <p class="fb-load" aria-live="polite"></p>
         </div>

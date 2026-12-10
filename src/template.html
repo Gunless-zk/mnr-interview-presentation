@@ -144,6 +144,19 @@ button,input{font:inherit;color:inherit;letter-spacing:inherit}
 .stage.is-back .slide.is-leaving{animation-name:leave-back}
 .wipe{position:absolute;top:0;bottom:0;left:0;width:17px;z-index:4;pointer-events:none;background:var(--fire);transform:translateX(calc(var(--wipe) - 17px))}
 .stage.is-back .wipe{transform:translateX(calc(1280px - var(--wipe)))}
+/* A match cut between two slides that share a picture (data-match): the open key visual on slide 9 and the phone on
+   slide 10. Over the cut (.mt, drawn above both slides) the key visual flies into the first post's picture in the phone,
+   and its dark frame narrows into the phone's body and gives way to it; the slides cross-fade underneath. */
+.slide.is-under{opacity:1;visibility:visible;z-index:1}
+.slide.is-active.is-xfade{animation:xfade .45s ease both}
+@keyframes xfade{from{opacity:0}}
+.slide.is-matching .kvis{visibility:hidden}
+.slide.is-matched .fb,.slide.is-matched .kvis,.slide.is-matched .kvis img{animation:none!important}
+.slide.is-matched.is-in .fb .fz{animation:rise .95s var(--ease) both;animation-delay:450ms}
+.mt{position:absolute;inset:0;z-index:5;pointer-events:none}
+.mt-f{position:absolute;overflow:hidden;background:var(--dark);box-shadow:0 32px 60px -34px rgba(0,0,0,.55)}
+.mt-a{position:absolute;display:block;max-width:none;object-fit:cover}
+.mt-tag{position:absolute;left:14px;bottom:14px;padding:9px 14px;border-radius:999px;background:rgba(12,12,12,.84);color:#fff;font:600 14.5px/1 var(--font);letter-spacing:-.01em;white-space:nowrap}
 .slide :where(p,h1,h2,h3,ul,ol,li,figure,table,dl,dd){margin:0;padding:0}
 .slide :where(ul,ol){list-style:none}
 .slide a{color:inherit}
@@ -1342,24 +1355,59 @@ function setSteps(s, k, instant) {
 function show(i, atEnd) {
   i = Math.max(0, Math.min(deck.slides.length - 1, i));
   const prev = deck.slides[deck.i], next = deck.slides[i];
+  endMatch();
+  const cut = matchCut(prev, next, i > deck.i, atEnd);      // a picture shared by the two slides carries the change
   stage.classList.toggle('is-back', i < deck.i);
-  stage.classList.remove('is-wiping'); void stage.offsetWidth; stage.classList.add('is-wiping');
-  deck.slides.forEach(s => { if (s !== prev) s.classList.remove('is-leaving'); });
+  stage.classList.remove('is-wiping'); void stage.offsetWidth; if (!cut) stage.classList.add('is-wiping');
+  deck.slides.forEach(s => { if (s !== prev) s.classList.remove('is-leaving'); s.classList.remove('is-matched', 'is-xfade'); });
   if (prev && prev !== next && prev.classList.contains('is-active')) {
     (prev._hidden || []).forEach(f => f());
-    prev.classList.remove('is-active', 'is-in'); prev.classList.add('is-leaving');
+    prev.classList.remove('is-active', 'is-in'); prev.classList.add(cut ? 'is-under' : 'is-leaving');
     prev.setAttribute('aria-hidden', 'true'); prev.inert = true;
     clearTimeout(deck.leaveTimer); deck.leaveTimer = setTimeout(() => prev.classList.remove('is-leaving'), 950);
   }
   deck.i = i;
-  next.classList.remove('is-in', 'is-leaving');
+  next.classList.remove('is-in', 'is-leaving', 'is-under');
   setSteps(next, atEnd ? next._steps.length : 0, true);
+  if (cut) next.classList.add('is-matched', 'is-matching', 'is-xfade');
   next.classList.add('is-active'); next.removeAttribute('aria-hidden'); next.inert = false;
   void next.offsetWidth; next.classList.add('is-in');
+  if (cut) cut.run();
   (next._shown || []).forEach(f => f());
   $$('[data-count]', next).forEach(e => { const st = e.closest('.step'); if (!st || st.classList.contains('is-on')) countUp(e); });
   ui();
 }
+// The match cut. Slide 9 ends on its key visual open across the slide; slide 10 starts with a phone in the same place
+// and height. Going on, the frame narrows into the phone while the picture gives way to the page on its screen; going
+// back, the phone opens out into the picture. Only between those two states, and not with reduced motion.
+function matchCut(prev, next, fwd, atEnd) {
+  if (!prev || prev === next || !prev.classList.contains('is-active') || reduced()) return null;
+  const a = $('[data-match]', prev), b = a && $(`[data-match="${a.dataset.match}"]`, next);
+  if (!a || !b) return null;
+  if (fwd ? !prev.classList.contains('is-kv-wide') : !atEnd) return null;
+  const phone = fwd ? b : a, kv = fwd ? a : b, phSlide = fwd ? next : prev, tagEl = $('.kv-tag', kv), fbRoot = phone.closest('[data-fb]');
+  const rel = e => { let x = 0, y = 0, n = e; while (n && n !== phSlide) { x += n.offsetLeft; y += n.offsetTop; n = n.offsetParent; } return [x, y, e.offsetWidth, e.offsetHeight]; };
+  const WIDE = [56, 96, 1168, 554, 10], PIC = [147.5, 96, 985, 554], PH = [...rel(phone), 44];       // the open key visual (.kvis.is-wide) and its picture; the phone
+  return { run() {
+    prev.classList.add('is-matching');
+    const k = (PH[2] - 18) / 390, h = fbRoot && fbRoot._fb ? fbRoot._fb.hit() : [0, 324, 390, 219];       // the first post's picture in the phone, in the page's pixels
+    const POST = [PH[0] + 9 + h[0] * k, PH[1] + 9 + h[1] * k, h[2] * k, h[3] * k];
+    const o = el('div', 'mt'), f = el('div', 'mt-f'), pic = el('img', 'mt-a'), tag = el('span', 'mt-tag', (tagEl && (tagEl.dataset.final || tagEl.textContent)) || '');
+    pic.src = $('.kv-pic img[data-stage="3"]', kv).src; pic.alt = '';
+    f.append(tag); o.append(f, pic); o.setAttribute('aria-hidden', 'true'); stage.append(o);
+    const box = (r, rad) => ({ left: r[0] + 'px', top: r[1] + 'px', width: r[2] + 'px', height: r[3] + 'px', borderRadius: (rad ?? r[4] ?? 0) + 'px' });
+    const T = { duration: 950, easing: 'cubic-bezier(.76,0,.24,1)', fill: 'both' }, L = { duration: 950, fill: 'both' };
+    const go = f.animate(fwd ? [box(WIDE), box(PH)] : [box(PH), box(WIDE)], T);
+    pic.animate(fwd ? [box(PIC, 0), box(POST, 0)] : [box(POST, 0), box(PIC, 0)], T);
+    f.animate(fwd ? [{ opacity: 1 }, { opacity: 1, offset: .5 }, { opacity: 0, offset: .85 }, { opacity: 0 }] : [{ opacity: 0 }, { opacity: 1, offset: .3 }, { opacity: 1 }], L);       // the frame gives way to the phone's body
+    pic.animate(fwd ? [{ opacity: 1 }, { opacity: 1, offset: .8 }, { opacity: 0 }] : [{ opacity: 0 }, { opacity: 1, offset: .15 }, { opacity: 1 }], L);       // and the picture to the post's own
+    tag.animate(fwd ? [{ opacity: 1 }, { opacity: 0, offset: .22 }, { opacity: 0 }] : [{ opacity: 0 }, { opacity: 0, offset: .78 }, { opacity: 1 }], L);
+    const ph = fwd ? phone.animate([{ opacity: 0 }, { opacity: 0, offset: .45 }, { opacity: 1, offset: .8 }, { opacity: 1 }], L) : null;
+    const m = { done: () => { if (deck.match !== m) return; deck.match = null; o.remove(); if (ph) ph.cancel(); prev.classList.remove('is-matching', 'is-under'); next.classList.remove('is-matching'); } };
+    deck.match = m; go.finished.then(m.done, m.done);
+  } };
+}
+function endMatch() { if (deck.match) deck.match.done(); }
 function next() { const s = deck.slides[deck.i]; if (s._at < s._steps.length) setSteps(s, s._at + 1); else if (deck.i < deck.slides.length - 1) show(deck.i + 1); }
 function prev() { const s = deck.slides[deck.i]; if (s._at > 0) setSteps(s, s._at - 1); else if (deck.i > 0) show(deck.i - 1, true); }
 
@@ -1548,13 +1596,13 @@ function makeFb(root, slide) {
     const posts = win.document.getElementById('Posts'); if (posts && posts.hidden && win.switchTab) win.switchTab('Posts');
     const t = topOf(i); if (t == null) return;
     lock = performance.now() + (instant ? 80 : 1000);
-    win.scrollTo({ top: i === stops[0] ? 0 : Math.max(0, t - HEAD - 8), behavior: instant ? 'auto' : 'smooth' });       // the first row shows the page from its top: the cover, the name, then that post
+    win.scrollTo({ top: Math.max(0, t - HEAD - 8), behavior: instant ? 'auto' : 'smooth' });
   };
   const go = (k, instant) => { want = k; show(stops[k], 0, instant); scrollTo(stops[k], instant); };
   pic.addEventListener('click', e => { e.stopPropagation(); const n = total(cur); if (n > 1) { at = (at + 1) % n; paintAt(true); } });
-  const put = () => { root.classList.remove('is-live'); root.classList.add('is-loading'); frame.srcdoc = html; };
+  const put = () => { root.classList.remove('is-live'); frame.srcdoc = html; };
   frame.addEventListener('load', () => {
-    if (!on || !frame.hasAttribute('srcdoc')) return;
+    if (!frame.hasAttribute('srcdoc')) return;
     win = frame.contentWindow; fb = win && win.__fb;
     if (!fb) { root.classList.remove('is-loading'); root.classList.add('is-failed'); note.textContent = 'The live page did not load here. This is a picture of it.'; return; }
     keyOf = new Map(Object.entries(fb.PICS).map(([k, v]) => [v, k]));
@@ -1564,16 +1612,24 @@ function makeFb(root, slide) {
     const k = cur; cur = -1; show(k, 0, true); scrollTo(stops[want], true);
     root.classList.remove('is-loading'); root.classList.add('is-live');
   });
+  // Once loaded the page stays loaded (it is put in the frame as soon as it has been fetched), so the slide opens on the
+  // live page, already at its first post: the match cut from slide 9 lands on that post's picture.
   const start = async () => {
-    on = true; root.classList.remove('is-failed'); root.classList.add('is-loading'); note.textContent = 'Opening the page…';
-    try { await fetchPage(); if (on) put(); } catch { if (on) { root.classList.remove('is-loading'); root.classList.add('is-failed'); note.textContent = 'The live page did not load here. This is a picture of it.'; } }
+    on = true; if (root.classList.contains('is-live')) return;
+    root.classList.remove('is-failed'); root.classList.add('is-loading'); note.textContent = 'Opening the page…';
+    try { await fetchPage(); if (!frame.hasAttribute('srcdoc')) put(); } catch { if (on) { root.classList.remove('is-loading'); root.classList.add('is-failed'); note.textContent = 'The live page did not load here. This is a picture of it.'; } }
   };
-  const stop = () => { on = false; win = null; fb = null; root.classList.remove('is-live', 'is-loading', 'is-failed'); frame.removeAttribute('srcdoc'); const k = cur; cur = -1; show(k, 0, true); };
+  const stop = () => { on = false; if (win) $$('dialog[open]', win.document).forEach(d => d.close()); };
+  const hit = () => {                               // where the first row's post shows its picture, in the page's own pixels
+    const a = win && win.document.getElementById('post-' + stops[0]), e = a && (a.querySelector('.mobile-album .album-photo') || a.querySelector('.media .picture'));
+    if (e && root.classList.contains('is-live')) { const r = e.getBoundingClientRect(); if (r.width) return [r.left, r.top, r.width, r.height]; }
+    return ($('.fb-still', root).dataset.hit || '0 324 390 219').split(' ').map(Number);
+  };
   const rest = () => { cur = -1; show(stops[0], 0, true); };
   // The page takes the keyboard once it is clicked; the first pointer move outside it hands the keys back to the deck.
   document.addEventListener('pointermove', e => { if (document.activeElement === frame && e.target !== frame) { window.focus(); stage.focus({ preventScroll: true }); } });
-  setTimeout(() => fetchPage().catch(() => {}), 3500);          // have it ready before its slide is reached
-  return { start, stop, go, rest };
+  setTimeout(() => fetchPage().then(() => { if (!frame.hasAttribute('srcdoc')) put(); }).catch(() => {}), 3500);          // loaded before its slide is reached
+  return { start, stop, go, rest, hit };
 }
 
 // One graphic in four stages: the layers of a frame, wiped in from the left one over another; the cards under it name them.
@@ -1994,8 +2050,8 @@ function makeReader(root) {
   return root._reader;
 }
 // Printing shows each reader on its chosen spread, then puts it back
-window.addEventListener('beforeprint', () => { $$('[data-fb]', stage).forEach(r => { if (r._fb) r._fb.rest(); }); $$('[data-reader]', stage).forEach(r => { r._was = +r.dataset.spread || 0; readerSet(r, +(r.dataset.static || 0)); }); $$('[data-stages]', stage).forEach(r => { if (!r._sg) return; r._wasAt = r._sg.at(); r._sg.go(+(r.dataset.static || 0), true); }); deck.slides.forEach(s => (s._hidden || []).forEach(f => f())); });
-window.addEventListener('afterprint', () => { $$('[data-reader]', stage).forEach(r => readerSet(r, r._was || 0)); $$('[data-stages]', stage).forEach(r => { if (r._sg) r._sg.go(r._wasAt || 0, true); }); const s = deck.slides[deck.i]; if (s) (s._shown || []).forEach(f => f()); });
+window.addEventListener('beforeprint', () => { $$('[data-fb]', stage).forEach(r => { if (r._fb) r._fb.rest(); }); $$('[data-keyvis] .kv-tag', stage).forEach(t => { t._was = t.textContent; t.textContent = t.dataset.final; }); $$('[data-reader]', stage).forEach(r => { r._was = +r.dataset.spread || 0; readerSet(r, +(r.dataset.static || 0)); }); $$('[data-stages]', stage).forEach(r => { if (!r._sg) return; r._wasAt = r._sg.at(); r._sg.go(+(r.dataset.static || 0), true); }); deck.slides.forEach(s => (s._hidden || []).forEach(f => f())); });
+window.addEventListener('afterprint', () => { $$('[data-keyvis] .kv-tag', stage).forEach(t => { if (t._was != null) t.textContent = t._was; }); $$('[data-reader]', stage).forEach(r => readerSet(r, r._was || 0)); $$('[data-stages]', stage).forEach(r => { if (r._sg) r._sg.go(r._wasAt || 0, true); }); const s = deck.slides[deck.i]; if (s) (s._shown || []).forEach(f => f()); });
 
 /* ================= Charts (SVG) ================= */
 const NS = 'http://www.w3.org/2000/svg';
