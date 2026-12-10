@@ -68,12 +68,12 @@ node build.mjs          # Node 18 以上，不需要安装依赖
 ## 样式和动效
 
 - 全部用 Inter 字体，灰阶配色：近黑、白和几档灰，外加一个火警方向的红橙色点缀，只用在小标记上（每页的小圆点、路线上海报那一站、翻页的细边、进度条）。细线、圆点、小标签，标题前半黑、后半灰，留白多。
-- 四个部分串成一条线：封面底部和总览页都是同一条“路线”，01 到 04 依次排开，最后一站（新做的海报）用红橙色圆点。
+- 四个部分串成一条线：封面底部是一条“路线”，每页右上角是它的缩小版，01 到 04 依次排开，最后一站（新做的海报）用红橙色圆点。
 - 招聘海报那一页单独按 Ontario 的视觉规范做。
 - 动效：解锁时黑色圆形铺满再打开；翻页是一道细边扫过，下一页紧跟着展开；标题逐词升起；封面作品卡片飞入后缓慢漂浮；路线从左到右画出，圆点依次出现。
 - 所有入场动效只在当前页播放，静止状态就是完成状态，所以导出的 PPT、PDF 和缩略图都是完整画面。系统开了“减少动态效果”时动效自动关闭。
 
-## 目前的页面（8 页）
+## 目前的页面（9 页）
 
 Ontario Wood 这部分的讲法：我设计并开发了 partner portal；portal 里面有 catalogue 和 brand film；portal 之外还有社媒。
 
@@ -81,14 +81,15 @@ Ontario Wood 这部分的讲法：我设计并开发了 partner portal；portal 
 | --- | --- | --- |
 | 1 | Cover | 作品卡片飞入后漂浮 |
 | 2 | About me | 标题第一行在 Hi, / Bonjour, / 你好， 之间切换；底部是一条经历线 |
-| 3 | Overview | 四站，竖着排成四行（序号、标题、一句话、小图）。Ontario Wood 那一行的小图是四枚刺绣徽章 |
+| 3 | Ontario Wood, and how I work（Part 1 的 intro） | 上面：一句话介绍 Ontario Wood 和职位。中间：工作流程的五站（Take initiative → Research → Propose → Present → Build），一个红橙色的点沿线走一遍，走到哪一站哪一站出现。下面：四张作品小图（portal、catalogue、film、social），点任意一张跳到那一页。这一页没有分步 |
 | 4 | The partner portal | 右边的浏览器窗口里是真的在运行的 portal：选语言、滚动、翻 catalogue、搜地图都可以。窗口栏右侧两个按钮：重新开始、放大 / 缩小（也可以按 B） |
 | 5 | Point-of-sale catalogue（portal 里面，1/2） | 新旧对比（可拖动），另有整本翻页视图；放大镜（Z） |
 | 6 | Brand guidelines film（portal 里面，2/2） | 默认暂停在一张剧照上，点画面（或按 P）播放 14 秒带声音的片段；按 → 或点影片下方那一栏，展开 DaVinci Resolve 的剪辑时间线（13 条视频轨、88 个片段、23 个标记），鼠标指到片段上显示名称 |
 | 7 | Social posts in plain language（portal 之外） | 左边：发帖流程（Draft → Review → Accessibility check → Approval → Publish），无障碍检查那一站下面展开 AODA 的六项；右边：帖子墙四列反向滚动，点任意一张会把它拆成三个图层（见下）。这一页没有分步 |
-| 8 | Arknights assets, wireframe to release（Part 2 第一页） | 左边：这部分作品的五行信息表（只在这一页出现）。右边：一张图的四个阶段（Wireframe → Mid-fidelity → High-fidelity → Ready to use），按 → 一步一步从左向右擦入；到第 3 阶段出现四个检查点，到第 4 阶段画面在一组六张成品之间轮换。画面下面四张卡片，点任意一张直接跳到那个阶段 |
+| 8 | Arknights, in Traditional Chinese（Part 2 的 intro） | 版式和第 3 页相同：一句话介绍鹰角和这份工作；四项工作内容（Listen、Measure、Coordinate、Produce，来自简历）；四张素材图（这里不是链接）。没有分步 |
+| 9 | Arknights assets, wireframe to release | 左边：这部分作品的五行信息表（只在这一页出现）。右边：一张图的四个阶段（Wireframe → Mid-fidelity → High-fidelity → Ready to use），按 → 一步一步从左向右擦入；到第 3 阶段出现四个检查点，到第 4 阶段画面在一组六张成品之间轮换。画面下面四张卡片，点任意一张直接跳到那个阶段 |
 
-导出的 PPT 和 PDF 里，这些都是静止的完成画面（标题固定为 Hi,，portal 是首屏的截图，帖子墙是 6 张的网格，影片是剧照加展开的剪辑时间线，第 8 页停在第 3 阶段并带四个检查点）。
+导出的 PPT 和 PDF 里，这些都是静止的完成画面（标题固定为 Hi,，portal 是首屏的截图，帖子墙是 6 张的网格，影片是剧照加展开的剪辑时间线，第 9 页停在第 3 阶段并带四个检查点）。
 
 ## 第 4 页的 partner portal
 
@@ -103,15 +104,18 @@ Ontario Wood 这部分的讲法：我设计并开发了 partner portal；portal 
 它读作品集仓库里的 `mnrTimeline.ts`（从 DaVinci Resolve 工程导出的时间线数据），画出每条轨道、每个片段、标记和音乐波形。
 影片片段是 `public/media/brand-film-excerpt.mp4`（全片 0:52 到 1:06，带声音）。
 
-## Overview 里 Ontario Wood 那一行的小图
+## 两页 intro（第 3、8 页）
 
-`src/img/th-ow.jpg` 是四枚刺绣徽章（patches）的静态渲染图，模型来自作品集仓库的 `public/models/ontario-wood-patches/*.glb`，灯光照作品集里 3D 展台的设置。
-重新出图用 `tools/patch-still/`：`index.html` 用 three.js 摆放并渲染（透明底），`shoot.py` 截图，`compose.py` 垫上深色底和投影并缩到 672 px 宽。
-`index.html` 旁边需要 `three`（指向 `node_modules/three`）和 `models`（指向模型文件夹）两个链接，再起一个本地静态服务器。
+两页用同一套版式（`.io-*`）：左上标题，右上一句话，中间一条线上五站（`.io-flow`），下面四张小图（`.io-works`）。
+
+- 第 3 页的流程线带 `io-flow--run`，红橙色的点会沿线走一遍；第 8 页没有这个点，因为那四项是工作内容，不是先后步骤。
+- 第 3 页的小图是按钮：`data-go="那一页的 data-label"`，点了跳到那一页，页面顺序变了也不用改。四张小图在 `src/img/th-portal.jpg`、`th-cat.jpg`、`th-film.jpg`、`th-social.jpg`（640×360），都是从这套幻灯片已有的图裁出来或拼出来的。
+- 第 8 页的小图是 `src/img/hg-1.jpg` 到 `hg-4.jpg`。
+- 之前的 Overview 页已经去掉。`src/img/th-ow.jpg`（四枚刺绣徽章的渲染图）、`th-hg.jpg`、`th-fm.jpg` 现在没有页面在用，文件还留着；徽章图用 `tools/patch-still/` 重新渲染（`index.html` 旁边需要 `three` 和 `models` 两个链接，再起一个本地静态服务器）。
 
 ## 信息表行标题上的小图标
 
-五行信息表（Product、Audience、Demographics、Technology、Distribution）每个作品只在第一页出现一次，Ontario Wood 是第 4 页（partner portal）。
+五行信息表（Product、Audience、Demographics、Technology、Distribution）每组作品只出现一次，放在 intro 之后的第一页：Ontario Wood 是第 4 页（partner portal），Arknights 是第 9 页。
 它后面的两页（第 5、6 页）左栏换成更简单的三样：一句话、三个数字（`.figs`）、用了什么软件（`.made`）。第 7 页左栏是发帖流程（`.fw`）和 AODA 六项检查（`.ac`）。
 
 五个行标题前面各有一个会动的小图标，取自 `Partner-Portal-Icon-Motion.html`。
@@ -151,7 +155,7 @@ Ontario Wood 这部分的讲法：我设计并开发了 partner portal；portal 
 
 `posts.json` 的其余内容（caption、图片描述、标的位置）由 `python3 tools/build-post-data.py <作品集仓库>` 生成，要先跑它，再跑 `build-post-layers.py`。Alt text 用的是作品集里写的图片描述。
 
-## 第 8 页：一张图的四个阶段
+## 第 9 页：一张图的四个阶段
 
 右边的画面（`.sg[data-stages]`）里叠着四层图，每一层从左向右擦入盖住上一层；`makeStages()` 把第 2 到第 4 阶段登记成这一页的三步，所以 → 和 ← 会一步一步走。下面四张卡片的小图是脚本从四层图复制出来的，不用单独准备。
 
