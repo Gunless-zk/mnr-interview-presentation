@@ -1169,7 +1169,7 @@ viewport.addEventListener('pointerup', e => {
   if (!down) return; const dx = e.clientX - down.x, dy = e.clientY - down.y; down = null;
   if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) { swiped = true; setTimeout(() => { swiped = false; }, 350); dx < 0 ? next() : prev(); }
 });
-stage.addEventListener('click', e => { if (swiped) { swiped = false; return; } if (e.target.closest('a,button,[data-reader],[data-compare],[data-film],[data-portal]')) return; next(); });
+stage.addEventListener('click', e => { if (swiped) { swiped = false; return; } if (e.target.closest('a,button,[data-reader],[data-compare],[data-film],[data-portal],.sw')) return; next(); });       // .sw: the post wall and its take-apart view have clicks of their own
 $('#bar').addEventListener('click', e => { if (e.detail > 0) stage.focus({ preventScroll: true }); });
 $('#b-prev').addEventListener('click', prev);
 $('#b-next').addEventListener('click', next);
