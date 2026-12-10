@@ -210,7 +210,7 @@ button,input{font:inherit;color:inherit;letter-spacing:inherit}
 .cv-card{width:100%;height:100%;border-radius:10px;overflow:hidden;box-shadow:0 40px 70px -30px rgba(0,0,0,.75);transform:rotate(var(--r,0deg))}
 .slide.is-in .cv-card{animation:float 8s ease-in-out infinite;animation-delay:var(--f,0s)}
 @keyframes float{0%,100%{transform:rotate(var(--r,0deg)) translateY(0)}50%{transform:rotate(calc(var(--r,0deg) + 1.2deg)) translateY(-11px)}}
-/* The route of the talk: one line, four stops. */
+/* The route of the talk: one line, one stop for each part. */
 .route{position:absolute;left:56px;right:56px;bottom:0;height:86px}
 .route .hair{left:0;right:0;top:0}
 .route .dot{top:-4px}
@@ -1179,7 +1179,7 @@ function startDeck(html) {
       const mast = el('div', 'mast a-fade'), pill = el('span', 'tagpill');
       pill.append(el('i', 'tagdot'), el('span', '', s.dataset.section || s.dataset.label));
       const right = el('span', 'mast__r');
-      if (s.dataset.stop) { const rail = el('span', 'rail'), now = +s.dataset.stop; rail.setAttribute('aria-hidden', 'true'); for (let k = 1; k <= 4; k++) { if (k > 1) rail.append(el('b')); rail.append(el('i', (k < now ? 'is-done' : k === now ? 'is-now' : '') + (k === 4 ? ' is-fire' : ''))); } right.append(rail); }
+      if (s.dataset.stop) { const rail = el('span', 'rail'), now = +s.dataset.stop; rail.setAttribute('aria-hidden', 'true'); const last = Math.max(...deck.slides.map(x => +x.dataset.stop || 0)); for (let k = 1; k <= last; k++) { if (k > 1) rail.append(el('b')); rail.append(el('i', (k < now ? 'is-done' : k === now ? 'is-now' : '') + (k === last ? ' is-fire' : ''))); } right.append(rail); }
       right.append(el('span', 'mast__n', `${pad(i + 1)} / ${pad(n)}`));
       mast.append(pill, right); mast.style.setProperty('--d', '350ms');
       const foot = el('div', 'foot a-fade'); foot.style.setProperty('--d', '900ms');
