@@ -43,11 +43,15 @@ button,input{font:inherit;color:inherit;letter-spacing:inherit}
 
 /* ---------- Gate ---------- */
 .gate{position:relative;min-height:100%;display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);background:var(--dark)}
-/* The loop fills the whole unlock screen; shades at the bottom, the top and the right keep the words and the form clear. */
-.gate-loop{position:absolute;inset:0;overflow:hidden;background:var(--dark)}
-.gate-loop > div{position:absolute;inset:0;transform:scale(1.1);transform-origin:0 0}       /* a little larger from the top left corner: the mountain's mark clears the title */
-.gate-loop video{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;object-position:50% 0;transform:scaleX(-1)}
-.gate-loop::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(12,12,12,.95) 0,rgba(12,12,12,.9) calc(66px + 4.2vw),rgba(12,12,12,0) calc(164px + 4.2vw)),linear-gradient(180deg,rgba(12,12,12,.86) 0,rgba(12,12,12,.5) 16%,rgba(12,12,12,0) 30%),linear-gradient(270deg,rgba(12,12,12,.5) 0,rgba(12,12,12,0) 46%)}
+/* The clip fills the whole screen. The office stands in the middle of a wide frame (2560 x 1080), and the page says where
+   that middle goes: to the right of the title on the first step; on the second, into the gap between the title and the
+   form. The clip is always wide and tall enough to reach every edge from either place. Shades keep the words clear. */
+.gate-loop{position:absolute;inset:0;z-index:0;overflow:hidden;background:var(--dark);--x1:66vw;--x2:calc(38.5vw - 70px)}       /* z-index: its shades stay inside it, under the words and the form */
+.gate-loop video{position:absolute;left:0;top:50%;z-index:0;display:block;width:max(252vh,132vw,calc(2*(100vw - var(--x2))));height:auto;aspect-ratio:2560/1080;transform:translate(calc(var(--x1) - 50%),-50%);transition:transform 1.3s var(--ease-io)}
+.gate[data-step="2"] .gate-loop video{transform:translate(calc(var(--x2) - 50%),-50%)}
+.gate-loop::after{content:"";position:absolute;inset:0;z-index:1;background:radial-gradient(ellipse 78vw calc(190px + 9vw) at 18% 100%,rgba(12,12,12,.96) 0,rgba(12,12,12,.9) 46%,rgba(12,12,12,0) 100%),radial-gradient(ellipse 36vw calc(190px + 11vw) at 9% 13%,rgba(12,12,12,.9) 0,rgba(12,12,12,.74) 48%,rgba(12,12,12,0) 100%),linear-gradient(180deg,rgba(12,12,12,.8) 0,rgba(12,12,12,.4) 14%,rgba(12,12,12,0) 28%),linear-gradient(90deg,rgba(12,12,12,.72) 0,rgba(12,12,12,.4) 24%,rgba(12,12,12,0) 46%)}       /* a pool of shade under the facts in the lower left corner (the office on the right keeps its foot), another behind the title; then the top and the left side */
+.gate-loop::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(270deg,rgba(12,12,12,.55) 0,rgba(12,12,12,0) 48%);opacity:0;transition:opacity .9s ease}       /* behind the form, on the second step */
+.gate[data-step="2"] .gate-loop::before{opacity:1}
 .gate__side{position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;gap:40px;min-height:100vh;padding:36px 52px 44px;color:#fff}
 .gate__side :focus-visible{outline-color:#fff}
 .gate__top{position:relative;display:flex;align-items:center;justify-content:space-between;gap:16px;font:600 15px/1.2 var(--font)}
@@ -56,12 +60,24 @@ button,input{font:inherit;color:inherit;letter-spacing:inherit}
 .gate h1{position:relative;margin:34px 0 0;font:var(--dw) clamp(40px,4.4vw,76px)/.96 var(--display);letter-spacing:var(--dt)}
 .gate h1 em{display:block;color:#fff}
 .gate__meta{position:relative}
+.gate__credit{position:absolute;left:0;top:100%;margin:13px 0 0;font:400 11.5px/1.2 var(--font);color:rgba(255,255,255,.62);white-space:nowrap}       /* the model is drawn from open map data: its makers are named */
+.gate__credit a{color:inherit;text-decoration:underline;text-decoration-color:rgba(255,255,255,.35);text-underline-offset:2px}
 .kv{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(0,1.6fr) minmax(0,.9fr);gap:0 32px;margin:0;max-width:940px;padding-top:16px;border-top:1px solid rgba(255,255,255,.3)}       /* three facts side by side, under the title; their size follows the window's width, like the title's */
 .kv div{font-size:clamp(16px,1.2vw,21px);line-height:1.32;letter-spacing:-.012em}
 .kv dt{margin-bottom:4px;color:var(--on-dark);font-weight:500;font-size:clamp(13px,.92vw,16px);letter-spacing:0;white-space:nowrap}
 .kv dd{margin:0;font-weight:600}
 .gate__form{position:relative;display:flex;align-items:center;justify-content:center;padding:40px 28px}
-.cal{width:384px;max-width:100%;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:24px 24px 26px;box-shadow:0 44px 80px -52px rgba(0,0,0,.4)}
+.cal{width:384px;max-width:100%;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:24px 24px 26px;box-shadow:0 44px 80px -52px rgba(0,0,0,.4);transition:opacity .5s ease .3s,transform 1s var(--ease) .2s,visibility 0s}
+/* Two steps. First the title beside the model, with Next in the corner; Next brings the form in, and the model moves over. */
+.gate[data-step="1"] .cal{opacity:0;visibility:hidden;transform:translateX(64px);transition:opacity .3s ease,transform .5s var(--ease),visibility 0s .5s}
+.gate__go{position:absolute;right:52px;bottom:44px;display:inline-flex;align-items:center;gap:12px;height:54px;padding:0 22px 0 28px;border:0;border-radius:999px;background:#fff;color:var(--ink);font:600 17px/1 var(--font);letter-spacing:-.01em;cursor:pointer;box-shadow:0 22px 34px -18px rgba(0,0,0,.7);transition:transform .35s var(--ease),box-shadow .35s var(--ease)}
+.gate__go svg{transition:transform .35s var(--ease)}
+.gate__go:hover{transform:translateY(-2px);box-shadow:0 28px 40px -18px rgba(0,0,0,.7)}.gate__go:hover svg{transform:translateX(4px)}
+.gate__go:active{transform:none}
+.gate__go:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.gate__go--back{right:28px;width:46px;height:46px;padding:0;justify-content:center;border:1px solid rgba(255,255,255,.4);background:rgba(12,12,12,.4);color:#fff;box-shadow:none}
+.gate__go--back:hover{background:rgba(255,255,255,.12);box-shadow:none}.gate__go--back:hover svg{transform:translateX(-3px)}
+.gate__go[hidden]{display:none}
 .cal__title{margin:0 0 4px;font:var(--dw) 22px/1.2 var(--display);letter-spacing:-.03em}
 .cal__hint{margin:0 0 14px;font-size:14.5px;line-height:1.45;color:var(--mut)}
 .cal__nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px}
@@ -97,10 +113,13 @@ button,input{font:inherit;color:inherit;letter-spacing:inherit}
 @media (max-width:900px){
   .gate{grid-template-columns:minmax(0,1fr)}
   .gate__side{min-height:0;justify-content:flex-start;padding:24px 22px 26px;gap:206px}       /* a fixed window between the title and the facts: the summit and its mark show there */
-  .gate-loop{bottom:auto;height:680px}.gate-loop video{object-position:78% 0}
+  .gate-loop{bottom:auto;height:680px}.gate-loop video,.gate[data-step="2"] .gate-loop video{top:122px;width:auto;height:360px;transform:translate(calc(50vw - 50%),0)}       /* the office stands in the window between the title and the facts, and fades out below */.gate-loop::before{display:none}
   .gate-loop::after{background:linear-gradient(180deg,rgba(12,12,12,0) 262px,rgba(12,12,12,.9) 352px,rgba(12,12,12,1) 440px),linear-gradient(180deg,rgba(12,12,12,.86) 0,rgba(12,12,12,0) 150px)}
   .kv{grid-template-columns:minmax(0,1fr)}.kv div{padding:7px 0}
-  .gate__form{padding:28px 18px 44px}
+  .gate__credit{position:static;margin-top:14px;white-space:normal;line-height:1.45}
+  .gate__form{flex-direction:column;gap:16px;padding:8px 18px 44px}
+  .gate[data-step="1"] .cal{display:none}
+  .gate__go{position:static;justify-content:center;width:100%}.gate__go--back{width:46px}
 }
 
 /* ---------- Presentation shell ---------- */
@@ -209,16 +228,19 @@ button,input{font:inherit;color:inherit;letter-spacing:inherit}
 
 /* ---------- Slide 1: cover ---------- */
 .cover{background:var(--dark);color:#fff}
-/* The cover's loop (a Blender render, tools/cover-loop): its first frame as a picture, the clip over it once it plays.
-   A shade on the left and along the bottom keeps the words clear of the floor's dots. On arrival the picture opens
-   outward from the summit's mark. */
+/* The cover's backdrop (a Blender render, tools/office-scene): a still of the finished model, and over it the clip, in which
+   the model comes up out of the map. The clip is wider than the slide: the slide shows its left part, so the model stands
+   to the right of the words. While the clip can play, the still stays out of sight (the clip starts from the bare map; the
+   still is for reduced motion, a clip that will not load, and the exports). A shade on the left and along the bottom keeps
+   the words clear. On arrival the picture opens outward from the mark over the office. */
 .cv-loop{position:absolute;inset:0;overflow:hidden;background:var(--dark)}
-.cv-loop img,.cv-loop video{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover}
+.cv-loop img,.cv-loop video{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;object-position:0 50%}
+.cv-loop.is-motion img{opacity:0}.static .cv-loop img{opacity:1!important}
 .cv-loop video{opacity:0;transition:opacity .5s ease}
 .cv-loop.is-playing video{opacity:1}
 .cv-loop::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(12,12,12,.8) 0,rgba(12,12,12,.6) 30%,rgba(12,12,12,0) 54%),linear-gradient(0deg,rgba(12,12,12,.86) 0,rgba(12,12,12,0) 20%),linear-gradient(180deg,rgba(12,12,12,.8) 0,rgba(12,12,12,0) 15%)}       /* coverShade() paints the same shades into the PowerPoint cover */
 .slide.is-in .cv-loop{animation:cvopen 2.4s var(--ease-io) both .2s}
-@keyframes cvopen{from{clip-path:circle(0px at 928px 196px)}to{clip-path:circle(1100px at 928px 196px)}}
+@keyframes cvopen{from{clip-path:circle(0px at 853px 140px)}to{clip-path:circle(1100px at 853px 140px)}}
 .slide.is-in .topo{animation:fade 1.6s ease both .3s}
 .slide.is-in .topo g{animation:drift 46s ease-in-out infinite alternate}
 .cv-top{position:absolute;left:56px;right:56px;top:30px;height:28px;font:500 14px/28px var(--font);color:var(--on-dark)}
@@ -248,6 +270,7 @@ button,input{font:inherit;color:inherit;letter-spacing:inherit}
 .route .dot{top:-4px}
 .route p{position:absolute;top:20px;font:400 13.5px/1.3 var(--font);color:var(--on-dark);white-space:nowrap}
 .route b{margin-right:5px;color:#fff;font-weight:600;font-variant-numeric:tabular-nums}
+.route .cv-credit{right:0;top:22px;font-size:11px;color:#fff}       /* the backdrop's model is drawn from open map data */
 
 /* ---------- Section intros (Ontario Wood, Arknights): on the left who and where, then five rows set like the rows on About me;
    on the right four pictures, two by two ---------- */
@@ -948,7 +971,7 @@ button.io-tile:hover .io-th img{transform:scale(1.045)}
   .vf .io-s{color:var(--ink-2)!important}
   .vf-hi,.vf-fill,.kv-edge{display:none!important}
   .gl{display:none!important}.is-gl .io-works{opacity:1!important}
-  .cv-loop video{display:none!important}.cv-loop{clip-path:none!important}
+  .cv-loop video{display:none!important}.cv-loop{clip-path:none!important}.cv-loop img{opacity:1!important}
   .pz-zone{opacity:1!important;box-shadow:none!important}.pz-pin{transform:none!important}.pz-row::before{display:none!important}.pz-row .pz-n{color:var(--ink)!important}.pz-sw{box-shadow:none!important}
   .vf .io-g{transform:none!important}
   .vf li .io-g:not(.io-g--go){background:var(--paper)!important}
@@ -992,10 +1015,11 @@ button.io-tile:hover .io-th img{transform:scale(1.045)}
 </head>
 <body>
 
-<main class="gate" id="gate">
-  <!-- The same loop as on the cover (a Blender render, tools/cover-loop), mirrored so the mountain stands on the left,
-       under the title; its first frame shows until the clip plays, and instead of it with reduced motion. -->
-  <div class="gate-loop" aria-hidden="true"><div><video src="media/cover-loop.mp4" poster="media/cover-loop.jpg" muted loop playsinline preload="auto"></video></div></div>
+<main class="gate" id="gate" data-step="1">
+  <!-- The same clip as on the cover (a Blender render, tools/office-scene): an office and its neighbours come up out of a
+       contour map, stay, and go back. Its first frame (the map alone) shows until it plays; with reduced motion, a frame
+       of the finished model instead. -->
+  <div class="gate-loop" aria-hidden="true"><video src="media/cover-loop.mp4" poster="media/cover-loop.jpg" muted loop playsinline preload="auto"></video></div>
   <div class="gate__side">
     <div class="gate__head">
       <div class="gate__top"><span>{{presenter}}</span><span class="chip"><i></i>Protected</span></div>
@@ -1007,10 +1031,11 @@ button.io-tile:hover .io-th img{transform:scale(1.045)}
         <div><dt>Competition</dt><dd>{{jobId}}, {{org}}</dd></div>
         <div><dt>Presenter</dt><dd>{{presenter}}</dd></div>
       </dl>
+      <p class="gate__credit">Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> · Elevation data: Mapzen Terrain Tiles</p>
     </div>
   </div>
   <div class="gate__form">
-    <form class="cal" id="cal" novalidate>
+    <form class="cal" id="cal" novalidate inert>
       <h2 class="cal__title">Interview date and time</h2>
       <p class="cal__hint" id="cal-hint">Use the date and time on the interview invitation.</p>
       <div class="cal__nav">
@@ -1030,6 +1055,8 @@ button.io-tile:hover .io-th img{transform:scale(1.045)}
       <button type="submit" class="btn" id="cal-go">View presentation</button>
       <p class="cal__error" id="cal-error" role="alert" hidden></p>
     </form>
+    <button type="button" class="gate__go" id="gate-next" title="Next (Right arrow or Enter)">Next<svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h12M10.5 4.5 15 9l-4.5 4.5"/></svg></button>
+    <button type="button" class="gate__go gate__go--back" id="gate-back" aria-label="Back" title="Back (Esc)" hidden><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 9H3M7.5 4.5 3 9l4.5 4.5"/></svg></button>
   </div>
 </main>
 
@@ -1175,6 +1202,26 @@ $('#cal').addEventListener('submit', async e => {
   go.disabled = false; go.textContent = 'View presentation';
   if (!ok && !$('#gate').hidden && $('#cal-error').hidden) gateError('That date and time do not match the interview. Check the invitation and try again.');
 });
+/* The unlock screen's two steps: 1, the title beside the model; 2, the form (Next, or the Right arrow, Enter, Space or
+   Page Down; back with the round button or Esc). */
+const gate = $('#gate'), gateNext = $('#gate-next'), gateBack = $('#gate-back');
+function gateStep(n, focus) {
+  gate.dataset.step = n; $('#cal').inert = n === 1; gateNext.hidden = n !== 1; gateBack.hidden = n !== 2;
+  if (!focus) return;
+  const narrow = matchMedia('(max-width:900px)').matches, how = reduced() ? 'auto' : 'smooth';
+  if (n === 2) { ($('.day[tabindex="0"]', grid) || $('#cal-time')).focus({ preventScroll: true }); if (narrow) $('#cal').scrollIntoView({ block: 'start', behavior: how }); }
+  else { gateNext.focus({ preventScroll: true }); if (narrow) window.scrollTo({ top: 0, behavior: how }); }
+}
+gateNext.addEventListener('click', () => gateStep(2, true));
+gateBack.addEventListener('click', () => gateStep(1, true));
+document.addEventListener('keydown', e => {
+  if (gate.hidden || e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (gate.dataset.step === '1') {
+    const press = e.key === 'Enter' || e.key === ' ';
+    if (!(press || e.key === 'ArrowRight' || e.key === 'PageDown') || (press && e.target.closest && e.target.closest('button,a,input'))) return;
+    e.preventDefault(); gateStep(2, true);
+  } else if (e.key === 'Escape') { e.preventDefault(); gateStep(1, true); }
+});
 const saved = store.get('deck.unlock');
 if (saved) unlock(saved, true);
 
@@ -1271,8 +1318,14 @@ function startDeck(html) {
     $$('[data-loop]', s).forEach(r => {               // the cover's loop plays while its slide is shown
       const v = $('video', r); if (!v) return;
       v.muted = true; v.addEventListener('playing', () => r.classList.add('is-playing'));
-      s._shown.push(() => { if (!reduced()) v.play().catch(() => {}); });
-      s._hidden.push(() => v.pause());
+      const still = () => r.classList.remove('is-motion'); let wait = 0;       // the still shows only when the clip cannot
+      if (!reduced()) r.classList.add('is-motion'); v.addEventListener('error', still);
+      s._shown.push(() => {                           // each time the cover is shown, the model comes up again from the bare map
+        if (reduced()) return;
+        try { v.currentTime = 0; } catch {}
+        v.play().catch(still); clearTimeout(wait); wait = setTimeout(() => { if (!r.classList.contains('is-playing')) still(); }, 5000);
+      });
+      s._hidden.push(() => { clearTimeout(wait); v.pause(); });
     });
     $$('[data-gallery]', s).forEach(g => {           // one step: the wall of assets opens; the four tiles fly into its lower row
       const base = s._steps.length, figs = $$('.gl-f', g), ths = $$('.io-works .io-th', s);
@@ -2445,7 +2498,7 @@ $$('#gate [data-topo]').forEach(drawTopo);
 // The unlock screen's loop: playing from the start (it is muted), stopped once the deck is open; not with reduced motion.
 const gateLoop = $('.gate-loop video');
 if (gateLoop) {
-  gateLoop.muted = true;
+  gateLoop.muted = true; if (reduced()) gateLoop.poster = 'media/cover-still.jpg';       // no motion: the finished model, not the empty map of the first frame
   if (!reduced() && !$('#gate').hidden) gateLoop.play().catch(() => {});
   new MutationObserver(() => { if ($('#gate').hidden) gateLoop.pause(); else if (!reduced()) gateLoop.play().catch(() => {}); }).observe($('#gate'), { attributes: true, attributeFilter: ['hidden'] });
 }
