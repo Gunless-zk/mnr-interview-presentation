@@ -8,7 +8,7 @@
 |---|---|
 | `public/index.html` | 成品页面，Cloudflare 只托管 `public/` 这个文件夹 |
 | `src/partials/` | 生成的图（目前只有第 4 页的地图），构建时并入幻灯片 |
-| `tools/` | 生成这些图的脚本（第 4 页的地图、第 9 页的示意图、FireRanger 海报、第 10 页的独立版本） |
+| `tools/` | 生成这些图的脚本（第 4 页的地图、第 9 页的示意图、FireRanger 海报） |
 | `public/vendor/pptxgen.bundle.js` | 导出 PowerPoint 用的库（点“Download PowerPoint”时才加载） |
 | `src/slides.html` | **幻灯片内容**，改内容只改这个文件，文件开头有写法说明 |
 | `src/template.html` | 页面外壳：密码门、播放引擎、样式、图表、导出 |
@@ -94,7 +94,7 @@ Ontario Wood 这部分的讲法：我设计并开发了 partner portal；portal 
 | 7 | Social posts in plain language（portal 之外） | 左边：发帖流程（Draft → Review → Accessibility check → Approval → Publish），无障碍检查那一站下面展开 AODA 的六项；右边：帖子墙四列反向滚动，点任意一张会把它拆成三个图层（见下）。这一页没有分步 |
 | 8 | Arknights, in Traditional Chinese（Part 2 的 intro） | 版式和第 3 页相同：左边五行（Listen、Measure、Coordinate、Produce，来自简历，加一行指向下一页），右边四张素材图。一步：点击（或按 →），深色的作品墙从四张图的位置铺开到整页，四张图飞到下面一排，上面再进来三张（`src/img/hg/gl-*.webp`）；点任何一张放大，再点一下缩回；← 收起。导出的 PPT 和 PDF 只有作品墙打开之前的样子 |
 | 9 | One key visual, from sketch to final | 左边：竖着的流程四站（Sketch → Base art → Rough layout → Final），当前一站在白卡片上。右边：画框里依次是三张设计工具画布的示意图（草图和各团队评论、选底图、嵌字和间距），第四步擦到成稿 KV；第五次按 →（或点图）画框展开成整张 KV |
-| 10 | Arknights posts, in the feed | 左边：三类图文贴（Gameplay explainer、Event announcement、Character showcase）。中间：一部手机，里面是五条贴文的 feed。右边：当前这条贴文的大图和图上文字的英文。按 → 走三类（两步），feed 滚到那一类的第一条；点左边的行、右下的小图也可以跳；手机里可以用滚轮或拖动。第一条的六张图自己轮播 |
+| 10 | Arknights posts, in the feed | 左边：三类图文贴（Gameplay explainer、Event announcement、Character showcase）。中间：手机里是 Facebook 页面模块，能滚动、点图放大。右边：手机里当前这条帖子的英文和它的几张图。按 → 走三类（两步），手机滚到那条帖子 |
 | 11 | An event campaign, first post to a full room（Part 3，Frontier Messenger，只有这一页） | 左边：五行（Product、Audience、Demographics、Technology、Distribution，年龄段还标着 To confirm）。右边：三张活动照片和三个结果（约 500 人、200K+ 曝光、400+ 报名和订单，来自简历） |
 | 12 | Thank you | 和封面同一个深色底和路线，三站都走过了；catalogue 封面和 KV 两张卡片飞入 |
 
@@ -176,16 +176,15 @@ Ontario Wood 这部分的讲法：我设计并开发了 partner portal；portal 
 - 之前这一页的“一张图的四个阶段”（线框、中保真、高保真、成品轮换，`.sg[data-stages]` 和 `makeStages()`）已经从页面上拿掉，样式和脚本还留在模板里，图在 `src/img/hg/wire.webp`、`mid.webp`；六张成品图现在由第 10 页使用。
 - 五行信息表（Product、Audience、Demographics、Technology、Distribution）不在这一页了：同样的内容分散在第 8 页（受众、数字、产出）和第 10 页（发布渠道）。
 
-## 第 10 页：手机里的贴文
+## 第 10 页：手机里的 Facebook 页面
 
-右边是 `.fd[data-feed]`：一部手机（`.fd-phone`）加旁边的放大栏（`.fd-zoom`）。`makeFeed()` 把第 2、3 类登记成这一页的两步。
+手机里是 Zikang 做的 Facebook 页面模块（2026-12-10 换上的，原文件是 `arknights-feed-module.html`）。做法和第 4 页的 portal 一样：
 
-- 手机里的界面是为这套幻灯片画的中性 feed，不是照着任何 App 的界面做的；顶栏的平台图标用的是 `src/img/platforms/facebook.png`（Zikang 提供的文件）。贴文里的图是真实素材。
-- 贴文的文字现在是灰条（`.fd-cap` 里的两个 `<i>`）。拿到真实的贴文文字后，把灰条换成 `<p>文字</p>` 就行，样式已经写好。页面名 “Arknights / Traditional Chinese edition” 和顶栏的 `arknightstw` 也在这里改。
-- 放大栏的英文标题和说明是图上文字的翻译，写在 `slides.html` 的 `.fz` 里，每条贴文一块，顺序和 feed 里一致。
-- 每条贴文的 `data-kind`（0、1、2）决定它属于左边哪一行。
-- 图不重复存：别的页面上已经有的图，在那边的 `<img>` 上标 `data-pic="名字"`，这一页写 `<img data-like="名字">`，打开时脚本把地址抄过来（第 8 页的 `hg-2` 也是这样借封面的）。
-- 导出的 PPT、PDF 里是 feed 最上面的两条；`.static` 下贴文的间距略小一点，让第二张图停在屏幕圆角上方（PowerPoint 的图片不会被圆角裁掉）。
+- 源文件放在 `src/feed/feed.html`，**不进仓库**（`.gitignore`），build 时加密成 `public/feed.bin`（用同一个解锁值），放映时解密后放进 `<iframe srcdoc>`，宽 390（手机版式），缩放到手机屏幕里。没有源文件时，build 保留已有的 `feed.bin`。
+- 和原文件相比只改了两处：宽于 1280 的图缩到 1280 宽的 webp（8.1 MB 变 3.3 MB）；脚本末尾加了一行 `window.__fb={posts,PICS,alts,states}`，让幻灯片读到帖子和图片。换新版本时照这两步处理，再跑 `node build.mjs`。
+- 右边的英文栏跟着手机走：手机滚到哪条帖子、在手机里点开哪张图，英文栏就显示哪条、哪张。英文写在 `slides.html` 的 `.fb-en` 里，每条帖子一行，顺序和模块里的 `posts` 一致（`data-graphics` 是这条有几张图；`data-img` 是页面还没加载时先用的图）。
+- 左边三行（`data-post` 是帖子的序号：0、2、7）是这一页的三步：按 → 或点行，手机滚到那条帖子；第一行回到页面最上面。
+- 页面加载前、以及导出的 PPT 和 PDF 里，手机里是页面顶部的截图（`src/img/hg/fb-phone.webp`），英文栏是第一条帖子。
 
 ## FireRanger 海报（暂时不放进演示）
 
@@ -202,10 +201,6 @@ python3 tools/poster/poster.py src <输出文件夹>
 海报上的事实都来自 ontario.ca/page/become-fireranger（2026 年 12 月查的）：18 岁以上、可以先申请再上培训、Wildland firefighter 2 起薪 $27.36/小时（4 月到 9 月）、3 月到 5 月入职、北安省 17 个基地、G2 驾照、40 小时 SP100、WFX-FIT。QR 码打开 https://www.ontario.ca/fireranger。2027 季的工资和日期可能变，发出去之前再查一次。
 
 第 13 页四块框的位置写在 `src/slides.html` 里（`.pz-zone` 的 left/top/width/height，单位是海报宽高的百分比），海报版式改了以后要跟着改。
-
-## 第 10 页的独立版本
-
-`python3 tools/export-feed-module.py <输出.html>` 把第 10 页的 Facebook 模块（左边的三类、手机、放大栏）导出成一个单独的 HTML 文件，结构、样式、脚本都从幻灯片的源文件里取，图片内嵌（每张只存一次），双击就能在浏览器里打开。← → 或点左边的行切换类别。
 
 ## 社媒页的平台图标
 

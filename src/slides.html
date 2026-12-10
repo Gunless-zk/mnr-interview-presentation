@@ -417,88 +417,60 @@
   <aside class="notes">Here’s how one key visual gets made: the announcement for a side-story event. All of it happens in Figma. It starts with a rough, from where things stand. Marketing, the art team and editorial comment on it in the file. Right arrow. Then, with the art team, I pick the base art from the library. Right arrow. I set the type over it, and check the spacing. Right arrow. Then I keep refining until it’s final. Right arrow once more, or a click on the picture, opens the whole graphic: this is the finished piece. (The three screens before it are illustrations of the Figma canvas drawn for this deck, not screenshots; the comment wording is illustrative.)</aside>
 </section>
 
-<!-- 10. Arknights, the posts: where the assets go. A phone with a feed drawn for this deck (it is not a copy of any app's
-     interface); the graphics in it are the real ones. Left: the three kinds of image post. Right arrow walks them (two
-     steps) and the feed scrolls to the first post of that kind; a row on the left jumps to its kind; the feed also
-     scrolls with the wheel or a drag. Beside the phone: the post in view, larger, with the text on the graphic in
-     English. The six graphics of the first post swipe by themselves. The captions are grey bars until the real post
-     text is supplied. Pictures come from other slides (data-like names a picture marked data-pic), so the file
-     carries each once. Exports show the top of the feed. -->
+<!-- 10. Arknights, the posts: where the assets go. In the phone: Zikang's Facebook page module for the Traditional
+     Chinese edition (src/feed/feed.html, published encrypted as public/feed.bin and shown in a frame, as the portal is
+     on slide 4); it scrolls, and its pictures open large. Left: the three kinds of image post. The right arrow walks them
+     (two steps) and the phone scrolls to that post; a row jumps to it too. Beside the phone: the post in view, in
+     English, with its graphics; it follows the phone as it scrolls or opens a picture. Before the page has loaded, and in
+     exports, the phone is a picture of the page's top. -->
 <section class="slide pd" data-section="Arknights" data-stop="2" data-label="Arknights posts, in the feed">
   <div class="pd-l pd-l--fill">
     <p class="kick a-fade" style="--d:350ms">Part 2 · Arknights · 2 of 2, distribution</p>
     <h2 class="pd-title" data-split style="--d:400ms">Arknights posts<br><em>in a player’s feed</em></h2>
     <p class="pd-lead a-rise" style="--d:700ms">Each asset goes out as a post<br>on the official Facebook page.</p>
     <ol class="kd" data-list="none">
-      <li class="a-rise" style="--d:860ms"><button type="button" class="kd-row is-on"><span class="kd-n">01</span><span class="kd-t">Gameplay explainer</span><span class="kd-s">One update, six graphics to swipe.</span></button></li>
-      <li class="a-rise" style="--d:950ms"><button type="button" class="kd-row"><span class="kd-n">02</span><span class="kd-t">Event announcement</span><span class="kd-s">Key visuals for new events and reruns.</span></button></li>
-      <li class="a-rise" style="--d:1040ms"><button type="button" class="kd-row"><span class="kd-n">03</span><span class="kd-t">Character showcase</span><span class="kd-s">A new operator on one page.</span></button></li>
+      <li class="a-rise" style="--d:860ms"><button type="button" class="kd-row is-on" data-post="0"><span class="kd-n">01</span><span class="kd-t">Gameplay explainer</span><span class="kd-s">One side story, eight graphics to swipe.</span></button></li>
+      <li class="a-rise" style="--d:950ms"><button type="button" class="kd-row" data-post="2"><span class="kd-n">02</span><span class="kd-t">Event announcement</span><span class="kd-s">Dates, rewards and banners, one graphic each.</span></button></li>
+      <li class="a-rise" style="--d:1040ms"><button type="button" class="kd-row" data-post="7"><span class="kd-n">03</span><span class="kd-t">Character showcase</span><span class="kd-s">A new operator on one page.</span></button></li>
     </ol>
     <div class="pub" style="--d:1300ms"><p class="pub-h a-fade">Published on</p><div class="pub-row"><img class="a-pop" src="@img/platforms/facebook.png" alt="Facebook" title="Facebook"></div><p class="todo-line a-fade" style="--x:200ms"><span class="todo">To confirm</span><span>other platforms</span></p></div>
   </div>
 
-  <div class="fd a-rise" data-feed style="--d:500ms">
-    <div class="fd-phone">
-      <div class="fd-screen">
-        <div class="fd-top"><img src="@img/platforms/facebook.png" alt="Facebook"><span>arknightstw</span></div>
-        <div class="fd-view">
-          <div class="fd-feed">
-            <article class="fd-post" data-kind="0"><div class="fd-ph"><i class="fd-av"></i><p class="fd-pn">Arknights<span>Traditional Chinese edition</span></p></div><div class="fd-cap" aria-hidden="true"><i style="width:88%"></i><i style="width:56%"></i></div>
-              <div class="fd-media"><div class="fd-track"><img data-pic="set-1" src="@img/hg/set-1.webp" alt="Graphic 1 of 6. Title card: launch time, October 17 at 16:00, and the title."><img data-pic="set-2" src="@img/hg/set-2.webp" alt="Graphic 2 of 6. The Score system: story lines sorted into movements."><img data-pic="set-3" src="@img/hg/set-3.webp" alt="Graphic 3 of 6. Swiping through the chapters of one movement."><img data-pic="set-4" src="@img/hg/set-4.webp" alt="Graphic 4 of 6. Movement collection: every collected chapter."><img data-pic="set-5" src="@img/hg/set-5.webp" alt="Graphic 5 of 6. Sorting by reward progress and by completion."><img data-pic="set-6" src="@img/hg/set-6.webp" alt="Graphic 6 of 6. Inside a chapter: tabs for the other chapters of the same movement."></div></div><div class="fd-pf"><span class="fd-acts" aria-hidden="true"><i></i><i></i><i></i></span><span class="fd-dots" data-export="skip" aria-hidden="true"></span></div>
-            </article>
-            <article class="fd-post" data-kind="1"><div class="fd-ph"><i class="fd-av"></i><p class="fd-pn">Arknights<span>Traditional Chinese edition</span></p></div><div class="fd-cap" aria-hidden="true"><i style="width:88%"></i><i style="width:56%"></i></div>
-              <div class="fd-media"><img data-like="hg-2" alt="Event announcement in Traditional Chinese: a character under ship’s rigging, with the event title Exodus from the Pale Sea."></div><div class="fd-pf"><span class="fd-acts" aria-hidden="true"><i></i><i></i><i></i></span><span class="fd-dots" data-export="skip" aria-hidden="true"></span></div>
-            </article>
-            <article class="fd-post" data-kind="1"><div class="fd-ph"><i class="fd-av"></i><p class="fd-pn">Arknights<span>Traditional Chinese edition</span></p></div><div class="fd-cap" aria-hidden="true"><i style="width:88%"></i><i style="width:56%"></i></div>
-              <div class="fd-media"><img data-like="hg-1" alt="Event key visual in Traditional Chinese: three characters before a ruined cathedral at sunset, announcing a limited-time rerun."></div><div class="fd-pf"><span class="fd-acts" aria-hidden="true"><i></i><i></i><i></i></span><span class="fd-dots" data-export="skip" aria-hidden="true"></span></div>
-            </article>
-            <article class="fd-post" data-kind="2"><div class="fd-ph"><i class="fd-av"></i><p class="fd-pn">Arknights<span>Traditional Chinese edition</span></p></div><div class="fd-cap" aria-hidden="true"><i style="width:88%"></i><i style="width:56%"></i></div>
-              <div class="fd-media"><img data-like="hg-3" alt="Character showcase page in Traditional Chinese: a white-haired character on a dark purple page, with her skills listed on the left."></div><div class="fd-pf"><span class="fd-acts" aria-hidden="true"><i></i><i></i><i></i></span><span class="fd-dots" data-export="skip" aria-hidden="true"></span></div>
-            </article>
-            <article class="fd-post" data-kind="2"><div class="fd-ph"><i class="fd-av"></i><p class="fd-pn">Arknights<span>Traditional Chinese edition</span></p></div><div class="fd-cap" aria-hidden="true"><i style="width:88%"></i><i style="width:56%"></i></div>
-              <div class="fd-media"><img data-like="hg-4" alt="Character showcase page in Traditional Chinese: a character in black and red holding a scythe, with her skills listed on the left."></div><div class="fd-pf"><span class="fd-acts" aria-hidden="true"><i></i><i></i><i></i></span><span class="fd-dots" data-export="skip" aria-hidden="true"></span></div>
-            </article>
-          </div>
+  <div class="fb a-rise" data-fb data-src="feed.bin" style="--d:500ms">
+    <div class="fb-phone">
+      <div class="fb-screen">
+        <div class="fb-view">
+          <div class="fb-still"><img src="@img/hg/fb-phone.webp" alt="The Arknights Traditional Chinese page on Facebook, on a phone: the cover, the page name, 246K followers, and the Posts tab."></div>
+          <iframe class="fb-frame" title="The Arknights Facebook page, on a phone" tabindex="-1"></iframe>
+          <p class="fb-load" aria-live="polite"></p>
         </div>
       </div>
     </div>
-    <div class="fd-zoom">
-      <div class="fz is-on">
-        <p class="fz-k"><i></i>Gameplay explainer · 6 graphics</p>
-        <div class="fz-pic" data-round aria-hidden="true"><img data-like="set-1" alt=""><img data-like="set-2" alt=""><img data-like="set-3" alt=""><img data-like="set-4" alt=""><img data-like="set-5" alt=""><img data-like="set-6" alt=""></div>
-        <h3>Terminal display improvements</h3>
-        <p class="fz-s">Goes live October 17 at 16:00. One graphic for each screen of the update.</p>
-        <p class="fz-c">Graphic 1 of 6</p>
-      </div>
-      <div class="fz">
-        <p class="fz-k"><i></i>Event announcement</p>
-        <div class="fz-pic" data-round aria-hidden="true"><img data-like="hg-2" alt=""></div>
-        <h3>Exodus from the Pale Sea</h3>
-        <p class="fz-s">A side-story event, previewed: limited-time event opening soon.</p>
-      </div>
-      <div class="fz">
-        <p class="fz-k"><i></i>Event announcement · rerun</p>
-        <div class="fz-pic" data-round aria-hidden="true"><img data-like="hg-1" alt=""></div>
-        <h3>Zwillingstürme im Herbst</h3>
-        <p class="fz-s">A limited-time rerun of the event opens.</p>
-      </div>
-      <div class="fz">
-        <p class="fz-k"><i></i>Character showcase</p>
-        <div class="fz-pic" data-round aria-hidden="true"><img data-like="hg-3" alt=""></div>
-        <h3>Lappland the Decadenza</h3>
-        <p class="fz-s">A new six-star operator: her skills, class and voice cast on one page.</p>
-      </div>
-      <div class="fz">
-        <p class="fz-k"><i></i>Character showcase</p>
-        <div class="fz-pic" data-round aria-hidden="true"><img data-like="hg-4" alt=""></div>
-        <h3>Entelechia</h3>
-        <p class="fz-s">A new six-star operator, on the same layout.</p>
-      </div>
-      <div class="fz-strip"><button type="button" class="fz-th is-on" data-round aria-label="Post 1 of 5: Terminal display improvements"><img data-like="set-1" alt=""></button><button type="button" class="fz-th" data-round aria-label="Post 2 of 5: Exodus from the Pale Sea"><img data-like="hg-2" alt=""></button><button type="button" class="fz-th" data-round aria-label="Post 3 of 5: Zwillingstürme im Herbst"><img data-like="hg-1" alt=""></button><button type="button" class="fz-th" data-round aria-label="Post 4 of 5: Lappland the Decadenza"><img data-like="hg-3" alt=""></button><button type="button" class="fz-th" data-round aria-label="Post 5 of 5: Entelechia"><img data-like="hg-4" alt=""></button></div>
-      <p class="fz-note">In English: my translation of the text on each graphic.</p>
+    <div class="fz" aria-live="polite">
+      <p class="fz-k"><i></i><span class="fz-kind">Gameplay explainer</span></p>
+      <h3 class="fz-t">Ending a Grand Overture</h3>
+      <p class="fz-m">July 16, 2025 · 8 graphics</p>
+      <p class="fz-s">A side story’s new mechanics, enemies and rewards, one graphic for each.</p>
+      <button type="button" class="fz-pic" data-round aria-label="Next graphic"><img data-pic="go-1" src="@img/hg/go-1.webp" alt=""><span class="fz-c">1 / 8</span></button>
+      <div class="fz-strip"></div>
+      <p class="fz-note">The posts’ own text is in Traditional Chinese; the English here is mine.</p>
     </div>
+    <!-- The English beside the phone, one line for each post of the page, in its order. data-graphics: how many graphics
+         the post has; data-img: a picture in the deck to show before the page has loaded. -->
+    <ul class="fb-en" hidden>
+      <img data-pic="sys-1" src="@img/hg/sys-1.webp" alt="" hidden>
+      <li data-kind="Gameplay explainer" data-title="Ending a Grand Overture" data-date="July 16, 2025" data-graphics="8" data-img="go-1">A side story’s new mechanics, enemies and rewards, one graphic for each.</li>
+      <li data-kind="Event announcement" data-title="A Gift of Time" data-date="June 23, 2025" data-graphics="2">Event dates, event furniture and a new outfit for Amiya.</li>
+      <li data-kind="Event announcement" data-title="See You Soon" data-date="August 22, 2025" data-graphics="7" data-img="sys-1">A story collection: its stages, rewards, banner, outfits and furniture, one graphic for each.</li>
+      <li data-kind="Event results" data-title="Polyvision Museum" data-date="September 17, 2025" data-graphics="4">Fun numbers from the event, in four graphics.</li>
+      <li data-kind="Event announcement" data-title="Exodus from the Pale Sea" data-graphics="1">A side-story event, opening soon.</li>
+      <li data-kind="Gameplay explainer" data-title="Terminal display improvements" data-graphics="6">A system update: chapters and progress shown a new way, in six graphics.</li>
+      <li data-kind="Event announcement · rerun" data-title="Zwillingstürme im Herbst" data-graphics="1">A limited-time rerun of the event opens.</li>
+      <li data-kind="Character showcase" data-title="Lappland the Decadenza" data-graphics="1" data-img="hg-3">A new six-star operator: her class and skills on one page.</li>
+      <li data-kind="Character showcase" data-title="Entelechia" data-graphics="1">A new six-star operator, on the same layout.</li>
+    </ul>
   </div>
-  <aside class="notes">And this is where the assets go: the official Facebook page for the Traditional Chinese edition, on a phone. Three kinds of image post. A gameplay explainer: one update, six graphics to swipe. Right arrow. Event announcements: a key visual for each new event or rerun. Right arrow. And character showcases: a new operator on one page. Beside the phone is each graphic, larger, with its text in English. That’s Arknights. (A row on the left or a small picture jumps to a post; the feed scrolls with the wheel.)</aside>
+  <aside class="notes">And this is where the assets go: the official Facebook page for the Traditional Chinese edition, on a phone. Three kinds of image post. A gameplay explainer: one side story’s new mechanics, enemies and rewards, eight graphics to swipe. [Right arrow] Event announcements: dates, rewards and banners, one graphic for each. [Right arrow] And character showcases: a new operator on one page. Beside the phone is the same post, in English. That’s Arknights. (A row on the left jumps to its post; the phone scrolls, and its pictures open large.)</aside>
 </section>
 
 <!-- 11. Frontier Messenger (Part 3), one slide: the five rows for this body of work, the event photos and three results.

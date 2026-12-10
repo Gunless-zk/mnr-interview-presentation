@@ -6,3 +6,6 @@ node_modules/
 
 # The portal preview is published only in encrypted form (public/portal.bin); see tools/prepare-portal.mjs
 src/portal/
+
+# The Facebook page module (slide 10) is published only in encrypted form too (public/feed.bin)
+src/feed/

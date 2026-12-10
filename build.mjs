@@ -58,17 +58,20 @@ html = html.replace(/\{\{(\w+)\}\}/g, (m, k) => (k in publicCfg ? esc(publicCfg[
 mkdirSync(join(root, 'public'), { recursive: true });
 writeFileSync(join(root, 'public/index.html'), html);
 
-// The partner portal preview (slide "The partner portal") is a page of its own, shown in a frame on the slide.
-// It is encrypted with the same unlock value into public/portal.bin: 16 bytes of salt, 12 of IV, then the data.
-// Its source (src/portal/portal.html, made by tools/prepare-portal.mjs) is not kept in the repository; when it is
-// absent, the portal.bin already in public/ is left as it is (it stays valid as long as "unlock" does not change).
-const portalSrc = join(root, 'src/portal/portal.html');
-if (existsSync(portalSrc)) {
-  const pSalt = randomBytes(16), pIv = randomBytes(12);
-  const pKey = pbkdf2Sync(cfg.unlock, pSalt, cfg.iterations, 32, 'sha256');
-  const pc = createCipheriv('aes-256-gcm', pKey, pIv);
-  const out = Buffer.concat([pSalt, pIv, pc.update(readFileSync(portalSrc)), pc.final(), pc.getAuthTag()]);
-  writeFileSync(join(root, 'public/portal.bin'), out);
-  console.log(`Built public/portal.bin: ${(out.length / 1048576).toFixed(2)} MB`);
-} else if (existsSync(join(root, 'public/portal.bin'))) console.log('Kept public/portal.bin (no src/portal/portal.html here)');
+// Two slides show a page of its own in a frame: the partner portal (slide "The partner portal", in a browser window)
+// and the Arknights Facebook page (slide "Arknights posts, in the feed", in a phone). Each is encrypted with the same
+// unlock value into public/<name>.bin: 16 bytes of salt, 12 of IV, then the data. Their sources (src/portal/portal.html,
+// made by tools/prepare-portal.mjs, and src/feed/feed.html, Zikang's module) are not kept in the repository; when one
+// is absent, the .bin already in public/ is left as it is (it stays valid as long as "unlock" does not change).
+for (const [name, file] of [['portal', 'src/portal/portal.html'], ['feed', 'src/feed/feed.html']]) {
+  const src = join(root, file), bin = `public/${name}.bin`;
+  if (existsSync(src)) {
+    const pSalt = randomBytes(16), pIv = randomBytes(12);
+    const pKey = pbkdf2Sync(cfg.unlock, pSalt, cfg.iterations, 32, 'sha256');
+    const pc = createCipheriv('aes-256-gcm', pKey, pIv);
+    const out = Buffer.concat([pSalt, pIv, pc.update(readFileSync(src)), pc.final(), pc.getAuthTag()]);
+    writeFileSync(join(root, bin), out);
+    console.log(`Built ${bin}: ${(out.length / 1048576).toFixed(2)} MB`);
+  } else if (existsSync(join(root, bin))) console.log(`Kept ${bin} (no ${file} here)`);
+}
 console.log(`Built public/index.html: ${count} slides, ${(html.length / 1024).toFixed(0)} KB`);
