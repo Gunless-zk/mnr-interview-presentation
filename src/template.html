@@ -321,6 +321,70 @@ button.io-tile:hover .io-th img{transform:scale(1.045)}
 .made-q{font-weight:400}
 .made-n{margin-top:10px;font:400 14px/1.5 var(--font);letter-spacing:-.008em;color:var(--ink-2)}
 .tool--plain{padding:0 11px}
+/* A phone with a feed (Arknights posts). The feed's interface is drawn for this deck; the pictures in it are the real graphics.
+   Left of it (in the slide's left column) the kinds of post; right of it the post in view, larger, with its words in English. */
+.kd{margin-top:24px;border-top:1px solid var(--line)}
+.kd-row{display:grid;grid-template-columns:34px 1fr;gap:2px 0;width:100%;padding:11px 0 12px;border:0;border-bottom:1px solid var(--line);background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.kd-row:focus-visible{outline:2px solid var(--fire);outline-offset:2px;border-radius:4px}
+.kd-n{grid-row:1 / 3;padding-top:5px;font:500 13px/1.3 var(--font);font-variant-numeric:tabular-nums;color:var(--mut);transition:color .4s ease}
+.kd-t{font:600 20px/1.2 var(--font);letter-spacing:-.03em;color:var(--mut);transition:color .4s ease}
+.kd-s{font:400 14px/1.45 var(--font);letter-spacing:-.008em;color:var(--ink-2)}
+.kd-row.is-on .kd-t,.kd-row:hover .kd-t{color:var(--ink)}
+.kd-row.is-on .kd-n{color:var(--fire-2)}
+.fd{position:absolute;left:540px;right:56px;top:96px;bottom:70px}
+.fd-phone{position:absolute;left:10px;top:0;bottom:0;width:276px;padding:9px;border-radius:42px;background:var(--dark);box-shadow:0 34px 60px -34px rgba(0,0,0,.55)}
+.fd-screen{position:relative;height:100%;border-radius:33px;background:#fff;overflow:hidden}
+.fd-top{display:flex;align-items:center;gap:8px;height:46px;padding:0 14px;border-bottom:1px solid var(--line);font:600 13.5px/1 var(--font);letter-spacing:-.01em;color:var(--ink)}
+.fd-top img{display:block;width:22px;height:22px}
+.fd-view{position:absolute;left:0;right:0;top:46px;bottom:0;overflow:hidden;touch-action:none;cursor:grab}
+.fd-feed{transition:transform .9s var(--ease-io)}
+.fd-post{padding:11px 0 11px;border-bottom:7px solid var(--soft)}
+.fd-ph{display:flex;align-items:center;gap:8px;padding:0 13px}
+.fd-av{flex:none;display:block;width:30px;height:30px;border-radius:50%;background:var(--ink)}
+.fd-pn{font:600 12.5px/1.25 var(--font);letter-spacing:-.01em;color:var(--ink)}
+.fd-pn span{display:block;font:500 10.5px/1.3 var(--font);letter-spacing:0;color:var(--mut)}
+.fd-cap{display:grid;gap:5px;padding:10px 13px}       /* the caption's place: bars until the real post text is supplied */
+.fd-cap i,.fd-acts i{display:block;height:7px;border-radius:4px;background:var(--soft)}
+.fd-cap p{font:400 11.5px/1.45 var(--font);color:var(--ink)}       /* for the real post text, when it is supplied: a <p> in place of the bars */
+.fd-media{position:relative;aspect-ratio:16/9;overflow:hidden;background:var(--dark)}
+.fd-media img{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.fd-media::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 0 2px var(--fire);opacity:0;transition:opacity .4s ease}       /* the post that is shown larger */
+.fd-post.is-cur .fd-media::after{opacity:1}
+.fd-track{display:flex;height:100%;transition:transform .7s var(--ease)}
+.fd-track img{flex:none}
+.fd-pf{display:flex;align-items:center;justify-content:space-between;padding:10px 13px 0}
+.fd-acts{display:flex;gap:8px}
+.fd-acts i{width:34px}
+.fd-dots{display:flex;gap:4px}
+.fd-dots i{display:block;width:5px;height:5px;border-radius:50%;background:var(--line);transition:background .3s ease}
+.fd-dots i.is-on{background:var(--fire)}
+.fd-zoom{position:absolute;left:326px;right:0;top:0;bottom:0}
+.fz{position:absolute;left:0;right:0;top:8px;opacity:0;transform:translateY(12px);transition:opacity .4s ease,transform .7s var(--ease);pointer-events:none}
+.fz.is-on{opacity:1;transform:none;transition-delay:.25s}
+.fz-k{display:flex;align-items:center;gap:8px;font:500 13.5px/20px var(--font);color:var(--mut)}
+.fz-k i{flex:none;display:block;width:7px;height:7px;border-radius:50%;background:var(--fire)}
+.fz-pic{position:relative;margin-top:12px;aspect-ratio:16/9;border-radius:8px;overflow:hidden;background:var(--dark);box-shadow:0 26px 50px -30px rgba(0,0,0,.45)}
+.fz-pic img{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .6s ease}
+.fz-pic img.is-on{opacity:1}
+.fz h3{margin-top:20px;font:var(--dw) 26px/1.12 var(--display);letter-spacing:-.035em}
+.fz-s{margin-top:8px;font:400 14px/1.5 var(--font);letter-spacing:-.008em;color:var(--ink-2)}
+.fz-c{margin-top:12px;font:500 13px/1.3 var(--font);font-variant-numeric:tabular-nums;color:var(--mut)}
+.fz-note{position:absolute;left:0;right:0;bottom:2px;font:400 12.5px/1.4 var(--font);color:var(--mut)}
+.fz-strip{position:absolute;left:0;right:0;bottom:34px;display:grid;grid-template-columns:repeat(5,1fr);gap:8px}       /* the five posts of the feed; one jumps to its post */
+.fz-th{display:block;padding:0;border:0;border-radius:5px;overflow:hidden;aspect-ratio:16/9;background:var(--dark);cursor:pointer;transition:box-shadow .3s ease}
+.fz-th img{display:block;width:100%;height:100%;object-fit:cover;opacity:.5;transition:opacity .3s ease}
+.fz-th.is-on img,.fz-th:hover img{opacity:1}
+.fz-th.is-on{box-shadow:0 0 0 2px var(--paper),0 0 0 4px var(--fire)}
+.fz-th:focus-visible{outline:2px solid var(--fire);outline-offset:3px}
+.pub .todo-line{font:400 14px/1.4 var(--font);letter-spacing:-.008em;color:var(--ink-2)}
+.static .kd-t{color:var(--ink)}
+.static .fz-th img{opacity:1}
+.static .kd-row.is-on .kd-n{color:var(--mut)}
+.static .fd-post:nth-child(n+3),.static .fd-post:nth-child(2) .fd-pf,.static .fd-track img:nth-child(n+2),.static .fz:not(.is-on),.static .fz-pic img:not(.is-on){display:none}       /* a still copy: the top of the feed, nothing cut by an edge */
+.static .fd-post:nth-child(2){border-bottom:0}
+.static .fd-post{padding:6px 0 8px}       /* a little tighter, so the second picture ends above the screen's round corners (a PowerPoint picture is not clipped by them) */
+.static .fd-cap{padding:7px 13px 8px}
+
 /* One graphic in four stages (Arknights): a frame with the stages laid one over another, each wiped in from the left; under it
    the four stages as cards. Right arrow walks them; a card jumps to its stage. */
 .sg{position:absolute;left:540px;right:56px;top:96px;bottom:70px;display:flex;flex-direction:column;justify-content:space-between}
@@ -741,6 +805,8 @@ button.io-tile:hover .io-th img{transform:scale(1.045)}
   .step{opacity:1!important;transform:none!important}
   .rd-strip button{opacity:1!important;transform:none!important}
   .vt-row,.lens,.sg-edge,.io-tn svg{display:none!important}
+  .fd-feed,.fd-track{transform:none!important}
+  .kd-t{color:var(--ink)!important}
   .sg-layer{display:none;clip-path:none!important}
   .sg-layer.is-still{display:block}
   .sg-thumb img,.sg-pin{opacity:1!important}
@@ -991,6 +1057,7 @@ function splitText(node) {
 function startDeck(html) {
   stage.innerHTML = html;                       // content is authored by the deck owner and authenticated by AES-GCM
   deck.slides = $$('.slide', stage);
+  $$('img[data-like]', stage).forEach(im => { const from = $(`img[data-pic="${im.dataset.like}"]`, stage); if (from) im.src = from.getAttribute('src'); });       // a picture used on several slides is in the file once
   const n = deck.slides.length;
   deck.slides.forEach((s, i) => {
     const label = s.dataset.label || ($('.title', s) || $('h1,h2', s) || {}).textContent || '';
@@ -1028,6 +1095,12 @@ function startDeck(html) {
       const i = deck.slides.findIndex(x => x.dataset.label === b.dataset.go); if (i < 0) return;
       show(i); if (e.detail > 0) stage.focus({ preventScroll: true });
     }));
+    $$('[data-feed]', s).forEach(r => {             // the kinds of post after the first are steps of the slide
+      const fd = makeFeed(r, s), base = s._steps.length; r._fd = fd;
+      for (let k = 1; k < fd.n; k++) s._steps.push([]);
+      s._hooks.push((k, instant) => fd.go(k - base, instant)); s._shown.push(fd.start); s._hidden.push(fd.stop);
+      $$('.kd-row', s).forEach((b, i) => b.addEventListener('click', e => { setSteps(s, base + i); ui(); if (e.detail > 0) stage.focus({ preventScroll: true }); }));
+    });
     $$('[data-stages]', s).forEach(r => {           // the stages after the first are steps of the slide
       const sg = makeStages(r, s), base = s._steps.length; r._sg = sg;
       for (let k = 1; k < sg.n; k++) s._steps.push([]);
@@ -1169,7 +1242,7 @@ viewport.addEventListener('pointerup', e => {
   if (!down) return; const dx = e.clientX - down.x, dy = e.clientY - down.y; down = null;
   if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) { swiped = true; setTimeout(() => { swiped = false; }, 350); dx < 0 ? next() : prev(); }
 });
-stage.addEventListener('click', e => { if (swiped) { swiped = false; return; } if (e.target.closest('a,button,[data-reader],[data-compare],[data-film],[data-portal],.sw')) return; next(); });       // .sw: the post wall and its take-apart view have clicks of their own
+stage.addEventListener('click', e => { if (swiped) { swiped = false; return; } if (e.target.closest('a,button,[data-reader],[data-compare],[data-film],[data-portal],[data-feed],.sw')) return; next(); });       // .sw: the post wall and its take-apart view have clicks of their own
 $('#bar').addEventListener('click', e => { if (e.detail > 0) stage.focus({ preventScroll: true }); });
 $('#b-prev').addEventListener('click', prev);
 $('#b-next').addEventListener('click', next);
@@ -1203,6 +1276,8 @@ function staticCopy(s) {
   $$('.fl-screen', c).forEach(e => e.classList.remove('is-playing', 'is-live')); $$('.tl-tip', c).forEach(e => e.remove());
   $$('[data-lights]', c).forEach(e => e.classList.remove('has-hot'));
   $$('[data-reader]', c).forEach(r => readerSet(r, +(r.dataset.static || 0)));
+  $$('[data-feed]', c).forEach(f => { $('.fd-feed', f).style.transform = ''; $$('.fd-track', f).forEach(t => { t.style.transform = ''; }); $$('.fd-post', f).forEach((p, i) => p.classList.toggle('is-cur', i === 0)); $$('.fz', f).forEach((z, i) => z.classList.toggle('is-on', i === 0)); $$('.fz-th', f).forEach((z, i) => z.classList.toggle('is-on', i === 0)); $$('.fz-pic', f).forEach(pic => $$('img', pic).forEach((im, i) => im.classList.toggle('is-on', i === 0))); $$('.fz-c', f).forEach(e => { e.textContent = e.textContent.replace(/\d+ of/, '1 of'); }); });
+  $$('.kd-row', c).forEach((r, i) => r.classList.toggle('is-on', i === 0));
   $$('[data-stages]', c).forEach(r => { const k = +(r.dataset.static || 0); r.dataset.at = k; $$('.sg-layer', r).forEach((l, i) => l.classList.toggle('is-still', i === k)); $$('.sg-card', r).forEach((cd, i) => { cd.classList.toggle('is-on', i === k); cd.classList.remove('is-done'); }); });
   if (c.dataset.views) $$('[data-view-panel]', c).forEach(pn => { pn.hidden = pn.dataset.viewPanel !== c.dataset.views; });
   $$('.ba-stage', c).forEach(st => { st.style.setProperty('--cut', '50%'); st.classList.remove('is-end-l', 'is-end-r', 'is-glide'); });
@@ -1238,6 +1313,41 @@ $('#b-pdf').addEventListener('click', () => window.print());
    A row label named Product, Audience, Demographics, Technology or Distribution gets its mark from the
    <template id="kv-icons">. A mark plays its motion (class pph-play, as in the set's own page) once shortly after
    its row has arrived, one after another down the column, and again whenever its row is pointed at. */
+// A phone with a feed: go(k) scrolls it to the first post of kind k; the post at the top of the view is the one shown larger
+// beside the phone. A post with several pictures swipes by itself while it is that post. Wheel and drag scroll the feed.
+function makeFeed(root, slide) {
+  const view = $('.fd-view', root), feed = $('.fd-feed', root), posts = $$('.fd-post', feed), rows = $$('.kd-row', slide), zooms = $$('.fz', root);
+  const first = []; posts.forEach((p, i) => { const k = +p.dataset.kind; if (first[k] == null) first[k] = i; });
+  const sets = posts.map((p, i) => { const tr = $('.fd-track', p); if (!tr) return null; const n = tr.children.length, dots = $('.fd-dots', p); for (let k = 0; k < n; k++) dots.append(el('i')); return { tr, n, dots, big: $$('.fz-pic img', zooms[i]), count: $('.fz-c', zooms[i]), at: 0 }; });
+  $$('.fz-pic', root).forEach(pic => { const ims = $$('img', pic); if (ims.length === 1) ims[0].classList.add('is-on'); });
+  const ths = $$('.fz-th', root); let y = 0, cur = -1, timer = null, drag = null;
+  const paintSet = s => { s.tr.style.transform = `translateX(${-s.at * 100}%)`; [...s.dots.children].forEach((d, k) => d.classList.toggle('is-on', k === s.at)); s.big.forEach((im, k) => im.classList.toggle('is-on', k === s.at)); if (s.count) s.count.textContent = `Graphic ${s.at + 1} of ${s.n}`; };
+  const run = on => { clearInterval(timer); timer = null; const s = sets[cur]; if (on && s && !reduced()) timer = setInterval(() => { s.at = (s.at + 1) % s.n; paintSet(s); }, 2400); };
+  function mark(pick) {
+    let best = 0; posts.forEach((p, i) => { if (p.offsetTop <= y + 60) best = i; });
+    if (y >= feed.offsetHeight - view.offsetHeight - 2) best = posts.length - 1;                 // at the end of the feed: its last post
+    if (pick != null) best = pick;
+    if (best === cur) return; cur = best;
+    posts.forEach((p, i) => p.classList.toggle('is-cur', i === cur)); zooms.forEach((z, i) => z.classList.toggle('is-on', i === cur)); ths.forEach((b, i) => b.classList.toggle('is-on', i === cur));
+    const k = +posts[cur].dataset.kind; rows.forEach((r, i) => { r.classList.toggle('is-on', i === k); if (i === k) r.setAttribute('aria-current', 'true'); else r.removeAttribute('aria-current'); });
+    run(slide.classList.contains('is-active'));
+  }
+  function set(v, instant, pick) { y = Math.max(0, Math.min(Math.max(0, feed.offsetHeight - view.offsetHeight), v)); feed.style.transition = instant ? 'none' : ''; feed.style.transform = `translateY(${-y}px)`; mark(pick); }
+  const toPost = (i, instant) => set(posts[i].offsetTop, instant, i);
+  ths.forEach((b, i) => b.addEventListener('click', () => toPost(i)));
+  view.addEventListener('wheel', e => { e.preventDefault(); set(y + e.deltaY, true); }, { passive: false });
+  view.addEventListener('pointerdown', e => { drag = { y0: e.clientY, at: y, k: view.offsetHeight / (view.getBoundingClientRect().height || 1), moved: false }; });
+  window.addEventListener('pointermove', e => { if (!drag) return; const d = (drag.y0 - e.clientY) * drag.k; if (Math.abs(d) > 4) drag.moved = true; if (drag.moved) set(drag.at + d, true); });
+  window.addEventListener('pointerup', () => { if (drag) setTimeout(() => { drag = null; }, 0); });
+  feed.addEventListener('click', e => {                       // a post: bring it to the top; its pictures, when it is already there: the next one
+    if (drag && drag.moved) return; const p = e.target.closest('.fd-post'); if (!p) return; const i = posts.indexOf(p), s = sets[i];
+    if (i === cur && s && e.target.closest('.fd-media')) { s.at = (s.at + 1) % s.n; paintSet(s); run(true); } else toPost(i);
+  });
+  sets.forEach(s => s && paintSet(s)); set(0, true);
+  return { n: first.length, go: (k, instant) => toPost(first[Math.max(0, Math.min(first.length - 1, k))], instant), start: () => run(true), stop: () => run(false),
+    rest: () => { sets.forEach(s => { if (s) { s.at = 0; paintSet(s); } }); toPost(0, true); } };
+}
+
 // One graphic in four stages: the layers of a frame, wiped in from the left one over another; the cards under it name them.
 // go(k) shows stage k (0 is the first). The last stage runs through the released set while the slide is on screen.
 function makeStages(root, slide) {
@@ -1655,7 +1765,7 @@ function makeReader(root) {
   return root._reader;
 }
 // Printing shows each reader on its chosen spread, then puts it back
-window.addEventListener('beforeprint', () => { $$('[data-reader]', stage).forEach(r => { r._was = +r.dataset.spread || 0; readerSet(r, +(r.dataset.static || 0)); }); $$('[data-stages]', stage).forEach(r => { if (!r._sg) return; r._wasAt = r._sg.at(); r._sg.go(+(r.dataset.static || 0), true); }); deck.slides.forEach(s => (s._hidden || []).forEach(f => f())); });
+window.addEventListener('beforeprint', () => { $$('[data-feed]', stage).forEach(r => { if (r._fd) r._fd.rest(); }); $$('[data-reader]', stage).forEach(r => { r._was = +r.dataset.spread || 0; readerSet(r, +(r.dataset.static || 0)); }); $$('[data-stages]', stage).forEach(r => { if (!r._sg) return; r._wasAt = r._sg.at(); r._sg.go(+(r.dataset.static || 0), true); }); deck.slides.forEach(s => (s._hidden || []).forEach(f => f())); });
 window.addEventListener('afterprint', () => { $$('[data-reader]', stage).forEach(r => readerSet(r, r._was || 0)); $$('[data-stages]', stage).forEach(r => { if (r._sg) r._sg.go(r._wasAt || 0, true); }); const s = deck.slides[deck.i]; if (s) (s._shown || []).forEach(f => f()); });
 
 /* ================= Charts (SVG) ================= */

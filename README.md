@@ -73,7 +73,7 @@ node build.mjs          # Node 18 以上，不需要安装依赖
 - 动效：解锁时黑色圆形铺满再打开；翻页是一道细边扫过，下一页紧跟着展开；标题逐词升起；封面作品卡片飞入后缓慢漂浮；路线从左到右画出，圆点依次出现。
 - 所有入场动效只在当前页播放，静止状态就是完成状态，所以导出的 PPT、PDF 和缩略图都是完整画面。系统开了“减少动态效果”时动效自动关闭。
 
-## 目前的页面（9 页）
+## 目前的页面（10 页）
 
 Ontario Wood 这部分的讲法：我设计并开发了 partner portal；portal 里面有 catalogue 和 brand film；portal 之外还有社媒。
 
@@ -88,8 +88,9 @@ Ontario Wood 这部分的讲法：我设计并开发了 partner portal；portal 
 | 7 | Social posts in plain language（portal 之外） | 左边：发帖流程（Draft → Review → Accessibility check → Approval → Publish），无障碍检查那一站下面展开 AODA 的六项；右边：帖子墙四列反向滚动，点任意一张会把它拆成三个图层（见下）。这一页没有分步 |
 | 8 | Arknights, in Traditional Chinese（Part 2 的 intro） | 版式和第 3 页相同：一句话介绍鹰角和这份工作；四项工作内容（Listen、Measure、Coordinate、Produce，来自简历）；四张素材图（这里不是链接）。没有分步 |
 | 9 | Arknights assets, wireframe to release | 左边：这部分作品的五行信息表（只在这一页出现）。右边：一张图的四个阶段（Wireframe → Mid-fidelity → High-fidelity → Ready to use），按 → 一步一步从左向右擦入；到第 3 阶段出现四个检查点，到第 4 阶段画面在一组六张成品之间轮换。画面下面四张卡片，点任意一张直接跳到那个阶段 |
+| 10 | Arknights posts, in the feed | 左边：三类图文贴（Gameplay explainer、Event announcement、Character showcase）。中间：一部手机，里面是五条贴文的 feed。右边：当前这条贴文的大图和图上文字的英文。按 → 走三类（两步），feed 滚到那一类的第一条；点左边的行、右下的小图也可以跳；手机里可以用滚轮或拖动。第一条的六张图自己轮播 |
 
-导出的 PPT 和 PDF 里，这些都是静止的完成画面（标题固定为 Hi,，portal 是首屏的截图，帖子墙是 6 张的网格，影片是剧照加展开的剪辑时间线，第 9 页停在第 3 阶段并带四个检查点）。
+导出的 PPT 和 PDF 里，这些都是静止的完成画面（标题固定为 Hi,，portal 是首屏的截图，帖子墙是 6 张的网格，影片是剧照加展开的剪辑时间线，第 9 页停在第 3 阶段并带四个检查点，第 10 页是 feed 的最上面两条）。
 
 ## 第 4 页的 partner portal
 
@@ -164,6 +165,17 @@ Ontario Wood 这部分的讲法：我设计并开发了 partner portal；portal 
 - `data-static="2"` 决定导出的 PPT、PDF 和总览里停在哪个阶段（从 0 数，2 是 High-fidelity）。
 - 第 2 阶段那张图和成品不是同一条公告（它是「調整裝扮輪換頻率」，成品是「終端展示優化」），讲的时候说明它是另一条帖子的例子。
 - 没到的阶段，卡片只把小图调暗，文字不变淡，保证一直读得清。
+
+## 第 10 页：手机里的贴文
+
+右边是 `.fd[data-feed]`：一部手机（`.fd-phone`）加旁边的放大栏（`.fd-zoom`）。`makeFeed()` 把第 2、3 类登记成这一页的两步。
+
+- 手机里的界面是为这套幻灯片画的中性 feed，不是照着任何 App 的界面做的；顶栏的平台图标用的是 `src/img/platforms/facebook.png`（Zikang 提供的文件）。贴文里的图是真实素材。
+- 贴文的文字现在是灰条（`.fd-cap` 里的两个 `<i>`）。拿到真实的贴文文字后，把灰条换成 `<p>文字</p>` 就行，样式已经写好。页面名 “Arknights / Traditional Chinese edition” 和顶栏的 `arknightstw` 也在这里改。
+- 放大栏的英文标题和说明是图上文字的翻译，写在 `slides.html` 的 `.fz` 里，每条贴文一块，顺序和 feed 里一致。
+- 每条贴文的 `data-kind`（0、1、2）决定它属于左边哪一行。
+- 图不重复存：别的页面上已经有的图，在那边的 `<img>` 上标 `data-pic="名字"`，这一页写 `<img data-like="名字">`，打开时脚本把地址抄过来（第 8 页的 `hg-2` 也是这样借封面的）。
+- 导出的 PPT、PDF 里是 feed 最上面的两条；`.static` 下贴文的间距略小一点，让第二张图停在屏幕圆角上方（PowerPoint 的图片不会被圆角裁掉）。
 
 ## 社媒页的平台图标
 
