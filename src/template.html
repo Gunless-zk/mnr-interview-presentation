@@ -217,25 +217,21 @@ button,input{font:inherit;color:inherit;letter-spacing:inherit}
 .route p{position:absolute;top:20px;font:400 13.5px/1.3 var(--font);color:var(--on-dark);white-space:nowrap}
 .route b{margin-right:5px;color:#fff;font-weight:600;font-variant-numeric:tabular-nums}
 
-/* ---------- Section intros (Ontario Wood, Arknights): who and where on top, a line of five stops, four pictures ---------- */
-.io-head{position:absolute;left:56px;top:92px;width:640px}
+/* ---------- Section intros (Ontario Wood, Arknights): on the left who and where, then five rows set like the rows on About me;
+   on the right four pictures, two by two ---------- */
+.io-l{position:absolute;left:56px;top:92px;bottom:70px;width:500px;display:flex;flex-direction:column}
 .io .title{margin-top:10px;font-size:50px}
-.io-side{position:absolute;left:716px;right:56px;top:124px}
-.io-lead{font:400 18px/1.5 var(--font);letter-spacing:-.015em;color:var(--ink-2)}
-.io-meta{margin-top:12px;font:500 13.5px/1.4 var(--font);color:var(--mut)}
-.io-flow{position:absolute;left:56px;right:56px;top:262px}
-.io-flow > .hair{left:22px;right:calc(20% - 22px);top:22px}
-.io-flow ol{position:relative;display:grid;grid-template-columns:repeat(5,1fr)}
-.io-flow li{padding-right:16px}
+.io-lead{margin-top:22px;font:400 18px/1.5 var(--font);letter-spacing:-.015em;color:var(--ink-2)}
+.io-meta{margin-top:10px;font:500 13.5px/1.4 var(--font);color:var(--mut)}
+.kvs.io-rows{margin-top:auto}       /* the rows sit on the bottom line, like the pictures beside them */
+.kvs.io-rows > div{grid-template-columns:190px 1fr}
+.io-k{display:inline-block;width:32px;font:500 13px/1 var(--font);font-style:normal;letter-spacing:0;font-variant-numeric:tabular-nums;vertical-align:1.5px}
+.io-rows > .is-go .io-k{color:var(--fire-2)}
 .io-g{display:flex;align-items:center;justify-content:center;width:44px;height:44px;border:1px solid var(--line);border-radius:50%;background:var(--paper);color:var(--ink)}
 .io-g--go{border-color:var(--fire);background:var(--fire);color:#fff}
 .io-n{margin-top:15px;font:500 13px/1.3 var(--font);font-variant-numeric:tabular-nums;color:var(--mut)}
-.io-flow h3{margin-top:3px;font:var(--dw) 23px/1.15 var(--display);letter-spacing:-.035em}
 .io-s{margin-top:7px;font:400 14px/1.45 var(--font);letter-spacing:-.008em;color:var(--ink-2)}
-.io-run{position:absolute;left:22px;top:18px;z-index:1;width:9px;height:9px;margin-left:-4.5px;border-radius:50%;background:var(--fire);box-shadow:0 0 0 4px rgba(242,73,29,.18);opacity:0}       /* one pulse down the line; each stop comes in as it passes */
-.slide.is-in .io-flow--run .io-run{animation:iorun 2s cubic-bezier(.45,0,.55,1) .8s both}
-@keyframes iorun{0%{left:22px;opacity:0}7%{opacity:1}93%{opacity:1}100%{left:calc(80% + 22px);opacity:0}}
-.io-works{position:absolute;left:56px;right:56px;top:458px;display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.io-works{position:absolute;left:592px;right:56px;top:96px;bottom:70px;display:grid;grid-template-columns:1fr 1fr;gap:26px 16px;align-content:end}
 .io-tile{display:block;width:100%;margin:0;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left}
 button.io-tile{cursor:pointer}
 button.io-tile:focus-visible{outline:2px solid var(--fire);outline-offset:4px;border-radius:8px}

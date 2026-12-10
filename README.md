@@ -83,12 +83,12 @@ Ontario Wood 这部分的讲法：我设计并开发了 partner portal；portal 
 | --- | --- | --- |
 | 1 | Cover | 作品卡片飞入后漂浮 |
 | 2 | About me | 标题第一行在 Hi, / Bonjour, / 你好， 之间切换；底部是一条经历线 |
-| 3 | Ontario Wood, and how I work（Part 1 的 intro） | 上面：一句话介绍 Ontario Wood 和职位。中间：工作流程的五站（Take initiative → Research → Propose → Present → Build），一个红橙色的点沿线走一遍，走到哪一站哪一站出现。下面：四张作品小图（portal、catalogue、film、social），点任意一张跳到那一页。这一页没有分步 |
+| 3 | Ontario Wood, and how I work（Part 1 的 intro） | 左边：标题、一句话介绍、职位，下面是工作流程五行（Take initiative、Research、Propose、Present、Build），排法和 About me 的信息行一样。右边：四张作品小图排成两行两列（portal、catalogue、film、social），点任意一张跳到那一页。这一页没有分步 |
 | 4 | The partner portal | 右边的浏览器窗口里是真的在运行的 portal：选语言、滚动、翻 catalogue、搜地图都可以。窗口栏右侧两个按钮：重新开始、放大 / 缩小（也可以按 B） |
 | 5 | Point-of-sale catalogue（portal 里面，1/2） | 新旧对比（可拖动），另有整本翻页视图；放大镜（Z） |
 | 6 | Brand guidelines film（portal 里面，2/2） | 默认暂停在一张剧照上，点画面（或按 P）播放 14 秒带声音的片段；按 → 或点影片下方那一栏，展开 DaVinci Resolve 的剪辑时间线（13 条视频轨、88 个片段、23 个标记），鼠标指到片段上显示名称 |
 | 7 | Social posts in plain language（portal 之外） | 左边：发帖流程（Draft → Review → Accessibility check → Approval → Publish），无障碍检查那一站下面展开 AODA 的六项；右边：帖子墙四列反向滚动，点任意一张会把它拆成三个图层（见下）。这一页没有分步 |
-| 8 | Arknights, in Traditional Chinese（Part 2 的 intro） | 版式和第 3 页相同：一句话介绍鹰角和这份工作；四项工作内容（Listen、Measure、Coordinate、Produce，来自简历）；四张素材图（这里不是链接）。没有分步 |
+| 8 | Arknights, in Traditional Chinese（Part 2 的 intro） | 版式和第 3 页相同：左边五行（Listen、Measure、Coordinate、Produce，来自简历，加一行指向下一页），右边四张素材图（这里不是链接）。没有分步 |
 | 9 | One key visual, from sketch to final | 左边：竖着的流程四站（Sketch → Base art → Rough layout → Final）。右边：占右半屏的画框。按 → 一站一站走，画框从每一步的示意图擦到成稿 KV（前三张是为幻灯片画的示意图）；第五次按 →（或点图）画框向左展开成整张图。五行信息表不在这一页了 |
 | 10 | Arknights posts, in the feed | 左边：三类图文贴（Gameplay explainer、Event announcement、Character showcase）。中间：一部手机，里面是五条贴文的 feed。右边：当前这条贴文的大图和图上文字的英文。按 → 走三类（两步），feed 滚到那一类的第一条；点左边的行、右下的小图也可以跳；手机里可以用滚轮或拖动。第一条的六张图自己轮播 |
 
@@ -109,9 +109,8 @@ Ontario Wood 这部分的讲法：我设计并开发了 partner portal；portal 
 
 ## 两页 intro（第 3、8 页）
 
-两页用同一套版式（`.io-*`）：左上标题，右上一句话，中间一条线上五站（`.io-flow`），下面四张小图（`.io-works`）。
+两页用同一套版式（`.io-*`）：左栏（`.io-l`）是标题、一句话和五行（`dl.kvs.io-rows`，和 About me 的信息行同一种样式，行首是序号），右边是四张小图两行两列（`.io-works`），左右两边底部对齐。
 
-- 第 3 页的流程线带 `io-flow--run`，红橙色的点会沿线走一遍；第 8 页没有这个点，因为那四项是工作内容，不是先后步骤。
 - 第 3 页的小图是按钮：`data-go="那一页的 data-label"`，点了跳到那一页，页面顺序变了也不用改。四张小图在 `src/img/th-portal.jpg`、`th-cat.jpg`、`th-film.jpg`、`th-social.jpg`（640×360），都是从这套幻灯片已有的图裁出来或拼出来的。
 - 第 8 页的小图是 `src/img/hg-1.jpg` 到 `hg-4.jpg`。
 - 之前的 Overview 页已经去掉。`src/img/th-ow.jpg`（四枚刺绣徽章的渲染图）、`th-hg.jpg`、`th-fm.jpg` 现在没有页面在用，文件还留着；徽章图用 `tools/patch-still/` 重新渲染（`index.html` 旁边需要 `three` 和 `models` 两个链接，再起一个本地静态服务器）。
