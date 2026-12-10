@@ -47,7 +47,7 @@ button,input{font:inherit;color:inherit;letter-spacing:inherit}
 .gate-loop{position:absolute;inset:0;overflow:hidden;background:var(--dark)}
 .gate-loop > div{position:absolute;inset:0;transform:scale(1.1);transform-origin:0 0}       /* a little larger from the top left corner: the mountain's mark clears the title */
 .gate-loop video{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;object-position:50% 0;transform:scaleX(-1)}
-.gate-loop::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(12,12,12,.95) 0,rgba(12,12,12,.9) 112px,rgba(12,12,12,0) 210px),linear-gradient(180deg,rgba(12,12,12,.86) 0,rgba(12,12,12,.5) 16%,rgba(12,12,12,0) 30%),linear-gradient(270deg,rgba(12,12,12,.5) 0,rgba(12,12,12,0) 46%)}
+.gate-loop::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(12,12,12,.95) 0,rgba(12,12,12,.9) calc(66px + 4.2vw),rgba(12,12,12,0) calc(164px + 4.2vw)),linear-gradient(180deg,rgba(12,12,12,.86) 0,rgba(12,12,12,.5) 16%,rgba(12,12,12,0) 30%),linear-gradient(270deg,rgba(12,12,12,.5) 0,rgba(12,12,12,0) 46%)}
 .gate__side{position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;gap:40px;min-height:100vh;padding:36px 52px 44px;color:#fff}
 .gate__side :focus-visible{outline-color:#fff}
 .gate__top{position:relative;display:flex;align-items:center;justify-content:space-between;gap:16px;font:600 15px/1.2 var(--font)}
@@ -56,9 +56,9 @@ button,input{font:inherit;color:inherit;letter-spacing:inherit}
 .gate h1{position:relative;margin:34px 0 0;font:var(--dw) clamp(40px,4.4vw,76px)/.96 var(--display);letter-spacing:var(--dt)}
 .gate h1 em{display:block;color:#fff}
 .gate__meta{position:relative}
-.kv{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1.5fr) minmax(0,1fr);gap:0 28px;margin:0;max-width:760px;padding-top:14px;border-top:1px solid rgba(255,255,255,.3)}       /* three facts side by side, under the title */
-.kv div{font-size:14.5px;line-height:1.35}
-.kv dt{margin-bottom:3px;color:var(--on-dark);font-weight:500;font-size:13px;white-space:nowrap}
+.kv{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(0,1.6fr) minmax(0,.9fr);gap:0 32px;margin:0;max-width:940px;padding-top:16px;border-top:1px solid rgba(255,255,255,.3)}       /* three facts side by side, under the title; their size follows the window's width, like the title's */
+.kv div{font-size:clamp(16px,1.2vw,21px);line-height:1.32;letter-spacing:-.012em}
+.kv dt{margin-bottom:4px;color:var(--on-dark);font-weight:500;font-size:clamp(13px,.92vw,16px);letter-spacing:0;white-space:nowrap}
 .kv dd{margin:0;font-weight:600}
 .gate__form{position:relative;display:flex;align-items:center;justify-content:center;padding:40px 28px}
 .cal{width:384px;max-width:100%;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:24px 24px 26px;box-shadow:0 44px 80px -52px rgba(0,0,0,.4)}
