@@ -8,7 +8,7 @@
 |---|---|
 | `public/index.html` | 成品页面，Cloudflare 只托管 `public/` 这个文件夹 |
 | `src/partials/` | 生成的图（目前只有第 4 页的地图），构建时并入幻灯片 |
-| `tools/` | 生成这些图的脚本 |
+| `tools/` | 生成这些图的脚本（第 4 页的地图、第 9 页的示意图、FireRanger 海报、第 10 页的独立版本） |
 | `public/vendor/pptxgen.bundle.js` | 导出 PowerPoint 用的库（点“Download PowerPoint”时才加载） |
 | `src/slides.html` | **幻灯片内容**，改内容只改这个文件，文件开头有写法说明 |
 | `src/template.html` | 页面外壳：密码门、播放引擎、样式、图表、导出 |
@@ -77,7 +77,9 @@ node build.mjs          # Node 18 以上，不需要安装依赖
 - 动效：解锁时黑色圆形铺满再打开；翻页是一道细边扫过，下一页紧跟着展开；标题逐词升起；封面作品卡片飞入后缓慢漂浮；路线从左到右画出，圆点依次出现。
 - 所有入场动效只在当前页播放，静止状态就是完成状态，所以导出的 PPT、PDF 和缩略图都是完整画面。系统开了“减少动态效果”时动效自动关闭。
 
-## 目前的页面（10 页）
+## 目前的页面（14 页）
+
+讲稿和每页的时间在排练计时器里（全部 14 页，计划 8:24，上限 10:00）。
 
 Ontario Wood 这部分的讲法：我设计并开发了 partner portal；portal 里面有 catalogue 和 brand film；portal 之外还有社媒。
 
@@ -93,6 +95,10 @@ Ontario Wood 这部分的讲法：我设计并开发了 partner portal；portal 
 | 8 | Arknights, in Traditional Chinese（Part 2 的 intro） | 版式和第 3 页相同：左边五行（Listen、Measure、Coordinate、Produce，来自简历，加一行指向下一页），右边四张素材图（这里不是链接）。没有分步 |
 | 9 | One key visual, from sketch to final | 左边：竖着的流程四站（Sketch → Base art → Rough layout → Final），当前一站在白卡片上。右边：画框里依次是三张设计工具画布的示意图（草图和各团队评论、选底图、嵌字和间距），第四步擦到成稿 KV；第五次按 →（或点图）画框展开成整张 KV |
 | 10 | Arknights posts, in the feed | 左边：三类图文贴（Gameplay explainer、Event announcement、Character showcase）。中间：一部手机，里面是五条贴文的 feed。右边：当前这条贴文的大图和图上文字的英文。按 → 走三类（两步），feed 滚到那一类的第一条；点左边的行、右下的小图也可以跳；手机里可以用滚轮或拖动。第一条的六张图自己轮播 |
+| 11 | An event campaign, first post to a full room（Part 3，Frontier Messenger，只有这一页） | 左边：五行（Product、Audience、Demographics、Technology、Distribution，年龄段还标着 To confirm）。右边：三张活动照片和三个结果（约 500 人、200K+ 曝光、400+ 报名和订单，来自简历） |
+| 12 | The brief: three seconds at a career board（Part 4 海报，1/2） | 左边：海报的五行，底下一句“和 Ontario Wood 同样的做法”。右边：读者在海报前会问的五个问题，和海报给的回答（都来自 ontario.ca/page/become-fireranger） |
+| 13 | The poster: one line, three facts, one action（Part 4 海报，2/2） | 左边：四条设计决定。右边：11 × 17 海报和 4:5 社媒版，下面是两块对比度色卡。按 → 走四步，每步点亮左边一行，海报上对应的编号放大、那一块框出来、其余变暗；第四步连色卡一起框出 |
+| 14 | Thank you | 和封面同一个深色底和路线，四站都走过了；海报和 KV 两张卡片飞入 |
 
 导出的 PPT 和 PDF 里，这些都是静止的完成画面（标题固定为 Hi,，portal 是首屏的截图，帖子墙是 6 张的网格，影片是剧照加展开的剪辑时间线，第 9 页是半屏的 KV，第 10 页是 feed 的最上面两条）。
 
@@ -182,6 +188,20 @@ Ontario Wood 这部分的讲法：我设计并开发了 partner portal；portal 
 - 每条贴文的 `data-kind`（0、1、2）决定它属于左边哪一行。
 - 图不重复存：别的页面上已经有的图，在那边的 `<img>` 上标 `data-pic="名字"`，这一页写 `<img data-like="名字">`，打开时脚本把地址抄过来（第 8 页的 `hg-2` 也是这样借封面的）。
 - 导出的 PPT、PDF 里是 feed 最上面的两条；`.static` 下贴文的间距略小一点，让第二张图停在屏幕圆角上方（PowerPoint 的图片不会被圆角裁掉）。
+
+## 第 12、13 页：FireRanger 海报
+
+海报本身由 `tools/poster/poster.py` 画出来（Inter 字体，背景的树线、火光、余烬、等高线都是代码画的，没有用照片）：
+
+```
+python3 tools/poster/poster.py src <输出文件夹>
+```
+
+输出 `poster.jpg`（1100 × 1700）、`poster-social.jpg`（1080 × 1350）、`poster-11x17.pdf`（11 × 17 英寸打印版，QR 码是矢量），各附一份 `.html`。幻灯片用的是 `src/img/poster/` 里的 `poster.webp`、`poster-social.webp`，改了海报以后要重新转成 webp 放进去。
+
+海报上的事实都来自 ontario.ca/page/become-fireranger（2026 年 12 月查的）：18 岁以上、可以先申请再上培训、Wildland firefighter 2 起薪 $27.36/小时（4 月到 9 月）、3 月到 5 月入职、北安省 17 个基地、G2 驾照、40 小时 SP100、WFX-FIT。QR 码打开 https://www.ontario.ca/fireranger。2027 季的工资和日期可能变，发出去之前再查一次。
+
+第 13 页四块框的位置写在 `src/slides.html` 里（`.pz-zone` 的 left/top/width/height，单位是海报宽高的百分比），海报版式改了以后要跟着改。
 
 ## 第 10 页的独立版本
 
