@@ -100,42 +100,52 @@ Ontario Wood 这部分的讲法：我设计并开发了 partner portal；portal 
 
 导出的 PPT 和 PDF 里，这些都是静止的完成画面（标题固定为 Hi,，portal 是首屏的截图，帖子墙是 6 张的网格，影片是剧照加展开的剪辑时间线，第 9 页是半屏的 KV，第 10 页是 feed 的最上面两条）。
 
-## 解锁页和封面的循环动画（Blender）
+## 解锁页和封面的动画：办公楼从地图里长出来（Blender）
 
-解锁页（输入日期时间之前）和封面后面是同一段用 Blender 做的循环动画（2026-12-10，参考的是 Zikang 给的一段 Blender 教程录屏：等高线山体、点阵地面、山顶标记、镜头环绕、景深）。颜色跟着演示：深色底 #0C0C0C、纸白色的线、火橙色只用在中央山顶的标记和最上面刚出现的那几条线。
+解锁页和封面后面是同一段用 Blender 渲的动画（2026-12-10）：等高线地图上，AFFES 的办公楼和周围街区一栋栋生成出来，停一会儿，然后镜头跟着一个光点飞到下一个办公地点。现在有两个地点：**多伦多 438 University Avenue** 和 **Peterborough 300 Water Street（Robinson Place）**。风格参考的是 Zikang 给的一段录屏（等高线 + 白模建筑 + 逐帧生成），只借了做法，画面是自己搭的。颜色跟着演示稿：黑底、灰度、一个火橙色。
 
-**场景**（`tools/cover-loop/make.py`，不依赖任何插件和外部素材）：
+**数据来源**（都要署名，解锁页和封面上各有一行小字）：
 
-- 中央一座山，周围一圈圈小山，全部用等高线画出来（材质按高度取小数，线宽按坡度修正，每四条一条粗线）；山体是 numpy 噪声算出来的高度场。
-- 地面是三角网格排列的小圆点，加四圈距离环，第二圈上每 5° 一个刻度；每座山在地面以下有一份倒置的副本当倒影。
-- 山顶是一个始终朝向镜头的加号、一个圆环、一个向外扩散的脉冲环。
-- 一道光波从山顶出发，扫过整片地面，经过的线和点会变亮；空中有缓慢上升的微粒。
-- 镜头绕着中央的山一直转，带景深和运动模糊；辉光在合成器里（Glare / Bloom）。
+- 建筑轮廓、楼层数、道路、树、水面：OpenStreetMap（© OpenStreetMap contributors，ODbL），通过 Overpass API 下载办公楼周围 900 米。
+- 地形高度：Terrain Tiles（Mapzen，放在 AWS 的开放数据里；其中加拿大部分的来源按 Open Government Licence – Canada 授权），zoom 14 和 zoom 12 各 3×3 张。
 
-**为什么能无缝循环**：整个场景每转 120° 重复一次（中央的山本身做成三重对称，周围的山、微粒各复制三份，点阵是三角网格），所以镜头一个循环正好转 120°；线条正好往下走 12 个间距（粗线每 4 条一条，也对得上）；光波和脉冲环每出现一条粗线跳一次，一个循环 3 次；微粒正好上升一个自身图案的高度。一个循环 14 秒（24 帧/秒，336 帧）。
+**场景**（`tools/office-scene/make_office.py`，只用 Blender 自带的 numpy，不依赖插件）：
 
-**怎么渲**：
+- 每个地点是一个 1:100 的模型：办公楼是白模（按楼层生成窗格、栏杆、屋顶设备），周围建筑是深灰色，地面带等高线，外面是只有线条发光的地图（建筑轮廓、道路、距离环、刻度）。Peterborough 还有水面。
+- 生成过程由一个共享的“时钟”数值驱动（节点组 `Office clock`，每帧一个关键帧），所有材质读同一个值：线图 → 暗模 → 一圈光从办公楼向外扩散（朝光的面变白、地面变成沿等高线的条带、墙上有往上爬的橙色颗粒）→ 3 帧火橙色平涂 → 5 帧白灰平涂 → 真实光影淡入 → 街道、车、树、定位标记、楼高标尺出现。
+- 离开一个地点时，标记（圆环里的加号）向中心收成一个光点；然后镜头沿地面往前飞（1 秒内飞出 420 米，带运动模糊），建筑从画面下方滑走。到达下一个地点是反过来：镜头从 420 米外飞进来，停在办公楼的地块上方。
+- `SITES` 里每个地点有几套镜头；线上用的是 `close`：2560×1080 的宽画面，办公楼在正中，页面只显示其中 16:9 的一段，所以办公楼可以落在文字的左边或右边。
+
+**时间线**（每个地点渲 240 帧，24 帧/秒）：1–24 飞入（lead），25–216 地点本身（生成 4.5 秒 + 停留 3.5 秒，最后半秒标记收成光点），217–240 飞出（out）。
+
+**拼接**（`tools/office-scene/join.py`，numpy + OpenCV）：依次放每个地点自己的 192 帧，两个地点之间接上“前一个的飞出 + 后一个的飞入”，中间 5 帧交叉淡化（两边都在全速、画面全是拖影的时候）。光点是在这里画上去的：从标记的位置升起，飞行中保持在镜头前方、拖一条尾巴，落在下一个办公楼的地块上，落地时一个圆环扩散开，建筑开始生成。最后一个地点飞回第一个，所以整段可以循环。
+
+**怎么做**：
 
 ```
-pip install bpy                                   # Blender 5.x 的 Python 模块；或者用装好的 Blender：blender -b -P tools/cover-loop/make.py -- <参数>
-python3 tools/cover-loop/make.py <输出文件夹> --blend --frames 1-336 --size 1920x1080 --spp 192 --noise 0.015 --gpu
-sh tools/cover-loop/encode.sh <输出文件夹> [crf]    # 生成 public/media/cover-loop.mp4、public/media/cover-loop.jpg（解锁页的首帧）和 src/img/cover-loop.webp（封面的首帧）；crf 默认 27
+pip install bpy numpy opencv-python               # 或者用装好的 Blender：blender -b -P tools/office-scene/make_office.py -- <参数>
+# 每个地点：下载数据（只需一次），渲 240 帧，写出 track.json（标记和地块在每一帧画面里的位置）
+python3 tools/office-scene/make_office.py data/toronto toronto --fetch --view close --loop --blur --size 2560x1080 --spp 56 --gpu --out out/toronto --frames 1-240
+python3 tools/office-scene/make_office.py data/peterborough peterborough --fetch --view close --loop --blur --size 2560x1080 --spp 56 --gpu --out out/peterborough --frames 1-240
+python3 tools/office-scene/join.py out/film out/toronto out/peterborough      # 拼成一段循环的片子（470 帧）
+sh tools/office-scene/encode.sh out/film 26 0150                              # 生成 public/media/ 里的视频、首帧、建成后的静帧，和 src/img/cover-loop.webp
 node build.mjs
 ```
 
-- 现在线上的这一段：1920×1080、14 秒、336 帧，H.264（crf 27）3.1 MB。
-- `--still 1,93` 只渲几帧看效果，`--light` 用粗一点的网格，`--where` 打印山顶落在画面的哪里，`--noblur` 关掉运动模糊。云端两核 CPU 上 720p 每帧约 10 秒；RTX 3080 上 1080p 每帧 0.7 秒。
-- 脚本搭场景时不用任何 operator、也不改偏好设置，所以也能在一个开着的 Blender 里直接跑：`build(scene)` 加 `setup_render(scene, size=(1920, 1080), spp=192, noise=0.015, gpu=True)`，再 `render_frames(scene, 文件夹, 帧列表)`。2026-12-10 就是这样通过 Blender 的 MCP 连接在 Zikang 的电脑上搭的，工程和帧在 `文档\mnr-cover-loop`（`cover-loop.blend`、`frames\`）。
-- 在 Blender 里可以直接改：材质 Contour lines、相机、`Camera arm` 的转动、View Layer 上的四个自定义属性（`flow`、`wave`、`wave_amp`、`pulse`）。山的形状和位置在脚本里。
+- 现在线上的这一段：2560×1080、19.6 秒、470 帧，H.264（crf 26）。
+- RTX 3080 上每帧 4–8 秒（多伦多的楼多，慢一些），一个地点 20–30 分钟。`--frames 1,30,200` 只渲几帧看效果；`--track` 只写 track.json 不渲图；`--view cam`、`wide`、`stage` 是试过的其他镜头。
+- 脚本搭场景时不用任何 operator，也能在一个开着的 Blender 里直接调用 `build()`、`animate()`、`setup_render()`、`render_frames()`（渲染时把场景作为 context 传进去：窗口显示的是别的场景时，`render(scene=...)` 不会跟着换帧）。渲染在 Blender 的主线程上跑，期间窗口没有响应。
+- 加一个地点：在 `SITES` 里加一项（经纬度、目标建筑的名字或 OSM 编号、镜头方位），其余同上，把它的文件夹加到 `join.py` 的参数里。
+- `tools/cover-loop/` 是之前那段等高线山体的循环动画，已经不用了。
 
 **幻灯片这边**：
 
-- 解锁页：`.gate-loop` 铺满整个页面，视频左右镜像（山在左边、标题下面），放大 1.1 倍，贴着页面顶边放（`object-position:50% 0`），这样窗口又宽又矮时山顶标记也不会顶到标题。标题在左上，三项信息在左下，日期卡片浮在右边；原来左下那句说明拿掉了（卡片里已经有同样的提示）。视频加载前显示 `cover-loop.jpg`；解锁后暂停。
-  - 压暗：顶部和右侧按比例，底部按像素（最下面 112px 几乎全暗，到 210px 淡出），因为它是给左下那三项信息垫底的；窗口矮的时候山脚会在信息后面淡出。
-  - 窗口高度不到 710px 的笔记本上，日历卡片换成小一号（宽 340px），整页不用滚动。
-  - 手机和平板竖屏（宽度 ≤ 900px）：动画只占最上面一段（高 680px），标题和三项信息之间固定留 206px，山顶和标记从那里露出来，往下淡出到纯色。
-- 封面：`.cv-loop` 里先放第 1 帧的图，视频开始播放后盖在上面；离开封面时暂停。左侧、底部、顶部压暗，保证标题、姓名和路线清楚。进入时用圆形裁切从山顶标记（928, 196）向外打开；山顶在画面里的位置如果变了，要改 `@keyframes cvopen` 里的坐标。原来封面上的作品卡片拿掉了。
-- 系统开了“减少动态效果”时两处都不播放，只显示第 1 帧；导出的 PPT 和 PDF 里封面是第 1 帧。PPT 没法带 CSS 的渐变，所以导出时把压暗直接画进那张图（`coverShade()`，和 `.cv-loop::after` 是同一组数值，要改两处一起改）。两张首帧图都是 1920 宽。
+- 解锁页分两步（`#gate[data-step]`）。第一步：左边标题和三项信息，右边是动画，右下角 Next（也可以按 →、Enter、空格、Page Down）。第二步：日历卡片从右侧滑入，视频整体左移，办公楼落在标题和卡片之间；Esc 或右下角的圆形按钮返回。第一步时表单是 `inert` 的。
+- 视频的位置：办公楼在视频正中，CSS 指定这个中点放在哪（第一步 `66vw`，第二步 `38.5vw − 70px`，即标题列和卡片之间空位的中点），视频宽度取 `max(252vh, 132vw, …)`，保证两种位置下都盖满整个页面。
+- 压暗：左下角三项信息后面一团、标题后面一团、顶部、左侧；第二步时右侧再加一层。右边的办公楼不被压暗。
+- 手机和平板竖屏（宽度 ≤ 900px）：视频只占标题和三项信息之间的窗口（高 360px），往下淡出；Next 是一个通栏按钮，点了之后日历出现在下面并滚动到位。
+- 封面：`.cv-loop` 显示视频的左边 1920 像素（办公楼在右侧 2/3 处），每次进入封面从头播放；视频能播的时候静帧不显示（视频从空地图开始，静帧是建成后的样子）。进入时用圆形裁切从标记的位置（853, 140）向外打开。
+- 系统开了“减少动态效果”时两处都不播放，显示建成后的静帧（`media/cover-still.jpg` 和 `src/img/cover-loop.webp`）；导出的 PPT 和 PDF 里封面也是这张静帧，压暗直接画进图里（`coverShade()`，和 `.cv-loop::after` 是同一组参数）。
 - 视频不加密（`public/media/`），因为解锁之前就要播放；它只是这段动画，不含任何作品内容。
 
 ## 第 4 页的 partner portal
@@ -264,7 +274,7 @@ Technology 一栏的软件标签（Figma、Blender 等）默认配的是示意�
 ## 图片和视频
 
 - 幻灯片里写 `src="@img/文件名.jpg"`，build 时从 `src/img/` 内联进页面并一起加密。
-- `public/media/` 放视频（不加密，单独的文件）：第 6 页的 brand film 片段，和封面的循环动画 `cover-loop.mp4`。
+- `public/media/` 放视频（不加密，单独的文件）：第 6 页的 brand film 片段，和解锁页、封面的动画 `cover-loop.mp4`。
 
 ## 第三方内容
 
