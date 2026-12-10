@@ -161,7 +161,11 @@ Ontario Wood 这部分的讲法：我设计并开发了 partner portal；portal 
 
 - 左边的流程是 `.vf`（竖线、圆形图标、四站），文字在 `slides.html` 里直接改。
 - 右边的画框是 `.kvis[data-keyvis]`，里面叠着四张图：`kv-1.webp`（草图）、`kv-2.webp`（底图）、`kv-3.webp`（粗稿嵌字）、`kv.webp`（成稿，1600×900），都在 `src/img/hg/`。四站加“展开整张”一共四步。图本身大小不变，展开的是画框。
-- 前三张是示意图，不是当时的工作文件：由 `python3 tools/kv-schematics/make.py <成稿图> src/img/hg` 从成稿画出来（草图是方框示意；底图是裁出的人物加“和美术组选定”的标记；粗稿是把成稿上的字抹掉后用普通字体重新摆上去，带选框）。画框左下角的标签写明了 illustration。有真实的草图或粗稿时，直接换掉对应的文件。换成稿图后重跑这个脚本。
+- 前三张是示意图，画成设计工具的画布界面（顶栏、左边图层、右边属性或评论、画布上的画板），不是当时的工作文件，也不是照着任何软件的界面复制的，用的是幻灯片自己的配色。尺寸是 1368×1108（画框 684×554 的两倍），半屏时完整显示。
+  - `kv-1`：草图（v2）和两个备选，右边是不同团队的评论（Marketing、Art team、Editorial 和你自己）。草图由 `tools/kv-schematics/sketch.py` 画（铅笔线、马克笔、手写字，字体 Caveat 和 Kalam，OFL 授权，在 `tools/kv-schematics/fonts/`）。
+  - `kv-2`：选中的底图，下面是素材库的一排，美术组的评论。
+  - `kv-3`：粗稿嵌字，标题图层被选中，标注间距；下面是标题组合的 200% 视图。
+  - 重画：先 `python3 tools/kv-schematics/sketch.py <成稿图> /tmp/sk.webp tools/kv-schematics/fonts nopen`，再 `python3 tools/kv-schematics/canvas.py <成稿图> /tmp/sk.webp src/img src/fonts src/img/hg`。评论的文字在 `canvas.py` 里，是示意用的，以 Zikang 确认的为准。
 - 导出的 PPT、PDF 里是半屏的裁切图。
 - 之前这一页的“一张图的四个阶段”（线框、中保真、高保真、成品轮换，`.sg[data-stages]` 和 `makeStages()`）已经从页面上拿掉，样式和脚本还留在模板里，图在 `src/img/hg/wire.webp`、`mid.webp`；六张成品图现在由第 10 页使用。
 - 五行信息表（Product、Audience、Demographics、Technology、Distribution）不在这一页了：同样的内容分散在第 8 页（受众、数字、产出）和第 10 页（发布渠道）。
