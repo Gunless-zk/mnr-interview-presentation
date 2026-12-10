@@ -370,6 +370,31 @@ button.io-tile:hover .io-th img{transform:scale(1.045)}
 .pz-sw .is-fire b{color:#F2491D}
 .pz-sw.is-hot{box-shadow:0 0 0 2px var(--paper),0 0 0 4px var(--fire)}
 
+/* ---------- Arknights intro: a click opens a wall of the assets (the four tiles fly into it) ---------- */
+.gl{--ink:#fff;--ink-2:#fff;--mut:#fff;position:absolute;inset:0;z-index:30;color:#fff;visibility:hidden;pointer-events:none;transition:clip-path .9s var(--ease-io),visibility 0s linear .95s}       /* the whole wall is clipped: it grows out of the four tiles */
+.gl.is-open{visibility:visible;pointer-events:auto;transition:clip-path .9s var(--ease-io),visibility 0s}
+.gl-bg{position:absolute;inset:0;background:#0E0E0D}
+.gl-head{position:absolute;left:56px;top:92px;width:460px}
+.gl-meta{position:absolute;left:540px;right:56px;top:124px;font:400 17px/1.45 var(--font);letter-spacing:-.012em}
+.gl-hint{display:flex;align-items:center;gap:7px;margin-top:12px;font:500 13.5px/1.3 var(--font)}
+.gl-head,.gl-meta{opacity:0;transform:translateY(14px);transition:opacity .4s ease,transform .7s var(--ease)}
+.gl.is-open .gl-head,.gl.is-open .gl-meta{opacity:1;transform:none;transition-delay:.32s,.32s}
+.gl.is-open .gl-meta{transition-delay:.42s,.42s}
+.gl.is-zoom .gl-head,.gl.is-zoom .gl-meta{opacity:.12;transition-delay:0s}
+.gl-f{position:absolute;margin:0;border-radius:8px;overflow:hidden;background:#1B1B1A;cursor:zoom-in;
+  transition:left .9s var(--ease-io),top .9s var(--ease-io),width .9s var(--ease-io),height .9s var(--ease-io),opacity .5s ease var(--dly,0s),transform .8s var(--ease) var(--dly,0s),box-shadow .5s ease}
+.gl.is-open .gl-f{--dly:var(--gd,0s)}
+.gl-f img{display:block;width:100%;height:100%;object-fit:cover}
+.gl-f figcaption{position:absolute;left:12px;bottom:12px;padding:7px 11px;border-radius:999px;background:rgba(12,12,12,.84);font:600 13px/1 var(--font);letter-spacing:-.01em;color:#fff;white-space:nowrap}
+.gl-f.is-new{opacity:0;transform:translateY(28px) scale(.97)}
+.gl.is-open .gl-f.is-new{opacity:1;transform:none}
+.gl.is-zoom{cursor:zoom-out}
+.gl.is-zoom .gl-f{--dly:0s;cursor:zoom-out}
+.gl.is-zoom .gl-f:not(.is-big){opacity:.14}
+.gl-f.is-top{z-index:2;box-shadow:0 40px 80px -30px rgba(0,0,0,.9)}
+.gl-snap,.gl-snap *{transition:none!important}
+.is-gl .io-works{opacity:0}
+
 /* A phone with a feed (Arknights posts). The feed's interface is drawn for this deck; the pictures in it are the real graphics.
    Left of it (in the slide's left column) the kinds of post; right of it the post in view, larger, with its words in English. */
 .kd{margin-top:24px;border-top:1px solid var(--line)}
@@ -911,6 +936,7 @@ button.io-tile:hover .io-th img{transform:scale(1.045)}
   .vf h3,.vf .io-g:not(.io-g--go){color:var(--ink)!important}
   .vf .io-s{color:var(--ink-2)!important}
   .vf-hi,.vf-fill,.kv-edge{display:none!important}
+  .gl{display:none!important}.is-gl .io-works{opacity:1!important}
   .pz-zone{opacity:1!important;box-shadow:none!important}.pz-pin{transform:none!important}.pz-row::before{display:none!important}.pz-row .pz-n{color:var(--ink)!important}.pz-sw{box-shadow:none!important}
   .vf .io-g{transform:none!important}
   .vf li .io-g:not(.io-g--go){background:var(--paper)!important}
@@ -1227,6 +1253,49 @@ function startDeck(html) {
       k.addEventListener('click', e => { open = !open; paint(); if (e.detail > 0) stage.focus({ preventScroll: true }); });
       paint();
     });
+    $$('[data-gallery]', s).forEach(g => {           // one step: the wall of assets opens; the four tiles fly into its lower row
+      const base = s._steps.length, figs = $$('.gl-f', g), ths = $$('.io-works .io-th', s);
+      const X = 56, W = 1168, G = 12, w1 = (W - 2 * G) / 3, h1 = w1 * 9 / 16, w2 = (W - 3 * G) / 4, h2 = w2 * 9 / 16, y2 = 650 - h2, y1 = y2 - G - h1;
+      const slot = k => k < 3 ? [X + k * (w1 + G), y1, w1, h1] : [X + (k - 3) * (w2 + G), y2, w2, h2];
+      const BIG = [88, 49.5, 1104, 621];
+      const tileAt = i => {                           // where tile i sits on the slide, in slide pixels (worked out from the grid when the slide is not laid out)
+        const R = s.getBoundingClientRect(), r = ths[i] && ths[i].getBoundingClientRect();
+        if (r && r.width && R.width) { const k = R.width / 1280; return [(r.left - R.left) / k, (r.top - R.top) / k, r.width / k, r.height / k]; }
+        const tw = (684 - 16) / 2, th = tw * 9 / 16, top = 650 - (2 * th + 16);
+        return [540 + (i % 2) * (tw + 16), top + Math.floor(i / 2) * (th + 16), tw, th];
+      };
+      const place = (f, [x, y, w, h]) => { f.style.left = x + 'px'; f.style.top = y + 'px'; f.style.width = w + 'px'; f.style.height = h + 'px'; };
+      const home = f => slot(+f.dataset.slot);
+      const clipTo = full => {
+        if (full) { g.style.clipPath = 'inset(0px 0px 0px 0px round 0px)'; return; }
+        const rs = ths.map((_, i) => tileAt(i)), l = Math.min(...rs.map(r => r[0])), t = Math.min(...rs.map(r => r[1])), rr = Math.max(...rs.map(r => r[0] + r[2])), b = Math.max(...rs.map(r => r[1] + r[3]));
+        g.style.clipPath = `inset(${t}px ${1280 - rr}px ${720 - b}px ${l}px round 8px)`;
+      };
+      let open = false, big = null, timer = 0;
+      const unzoom = () => { if (!big) return; const f = big; big = null; g.classList.remove('is-zoom'); f.classList.remove('is-big'); place(f, home(f)); setTimeout(() => { if (big !== f) f.classList.remove('is-top'); }, 900); };
+      const zoom = f => { big = f; g.classList.add('is-zoom'); f.classList.add('is-big', 'is-top'); place(f, BIG); };
+      const set = (on, instant) => {
+        clearTimeout(timer);
+        if (big) { big.classList.remove('is-big', 'is-top'); big = null; g.classList.remove('is-zoom'); }
+        const snap = instant || reduced() || !s.classList.contains('is-active');
+        if (snap) g.classList.add('gl-snap');
+        else if (on && !open) { g.classList.add('gl-snap'); clipTo(false); figs.forEach(f => { if (f.dataset.tile) place(f, tileAt(+f.dataset.tile)); }); void g.offsetWidth; g.classList.remove('gl-snap'); }
+        open = on; g.classList.toggle('is-open', on);
+        clipTo(on); figs.forEach(f => place(f, on || !f.dataset.tile ? home(f) : tileAt(+f.dataset.tile)));
+        if (on || snap) s.classList.toggle('is-gl', on);
+        else timer = setTimeout(() => { if (!open) s.classList.remove('is-gl'); }, 900);   // the tiles come back once the pictures have landed on them
+        if (snap) { void g.offsetWidth; g.classList.remove('gl-snap'); }
+      };
+      s._steps.push([]);
+      s._hooks.push((v, instant) => set(v - base >= 1, instant));
+      g.addEventListener('click', e => {
+        if (!open) return;
+        const f = e.target.closest('.gl-f');
+        if (big) { unzoom(); e.stopPropagation(); }
+        else if (f) { zoom(f); e.stopPropagation(); }
+      });
+      set(false, true);
+    });
     $$('[data-feed]', s).forEach(r => {             // the kinds of post after the first are steps of the slide
       const fd = makeFeed(r, s), base = s._steps.length; r._fd = fd;
       for (let k = 1; k < fd.n; k++) s._steps.push([]);
@@ -1407,6 +1476,7 @@ function staticCopy(s) {
   $$('[data-film]', c).forEach(f => { f.classList.add('is-open'); filmPaint(f); });
   $$('.fl-screen', c).forEach(e => e.classList.remove('is-playing', 'is-live')); $$('.tl-tip', c).forEach(e => e.remove());
   $$('[data-lights]', c).forEach(e => e.classList.remove('has-hot'));
+  $$('[data-gallery]', c).forEach(g => g.remove()); c.classList.remove('is-gl');
   $$('[data-reader]', c).forEach(r => readerSet(r, +(r.dataset.static || 0)));
   $$('[data-keyvis]', c).forEach(k => { k.classList.remove('is-wide'); const t = $('.kv-tag', k); t.textContent = t.dataset.final; }); c.classList.remove('is-kv-wide');
   $$('.vf li', c).forEach((li, i, all) => { li.classList.toggle('is-on', i === all.length - 1); li.classList.toggle('is-done', i < all.length - 1); });
