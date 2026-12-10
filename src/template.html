@@ -390,24 +390,31 @@ button.io-tile:hover .io-th img{transform:scale(1.045)}
 .vf-line{position:absolute;left:22px;top:22px;display:block;width:1px;height:276px;background:var(--line);transform-origin:50% 0}
 .slide.is-in .vf-line{animation:drawy 1.5s var(--ease-io) both;animation-delay:var(--d,0ms)}
 @keyframes drawy{from{transform:scaleY(0)}}
-.vf-run{position:absolute;left:22px;top:22px;z-index:1;display:block;width:9px;height:9px;margin:-4.5px 0 0 -4.5px;border-radius:50%;background:var(--fire);box-shadow:0 0 0 4px rgba(242,73,29,.18);opacity:0}
-.slide.is-in .vf-run{animation:vfrun 1.8s cubic-bezier(.45,0,.55,1) .75s both}
-@keyframes vfrun{0%{top:22px;opacity:0}7%{opacity:1}93%{opacity:1}100%{top:298px;opacity:0}}
 .vf ol{position:relative}
 .vf li{display:grid;grid-template-columns:44px 1fr;gap:0 20px;height:92px}
 .vf .io-n{margin-top:0}
 .vf h3{margin-top:2px;font:var(--dw) 23px/1.15 var(--display);letter-spacing:-.035em}
 .vf .io-s{margin-top:5px}
+.vf .io-g{color:#B4B4AF;transition:color .4s ease,border-color .4s ease,background .4s ease}       /* a stop not reached yet is quiet; the words stay readable */
+.vf h3{color:var(--mut);transition:color .4s ease}
+.vf li.is-on .io-g,.vf li.is-done .io-g{color:var(--ink)}
+.vf li.is-on .io-g{border-color:var(--ink)}
+.vf li.is-on h3,.vf li.is-done h3{color:var(--ink)}
+.vf .io-g--go{border-color:var(--line);background:var(--paper)}
+.vf li.is-on .io-g--go{border-color:var(--fire);background:var(--fire);color:#fff}
 .kvis{position:absolute;left:596px;top:96px;width:628px;height:554px;z-index:3;display:block;padding:0;border:0;border-radius:10px;overflow:hidden;background:var(--dark);color:#fff;font:inherit;text-align:left;cursor:zoom-in;box-shadow:0 30px 60px -34px rgba(0,0,0,.45);transition:left .9s var(--ease-io),width .9s var(--ease-io)}       /* a button does not stretch between left and right: the size is given */
 .kvis.is-wide{left:56px;width:1168px;cursor:zoom-out}       /* the whole graphic, over the left column */
 .kvis:focus-visible{outline:2px solid var(--fire);outline-offset:3px}
 .kv-pic{position:absolute;inset:0;display:block;border-radius:10px}
-.kv-pic img{position:absolute;top:0;left:calc(50% - 492.5px);display:block;width:985px;height:554px;max-width:none}       /* the picture keeps its size; the frame around it opens */
-.kv-tag,.kv-hint{position:absolute;bottom:14px;padding:6px 10px;border-radius:999px;background:rgba(12,12,12,.84);font:500 12.5px/1 var(--font);white-space:nowrap}
+.kv-pic img{position:absolute;top:0;left:calc(50% - 492.5px);z-index:1;display:block;width:985px;height:554px;max-width:none;clip-path:inset(0 100% 0 0);transition:clip-path .9s var(--ease-io)}
+.kv-pic img.is-on{clip-path:inset(0 0 0 0)}       /* each step's picture wipes in over the one before */
+.kv-pic img[data-stage="1"]{z-index:2}.kv-pic img[data-stage="2"]{z-index:3}.kv-pic img[data-stage="3"]{z-index:4}       /* the picture keeps its size; the frame around it opens */
+.kv-tag,.kv-hint{position:absolute;z-index:5;bottom:14px;padding:6px 10px;border-radius:999px;background:rgba(12,12,12,.84);font:500 12.5px/1 var(--font);white-space:nowrap}
 .kv-tag{left:14px}
 .kv-hint{right:14px;color:var(--on-dark);transition:opacity .3s ease}
 .kvis.is-wide .kv-hint{opacity:0}
-.static .kv-pic img{left:0;width:100%;height:100%;object-fit:cover}
+.static .kv-pic img{left:0;width:100%;height:100%;object-fit:cover;clip-path:none}
+.static .kv-pic img:not(:first-child){display:none}       /* the finished graphic is first in the markup: the still copy keeps only it */
 .pd-l{transition:opacity .35s ease}
 .is-kv-wide .pd-l{opacity:0}       /* the left column steps back while the whole graphic is open */
 
@@ -833,6 +840,8 @@ button.io-tile:hover .io-th img{transform:scale(1.045)}
   .vt-row,.lens,.sg-edge,.io-tn svg{display:none!important}
   .fd-feed,.fd-track{transform:none!important}
   .kvis{left:596px!important;width:628px!important}
+  .kv-pic img{clip-path:none!important}
+  .vf h3,.vf .io-g:not(.io-g--go){color:var(--ink)!important}
   .pd-l{opacity:1!important}
   .kv-hint{display:none!important}
   .kd-t{color:var(--ink)!important}
@@ -1124,10 +1133,13 @@ function startDeck(html) {
       const i = deck.slides.findIndex(x => x.dataset.label === b.dataset.go); if (i < 0) return;
       show(i); if (e.detail > 0) stage.focus({ preventScroll: true });
     }));
-    $$('[data-kv]', s).forEach(k => {               // one step: the picture opens to show the whole graphic
-      const base = s._steps.length; s._steps.push([]);
-      s._hooks.push(n => { k.classList.toggle('is-wide', n > base); s.classList.toggle('is-kv-wide', n > base); });
-      k.addEventListener('click', e => { setSteps(s, s._at > base ? base : base + 1); ui(); if (e.detail > 0) stage.focus({ preventScroll: true }); });
+    $$('[data-keyvis]', s).forEach(k => {           // the steps of the flow, then one more: the frame opens to show the whole graphic
+      const layers = $$('.kv-pic img', k).sort((a, b) => a.dataset.stage - b.dataset.stage), stops = $$('.vf li', s), tag = $('.kv-tag', k), n = layers.length, base = s._steps.length; let at = 0, open = false;
+      const paint = () => { layers.forEach((l, i) => l.classList.toggle('is-on', i <= at)); stops.forEach((li, i) => { li.classList.toggle('is-on', i === at); li.classList.toggle('is-done', i < at); }); tag.textContent = layers[at].dataset.tag; k.classList.toggle('is-wide', open); s.classList.toggle('is-kv-wide', open); };
+      for (let i = 0; i < n; i++) s._steps.push([]);
+      s._hooks.push(v => { const r = v - base; at = Math.max(0, Math.min(n - 1, r)); open = r >= n; paint(); });
+      k.addEventListener('click', e => { open = !open; paint(); if (e.detail > 0) stage.focus({ preventScroll: true }); });
+      paint();
     });
     $$('[data-feed]', s).forEach(r => {             // the kinds of post after the first are steps of the slide
       const fd = makeFeed(r, s), base = s._steps.length; r._fd = fd;
@@ -1310,7 +1322,8 @@ function staticCopy(s) {
   $$('.fl-screen', c).forEach(e => e.classList.remove('is-playing', 'is-live')); $$('.tl-tip', c).forEach(e => e.remove());
   $$('[data-lights]', c).forEach(e => e.classList.remove('has-hot'));
   $$('[data-reader]', c).forEach(r => readerSet(r, +(r.dataset.static || 0)));
-  $$('[data-kv]', c).forEach(k => k.classList.remove('is-wide')); c.classList.remove('is-kv-wide');
+  $$('[data-keyvis]', c).forEach(k => { k.classList.remove('is-wide'); const t = $('.kv-tag', k); t.textContent = t.dataset.final; }); c.classList.remove('is-kv-wide');
+  $$('.vf li', c).forEach((li, i, all) => { li.classList.toggle('is-on', i === all.length - 1); li.classList.toggle('is-done', i < all.length - 1); });
   $$('[data-feed]', c).forEach(f => { $('.fd-feed', f).style.transform = ''; $$('.fd-track', f).forEach(t => { t.style.transform = ''; }); $$('.fd-post', f).forEach((p, i) => p.classList.toggle('is-cur', i === 0)); $$('.fz', f).forEach((z, i) => z.classList.toggle('is-on', i === 0)); $$('.fz-th', f).forEach((z, i) => z.classList.toggle('is-on', i === 0)); $$('.fz-pic', f).forEach(pic => $$('img', pic).forEach((im, i) => im.classList.toggle('is-on', i === 0))); $$('.fz-c', f).forEach(e => { e.textContent = e.textContent.replace(/\d+ of/, '1 of'); }); });
   $$('.kd-row', c).forEach((r, i) => r.classList.toggle('is-on', i === 0));
   $$('[data-stages]', c).forEach(r => { const k = +(r.dataset.static || 0); r.dataset.at = k; $$('.sg-layer', r).forEach((l, i) => l.classList.toggle('is-still', i === k)); $$('.sg-card', r).forEach((cd, i) => { cd.classList.toggle('is-on', i === k); cd.classList.remove('is-done'); }); });
