@@ -68,7 +68,7 @@ node build.mjs          # Node 18 以上，不需要安装依赖
 ## 样式和动效
 
 - 网格：除封面外每一页都用同一套位置。小标题在 92，标题（42px，两行）在 120；左栏 56 到 516（宽 460）；右侧面板 540 到 1224、上边 96、下边 650。左栏装满整个高度的页面，最后一样东西（Made with、Published on 等）立在 650 这条线上。About me 的照片例外（宽 372，靠右）。
-- 小标题统一写成 “Part N · 作品 · 这一页的位置”，例如 “Part 1 · Ontario Wood · 2 of 4, inside the portal”。
+- 小标题统一写成 “Part N · 作品 · 这一页的位置”，例如 “Part 1 · Ontario Wood · 2 of 5, inside the portal”。
 - 幻灯片上的字不用灰色：全部是黑色（深色底上是白色），只有红橙色的强调和 “To confirm” 标签例外。做法是在 `.slide` 上把 `--ink-2`、`--mut` 指到 `--ink`，把 `--on-dark`、`--dark-2` 指到白色；幻灯片外面的界面（解锁页、底栏、总览）不受影响。新写样式时文字颜色继续用这几个变量，不要写死灰色。
 
 - 全部用 Inter 字体，灰阶配色：近黑、白和几档灰，外加一个火警方向的红橙色点缀，只用在小标记上（每页的小圆点、路线上海报那一站、翻页的细边、进度条）。细线、圆点、小标签，标题前半黑、后半灰，留白多。
@@ -81,7 +81,7 @@ node build.mjs          # Node 18 以上，不需要安装依赖
 
 讲稿和每页的时间在排练计时器里（全部 12 页，计划 6:19，上限 10:00）。
 
-Ontario Wood 这部分的讲法：我设计并开发了 partner portal；平面设计（catalogue 和社媒帖子）；brand film；还有一个内部工具：AODA 文档自检。
+Ontario Wood 这部分的讲法：我设计并开发了 partner portal；portal 里面有 catalogue 和 brand film；portal 之外还有社媒；另外还有一个内部工具：AODA 文档自检。第 3 页的 Selected work 里，catalogue 和社媒合成一格 “Graphic design”（点进去到 catalogue 那页）
 
 | # | 页面 | 会动的地方 |
 | --- | --- | --- |
@@ -89,14 +89,15 @@ Ontario Wood 这部分的讲法：我设计并开发了 partner portal；平面�
 | 2 | About me | 标题第一行在 Hi, / Bonjour, / 你好， 之间切换；底部是一条经历线 |
 | 3 | Ontario Wood, and how I work（Part 1 的 intro） | 标题旁边是一句话介绍和职位；左边五行（Take initiative、Research、Propose、Present、Build：序号、名称、一行说明），高度和右边两行两列的作品小图对齐；小图上有名称标签，点任意一张跳到那一页。这一页没有分步 |
 | 4 | The partner portal | 右边的浏览器窗口里是真的在运行的 portal：选语言、滚动、翻 catalogue、搜地图都可以。窗口栏右侧两个按钮：重新开始、放大 / 缩小（也可以按 B） |
-| 5 | Graphic design（catalogue + 社媒帖子） | 顶部三个视图按钮：Catalogue: before and after（新旧对比，可拖动）、All 22 pages（整本翻页）、Social posts（左边发帖流程和 AODA 六项，右边帖子墙，点一张拆成三个图层）；放大镜（Z）用于 catalogue。导出时只有默认的新旧对比视图 |
+| 5 | Point-of-sale catalogue（portal 里面，1/2） | 新旧对比（可拖动），另有整本翻页视图；放大镜（Z） |
 | 6 | Brand guidelines film（portal 里面，2/2） | 默认暂停在一张剧照上，点画面（或按 P）播放 14 秒带声音的片段；按 → 或点影片下方那一栏，展开 DaVinci Resolve 的剪辑时间线（13 条视频轨、88 个片段、23 个标记），鼠标指到片段上显示名称 |
-| 7 | An AODA self-check（内部工具） | 右边窗口里是真的在运行的自检工具（src/aoda/aoda.html，加密为 aoda.bin，离线、不上传文件）：可以点 “Try a sample Word document” 看报告。窗口栏右侧：重新开始、放大 / 缩小（B） |
-| 8 | Arknights, in Traditional Chinese（Part 2 的 intro） | 版式和第 3 页相同：左边五行（Listen、Measure、Coordinate、Produce，来自简历，加一行指向下一页），右边四张素材图。一步：点击（或按 →），深色的作品墙从四张图的位置铺开到整页，四张图飞到下面一排，上面再进来三张（`src/img/hg/gl-*.webp`）；点任何一张放大，再点一下缩回；← 收起。导出的 PPT 和 PDF 只有作品墙打开之前的样子 |
-| 9 | One key visual, from sketch to final | 左边：竖着的流程四站（Sketch → Base art → Rough layout → Final），当前一站在白卡片上。右边：画框里依次是三张设计工具画布的示意图（草图和各团队评论、选底图、嵌字和间距），第四步擦到成稿 KV；第五次按 →（或点图）画框展开成整张 KV |
-| 10 | Arknights posts, in the feed | 左边：三类图文贴（Gameplay explainer、Event announcement、Character showcase）。中间：手机里是 Facebook 页面模块，能滚动、点图放大。右边：手机里当前这条帖子的英文和它的几张图。按 → 走三类（两步），手机滚到那条帖子 |
-| 11 | An event campaign, first post to a full room（Part 3，Frontier Messenger，只有这一页） | 左边：五行（Product、Audience、Demographics、Technology、Distribution，年龄段还标着 To confirm）。右边：三张活动照片和三个结果（约 500 人、200K+ 曝光、400+ 报名和订单，来自简历） |
-| 12 | Thank you | 深色底、等高线背景和路线，三站都走过了；catalogue 封面和 KV 两张卡片飞入 |
+| 7 | Social posts in plain language（portal 之外） | 左边：发帖流程（Draft → Review → Accessibility check → Approval → Publish），无障碍检查那一站下面展开 AODA 的六项；右边：帖子墙四列反向滚动，点任意一张会把它拆成三个图层（见下）。这一页没有分步 |
+| 8 | An AODA self-check（内部工具） | 右边窗口里是真的在运行的自检工具（src/aoda/aoda.html，加密为 aoda.bin，离线、不上传文件）：可以点 “Try a sample Word document” 看报告。窗口栏右侧：重新开始、放大 / 缩小（B） |
+| 9 | Arknights, in Traditional Chinese（Part 2 的 intro） | 版式和第 3 页相同：左边五行（Listen、Measure、Coordinate、Produce，来自简历，加一行指向下一页），右边四张素材图。一步：点击（或按 →），深色的作品墙从四张图的位置铺开到整页，四张图飞到下面一排，上面再进来三张（`src/img/hg/gl-*.webp`）；点任何一张放大，再点一下缩回；← 收起。导出的 PPT 和 PDF 只有作品墙打开之前的样子 |
+| 10 | One key visual, from sketch to final | 左边：竖着的流程四站（Sketch → Base art → Rough layout → Final），当前一站在白卡片上。右边：画框里依次是三张设计工具画布的示意图（草图和各团队评论、选底图、嵌字和间距），第四步擦到成稿 KV；第五次按 →（或点图）画框展开成整张 KV |
+| 11 | Arknights posts, in the feed | 左边：三类图文贴（Gameplay explainer、Event announcement、Character showcase）。中间：手机里是 Facebook 页面模块，能滚动、点图放大。右边：手机里当前这条帖子的英文和它的几张图。按 → 走三类（两步），手机滚到那条帖子 |
+| 12 | An event campaign, first post to a full room（Part 3，Frontier Messenger，只有这一页） | 左边：五行（Product、Audience、Demographics、Technology、Distribution，年龄段还标着 To confirm）。右边：三张活动照片和三个结果（约 500 人、200K+ 曝光、400+ 报名和订单，来自简历） |
+| 13 | Thank you | 深色底、等高线背景和路线，三站都走过了；catalogue 封面和 KV 两张卡片飞入 |
 
 导出的 PPT 和 PDF 里，这些都是静止的完成画面（标题固定为 Hi,，portal 是首屏的截图，帖子墙是 6 张的网格，影片是剧照加展开的剪辑时间线，第 9 页是半屏的 KV，第 10 页是 feed 的最上面两条）。
 
@@ -263,7 +264,7 @@ python3 tools/poster/poster.py src <输出文件夹>
 Technology 一栏的软件标签（Figma、Blender 等）默认配的是示意性的小图形，不是各家的官方标志。
 想换成官方图标：把官方文件放进 `src/img/tools/`，文件名对应标签的 `data-logo`（如 `figma.svg`），再 `node build.mjs`，详见该文件夹里的 README。
 
-## Graphic design 那一页的视图
+## Catalogue 那一页的两个视图
 
 - **Before and after**（默认）：照个人网站上的对比模块做的。旧版和新版叠在一起，中间一条线，拖动它可以多看任意一边；图上和下方说明里的编号一一对应。按 → 依次点亮第 1、第 2 个要点。
 - **All 22 pages**：整本 catalogue 的翻页阅读器，点右页翻下一页、点左页翻回去，也可以点分区名或底部的小页直接跳。
