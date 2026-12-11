@@ -448,6 +448,12 @@ button.io-tile:hover .io-th img{transform:scale(1.045)}
 .fig-n{font:600 38px/1 var(--font);letter-spacing:-.045em;font-variant-numeric:tabular-nums;white-space:nowrap}
 .fig-n i{font-style:normal;font-weight:400;color:var(--mut)}
 .fig-l{margin-top:9px;font:400 13.5px/1.4 var(--font);letter-spacing:-.005em;color:var(--mut)}
+.gains{margin-top:12px;padding-top:14px;border-top:1px solid var(--line)}       /* a short list of what changed, under the figures */
+.gains-h{font-size:13.5px;font-weight:600;letter-spacing:-.005em;margin:0 0 6px}
+.gains ul{list-style:none;margin:0;padding:0;display:grid;gap:3px}
+.gains li{position:relative;padding-left:18px;font-size:13.5px;line-height:1.38;color:var(--ink-2,#333)}
+.gains li::before{content:"";position:absolute;left:0;top:.62em;width:8px;height:2px;background:var(--fire,#F2491D)}
+.gains + .made{margin-top:12px}
 .made{margin-top:30px;padding-top:18px;border-top:1px solid var(--line)}
 .pd-l--fill .made{margin-top:auto}
 .made-h{display:flex;align-items:center;gap:8px;margin-bottom:10px;font:500 13.5px/1.5 var(--font);color:var(--mut)}
