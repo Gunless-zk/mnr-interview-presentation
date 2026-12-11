@@ -642,6 +642,20 @@ button.io-tile:hover .io-th img{transform:scale(1.045)}
 .pub-h{font:500 13.5px/1.4 var(--font);color:var(--mut)}
 .pub-row{display:flex;gap:10px}
 .pub-row img{display:block;width:36px;height:36px}
+/* A project timeline: steps along a line, left to right. Done steps have a filled dot, the current one a fire dot with
+   a ring, the planned one an open dot on a dashed stretch of line. */
+.pd-l .kvs > div.kv-wide{grid-template-columns:1fr;gap:12px 0}       /* the timeline row: its label over the full width */
+.ptl{position:relative;display:grid;grid-template-columns:repeat(4,1fr);gap:0 8px;margin:2px 0 0;padding:0;list-style:none}
+.ptl-s{position:relative;padding-top:20px;font:400 12.5px/1.35 var(--font);letter-spacing:-.006em;color:var(--ink-2)}
+.ptl-s b{display:block;font:600 13px/1.3 var(--font);letter-spacing:-.01em;color:var(--ink)}
+.ptl-s::before{content:"";position:absolute;left:5px;right:-13px;top:5px;border-top:1.5px solid var(--ink-2)}
+.ptl-s.is-now::before{border-top-style:dashed;border-color:var(--mut)}
+.ptl-s:last-child::before{display:none}
+.ptl-d{position:absolute;left:0;top:0;width:11px;height:11px;border-radius:50%;background:var(--ink);box-sizing:border-box}
+.ptl-s.is-now .ptl-d{background:var(--fire);box-shadow:0 0 0 4px rgba(242,73,29,.2)}
+.ptl-s.is-next .ptl-d{background:var(--card);border:1.5px solid var(--ink-2)}
+.ptl-s.is-next b{color:var(--fire-2)}
+.slide.is-in .ptl-s{animation:rise .7s var(--ease) both;animation-delay:calc(1080ms + var(--k,0) * 110ms)}
 .pd-foot{margin-top:16px;font:400 14px/1.45 var(--font);letter-spacing:-.008em;color:var(--mut)}
 .pd-foot b{font-weight:600;color:var(--ink-2)}
 .pd-foot--end{margin-top:auto}
@@ -1908,7 +1922,7 @@ function rowMarks(slide) {
   const tpl = $('#kv-icons'); if (!tpl) return;
   const marks = []; let timers = [];
   $$('.kvs dt', slide).forEach(dt => {
-    const name = dt.textContent.trim(), src = tpl.content.querySelector(`[data-kv="${name.toLowerCase()}"]`); if (!src) return;
+    const name = dt.textContent.trim(), src = tpl.content.querySelector(`[data-kv="${dt.dataset.kv || name.toLowerCase()}"]`); if (!src) return;
     const svg = src.cloneNode(true), box = el('i', 'kv-i'); box.append(svg);
     dt.textContent = ''; dt.append(box, el('span', '', name)); dt.classList.add('has-i');
     const play = () => { svg.classList.remove('pph-play'); svg.getBoundingClientRect(); svg.classList.add('pph-play'); };
