@@ -9,3 +9,6 @@ src/portal/
 
 # The Facebook page module (slide 10) is published only in encrypted form too (public/feed.bin)
 src/feed/
+
+# The AODA self-check tool (slide "An AODA self-check") is published only in encrypted form too (public/aoda.bin)
+src/aoda/

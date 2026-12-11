@@ -695,6 +695,8 @@ button.io-tile:hover .io-th img{transform:scale(1.045)}
 .ptl-s.is-next .ptl-d{background:var(--card);border:1.5px solid var(--ink-2)}
 .ptl-s.is-next b{color:var(--fire-2)}
 .slide.is-in .ptl-s{animation:rise .7s var(--ease) both;animation-delay:calc(1080ms + var(--k,0) * 110ms)}
+.vp-l{display:contents}       /* a slide's left column for some of its views only (data-view-panel lists them) */
+.vp-l[hidden]{display:none}
 .pd-foot{margin-top:16px;font:400 14px/1.45 var(--font);letter-spacing:-.008em;color:var(--mut)}
 .pd-foot b{font-weight:600;color:var(--ink-2)}
 .pd-foot--end{margin-top:auto}
@@ -1089,8 +1091,9 @@ button.io-tile:hover .io-th img{transform:scale(1.045)}
   .fl .fl-bar,.fl .fl-meta,.fl .fl-parts{display:none!important}
   .fl .fl-fold{top:310px}
   .fl .tl{opacity:1!important;visibility:visible!important;transform:none!important}
-  .slide[data-views="compare"] [data-view-panel="compare"]{display:block!important}
-  .slide[data-views="compare"] [data-view-panel]:not([data-view-panel="compare"]){display:none!important}
+  .slide[data-views="compare"] [data-view-panel~="compare"]:not(.vp-l){display:block!important}
+  .slide[data-views="compare"] .vp-l[data-view-panel~="compare"]{display:contents!important}
+  .slide[data-views="compare"] [data-view-panel]:not([data-view-panel~="compare"]){display:none!important}
   .ba-stage{--cut:50%!important}
   .ba-tag,.ba-pin,.ba-note li{opacity:1!important}
   .ba-pin{transform:none!important;background:var(--ink)!important}
@@ -1501,7 +1504,7 @@ function startDeck(html) {
       if (seq.length) s._hooks.push((k, instant) => reader.go(k <= base ? 0 : seq[k - base - 1], instant));
     });
     if (s.dataset.views) {
-      const setView = v => { $$('[data-view-panel]', s).forEach(pn => { pn.hidden = pn.dataset.viewPanel !== v; }); $$('.vt', s).forEach(b => { const on = b.dataset.view === v; b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', on); }); };
+      const setView = v => { $$('[data-view-panel]', s).forEach(pn => { pn.hidden = !pn.dataset.viewPanel.split(' ').includes(v); }); $$('.vt', s).forEach(b => { const on = b.dataset.view === v; b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', on); }); };
       s.addEventListener('click', e => { const b = e.target.closest('.vt'); if (!b) return; setView(b.dataset.view); if (e.detail > 0) stage.focus({ preventScroll: true }); });
       setView(s.dataset.views);
     }
@@ -1691,7 +1694,7 @@ function staticCopy(s) {
   $$('[data-fb]', c).forEach((f, i) => { const o = $$('[data-fb]', s)[i]; if (o && o._fz0) $('.fz', f).replaceWith(o._fz0.cloneNode(true)); f.classList.remove('is-live', 'is-loading', 'is-failed'); $$('.fb-frame,.fb-load', f).forEach(x => x.remove()); });
   $$('.kd-row', c).forEach((r, i) => r.classList.toggle('is-on', i === 0));
   $$('[data-stages]', c).forEach(r => { const k = +(r.dataset.static || 0); r.dataset.at = k; $$('.sg-layer', r).forEach((l, i) => l.classList.toggle('is-still', i === k)); $$('.sg-card', r).forEach((cd, i) => { cd.classList.toggle('is-on', i === k); cd.classList.remove('is-done'); }); });
-  if (c.dataset.views) $$('[data-view-panel]', c).forEach(pn => { pn.hidden = pn.dataset.viewPanel !== c.dataset.views; });
+  if (c.dataset.views) $$('[data-view-panel]', c).forEach(pn => { pn.hidden = !pn.dataset.viewPanel.split(' ').includes(c.dataset.views); });
   $$('.ba-stage', c).forEach(st => { st.style.setProperty('--cut', '50%'); st.classList.remove('is-end-l', 'is-end-r', 'is-glide'); });
   $$('.ba', c).forEach(b => b.classList.remove('has-hot')); $$('.is-hot', c).forEach(e => e.classList.remove('is-hot'));
   $$('.px,.post-data,.sw-live', c).forEach(e => e.remove()); $$('.is-away', c).forEach(e => e.classList.remove('is-away'));

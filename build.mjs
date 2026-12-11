@@ -59,12 +59,13 @@ html = html.replace(/\{\{(\w+)\}\}/g, (m, k) => (k in publicCfg ? esc(publicCfg[
 mkdirSync(join(root, 'public'), { recursive: true });
 writeFileSync(join(root, 'public/index.html'), html);
 
-// Two slides show a page of its own in a frame: the partner portal (slide "The partner portal", in a browser window)
-// and the Arknights Facebook page (slide "Arknights posts, in the feed", in a phone). Each is encrypted with the same
+// Three slides show a page of its own in a frame: the partner portal (slide "The partner portal", in a browser window),
+// the AODA self-check tool (slide "An AODA self-check", the same window) and the Arknights Facebook page (slide
+// "Arknights posts, in the feed", in a phone). Each is encrypted with the same
 // unlock value into public/<name>.bin: 16 bytes of salt, 12 of IV, then the data. Their sources (src/portal/portal.html,
 // made by tools/prepare-portal.mjs, and src/feed/feed.html, Zikang's module) are not kept in the repository; when one
 // is absent, the .bin already in public/ is left as it is (it stays valid as long as "unlock" does not change).
-for (const [name, file] of [['portal', 'src/portal/portal.html'], ['feed', 'src/feed/feed.html']]) {
+for (const [name, file] of [['portal', 'src/portal/portal.html'], ['feed', 'src/feed/feed.html'], ['aoda', 'src/aoda/aoda.html']]) {
   const src = join(root, file), bin = `public/${name}.bin`;
   if (existsSync(src)) {
     const pSalt = randomBytes(16), pIv = randomBytes(12);
