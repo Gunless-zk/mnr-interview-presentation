@@ -1089,13 +1089,15 @@ def clay(name, albedo, radius, edge=0.16, lines=None, lit=1.0, role=None, sun=(0
         dots = dot_grid(nt, M, pos, c2, c2 * 0.04, c2 * 0.16, line, twinkle=0.0)
         col = mix_color(nt, M('MULTIPLY', M('MULTIPLY', dots, line), M('ADD', 0.8, M('MULTIPLY', wave(nt, M, away), 0.2))), col, tuple(c * lines[2] for c in PAPER))
     surface = nt.nodes.new('ShaderNodeBsdfDiffuse'); nt.links.new(col, surface.inputs['Color']); there = shown(nt, M, t)
-    if TRV and radius:                                 # beyond the disc (trees, cars along the streets out there) nothing is left in the flights
-        there = M('MULTIPLY', there, M('SUBTRACT', 1.0, M('MULTIPLY', M('ADD', clock(nt, travel='in'), clock(nt, travel='out')), M('GREATER_THAN', away, radius + 1.0)), clamp=True))
+    if TRV:                                            # in the flights the site goes (out) and comes (in) with the camera, scattering into and gathering out of
+        cell = nt.nodes.new('ShaderNodeVectorMath'); cell.operation = 'SNAP'; nt.links.new(pos.inputs[0].links[0].from_socket, cell.inputs[0]); cell.inputs[1].default_value = (0.9, 0.9, 0.9)   # specks 0.9 m across: at a hand-over only the map is left, the same for every site
+        grain = nt.nodes.new('ShaderNodeTexWhiteNoise'); grain.noise_dimensions = '3D'; nt.links.new(cell.outputs['Vector'], grain.inputs['Vector'])
+        there = M('MULTIPLY', there, M('GREATER_THAN', grain.outputs['Value'], M('ADD', clock(nt, travel='in'), clock(nt, travel='out'))))
     if role:
         tc = nt.nodes.new('ShaderNodeTexCoord'); noise = nt.nodes.new('ShaderNodeTexNoise'); noise.inputs['Scale'].default_value = 1 / 45.0; noise.inputs['Detail'].default_value = 2.0; nt.links.new(tc.outputs['Object'], noise.inputs['Vector'])
         ragged = M('ADD', away, M('MULTIPLY', M('SUBTRACT', noise.outputs[0], 0.5), 70.0))           # distance from the office, with a ragged edge
         reach = map_range(nt, t, T_REVEAL[0], T_REVEAL[1], -30.0, span * 1.4); inside = M('LESS_THAN', ragged, reach); rim = M('LESS_THAN', M('ABSOLUTE', M('SUBTRACT', ragged, reach)), 1.5)
-        if lit >= 0.99: inside, rim = 1.0, 0.0       # the office is lit as soon as each layer of it is there
+        if lit >= 0.99 and role == 'solid': inside, rim = 1.0, 0.0       # the office is lit as soon as each layer of it is there
         cam = nt.nodes.new('ShaderNodeCameraData'); depth = map_range(nt, cam.outputs['View Distance'], 3.2, 6.6, 1.0, 0.28)       # the flat white greys with distance
         if role == 'solid':
             geo = nt.nodes.new('ShaderNodeNewGeometry'); dot = nt.nodes.new('ShaderNodeVectorMath'); dot.operation = 'DOT_PRODUCT'; nt.links.new(geo.outputs['Normal'], dot.inputs[0]); dot.inputs[1].default_value = sun
@@ -1116,11 +1118,10 @@ def clay(name, albedo, radius, edge=0.16, lines=None, lit=1.0, role=None, sun=(0
             white = mix_color(nt, M('MULTIPLY', ring, 0.5), mix_color(nt, depth if lit < 0.99 else 1.0, (0.0, 0.0, 0.0), tuple(c * (0.55 + 0.45 * lit) for c in PAPER)), tuple(c * 0.2 for c in PAPER))
             flat = mix_color(nt, M('MULTIPLY', M('GREATER_THAN', t, T_WHITE - 1e-4), loud), flat, white)
         else:
-            band = M('LESS_THAN', M('FRACT', M('SUBTRACT', M('DIVIDE', pos.outputs['Z'], 0.35), M('MULTIPLY', t, 0.5))), 0.5)        # bands along the contours, creeping
-            flat = mix_color(nt, M('MAXIMUM', M('MULTIPLY', band, 0.46), M('MULTIPLY', rim, 0.9)), tuple(BG[0] * 1.5 for c in PAPER), PAPER)
+            flat = mix_color(nt, M('MULTIPLY', rim, 0.9), tuple(BG[0] * 1.5 for c in PAPER), PAPER)          # until the flash only the ragged ring of light sweeping out is drawn: the particle contours of the map show everywhere else
             flat = mix_color(nt, M('MULTIPLY', M('GREATER_THAN', t, T_FLASH - 1e-4), loud), flat, tuple(c * 0.5 for c in PAPER))
             flat = mix_color(nt, M('MULTIPLY', M('GREATER_THAN', t, T_WHITE - 1e-4), loud), flat, mix_color(nt, depth, (0.0, 0.0, 0.0), tuple(c * 0.8 for c in PAPER)))
-            there = M('MULTIPLY', there, M('MAXIMUM', inside, M('MULTIPLY', M('GREATER_THAN', t, T_FLASH - 1e-4), loud)))      # outside the circle the map still shows through
+            there = M('MULTIPLY', there, M('MAXIMUM', rim, M('MULTIPLY', M('GREATER_THAN', t, T_FLASH - 1e-4), loud)))      # the ground itself comes with the flash
         em = nt.nodes.new('ShaderNodeEmission'); nt.links.new(flat, em.inputs['Color']); mix = nt.nodes.new('ShaderNodeMixShader')
         nt.links.new(map_range(nt, t, T_SHADE, T_DONE, 0.0, 1.0, smooth=True), mix.inputs['Fac']); nt.links.new(em.outputs[0], mix.inputs[1]); nt.links.new(surface.outputs[0], mix.inputs[2]); surface = mix
     clear = nt.nodes.new('ShaderNodeBsdfTransparent'); gate = nt.nodes.new('ShaderNodeMixShader'); nt.links.new(there, gate.inputs['Fac'])
@@ -1578,7 +1579,7 @@ def setup_render(scene, size=(1920, 1080), spp=160, gpu=False, glow_on=True, blu
     scene.render.use_motion_blur = blur; scene.render.motion_blur_shutter = 0.5         # with blur, the flight streaks the map
     scene.render.engine = 'CYCLES'; cy = scene.cycles; cy.device = 'GPU' if gpu else 'CPU'
     cy.samples = spp; cy.use_adaptive_sampling = True; cy.adaptive_threshold = 0.02; cy.use_denoising = True; cy.denoiser = 'OPENIMAGEDENOISE'; cy.denoising_use_gpu = gpu        # the same denoiser, run on the graphics card (it was on the processor)
-    cy.max_bounces = 4; cy.diffuse_bounces = 3; cy.glossy_bounces = 0; cy.transmission_bounces = 0; cy.transparent_max_bounces = 24; scene.render.use_persistent_data = True; cy.caustics_reflective = False; cy.caustics_refractive = False
+    cy.max_bounces = 4; cy.diffuse_bounces = 3; cy.glossy_bounces = 0; cy.transmission_bounces = 0; cy.transparent_max_bounces = 1024; scene.render.use_persistent_data = True; cy.caustics_reflective = False; cy.caustics_refractive = False
     cy.pixel_filter_type = 'BLACKMAN_HARRIS'; cy.filter_width = 1.0
     scene.render.resolution_x, scene.render.resolution_y, scene.render.resolution_percentage = size[0], size[1], 100
     scene.view_settings.view_transform = 'Standard'; scene.view_settings.look = 'None'; scene.view_settings.exposure = 0.0

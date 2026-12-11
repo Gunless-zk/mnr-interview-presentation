@@ -2543,10 +2543,11 @@ $('#b-pptx').addEventListener('click', exportPptx);
 $$('#gate [data-topo]').forEach(drawTopo);
 // The unlock screen's loop: playing from the start (it is muted), stopped once the deck is open; not with reduced motion.
 /* The place card follows the clip (tools/office-scene/join.py, film.json). The film opens on the AFFES emblem in points
-   of light, which fly down onto the map as the camera comes in to the first office (its intro); then each site has the
+   of light: it lies down flat on the map, its points slide into the map's contour dots, and the camera sets off to the
+   first office (its intro); then each site has the
    same share: its own frames and the flight on to the next, at 60 a second. The last site's share ends back on the
    emblem. A card shows once its building stands and goes when the mark draws in. */
-const PLACE = { intro: 138 / 60, each: 452 / 60, from: 1.95, to: 5.25 };
+const PLACE = { intro: 258 / 60, each: 452 / 60, from: 1.95, to: 5.25 };
 let capRatio = 0;
 function fitNames(root) {                             // each outlined name stands the full height of its screen
   const box = $('.pl-names', root); if (!box) return;

@@ -95,7 +95,13 @@ def burst(img, at, u, strength, k0, n=28, seed=5):
     img[:] = np.clip(out, 0, 255).astype(np.uint8)
 
 
-LOGO = dict(hold=1.3, height=0.66, step=2.9, centre=0.47, gather=1.05)      # the emblem the film opens on: seconds held, its height in the picture, the spacing of its points (px at 1080), where it sits, seconds it takes to form at the end
+LOGO = dict(hold=1.1, height=0.62, step=2.9, centre=0.46, lay=0.85, melt=1.0, ease=22)
+# The emblem the film opens on: seconds held facing the camera, its height in the picture, the spacing of its points (px
+# at 1080), where its middle sits, seconds it takes to lie down flat on the map, seconds its points take to slide into the
+# map's contour dots (while the map is uncovered round it), and the frames the camera takes to get up to speed after.
+
+# The camera at every hand-over, in metres from the hand-over point: back along the flight, and up (make_office.py: TRAVEL).
+HAND = dict(back=377.787, up=192.492, lens=40.0, shift_y=0.04)
 
 
 def splat(img, pos, col, inten, k0, gain=1.55, glow=0.35):
@@ -113,10 +119,13 @@ def splat(img, pos, col, inten, k0, gain=1.55, glow=0.35):
 
 
 class Logo:
-    """The AFFES emblem as points of light, and the dots of the particle map they come from and go back to. Each point of
-    the emblem is given a dot of the map at the hand-over (a dot can be shared): the dots are found in the first site's
-    first frame and carried onto the flights' level plane, so wherever the camera is, a point knows where its dot is."""
+    """The AFFES emblem in points of light (in black and white) and how it becomes the map. It stands facing the camera at
+    the hand-over, then lies down flat onto the map in front of it, and its points slide along the ground into the map's
+    contour dots while the map is uncovered round it. At the end of the film the same in reverse. Everything is worked
+    on the flights' level plane, in metres from the hand-over point (a: along the flight, b: to the right, h: up), so it
+    stays fixed to the map whatever the camera does."""
     def __init__(self, path, first, W, H, k0):
+        self.W, self.H = W, H
         src = cv2.imread(path); h, w = src.shape[:2]; white = (src.min(axis=2) > 225).astype(np.uint8) * 255; m = np.zeros((h + 2, w + 2), np.uint8)
         for x, y in ((0, 0), (w - 1, 0), (0, h - 1), (w - 1, h - 1)):
             if white[y, x]: cv2.floodFill(white, m, (x, y), 128)
@@ -126,34 +135,76 @@ class Logo:
         st = LOGO['step'] * k0; rng = np.random.default_rng(7); gy, gx = np.mgrid[0:em.shape[0]:st, 0:em.shape[1]:st]; gx, gy = gx.ravel() + rng.uniform(-0.2, 0.2, gx.size) * st, gy.ravel() + rng.uniform(-0.2, 0.2, gy.size) * st
         gx, gy = np.clip(gx, 0, em.shape[1] - 1), np.clip(gy, 0, em.shape[0] - 1); bgr = em[gy.astype(int), gx.astype(int)].astype(np.float32)
         lum = np.clip((0.6 * bgr[:, 2] + 0.35 * bgr[:, 1] + 0.05 * bgr[:, 0]) * 1.05, 0, 255)          # in black and white, red weighed most: the flames stand out from the green field, the wings and lettering brightest
-        col = np.array((236, 240, 242), np.float32)[None] * ((lum / 255.0) ** 0.8)[:, None]; keep = mk[gy.astype(int), gx.astype(int)] & (lum > 28)
-        self.centre = np.array((W / 2, H * LOGO['centre'])); self.logo = np.c_[gx[keep], gy[keep]] - np.array((em.shape[1] / 2, em.shape[0] / 2)) + self.centre; self.col = col[keep]
-        N = len(self.logo); rel = self.logo - self.centre; r = np.hypot(*rel.T); self.r = r / r.max(); ang = np.arctan2(rel[:, 1], rel[:, 0])
-        # the map's dots at the hand-over
+        keep = mk[gy.astype(int), gx.astype(int)] & (lum > 28); self.col = np.array((236, 240, 242), np.float32)[None] * ((lum[keep] / 255.0) ** 0.8)[:, None]
+        dx, dy = gx[keep] - em.shape[1] / 2, gy[keep] - em.shape[0] / 2; self.N = N = len(dx)
+        # the camera at the hand-over, and the point of the plane under the emblem's middle
+        self.S = HAND['lens'] / 36.0 * W; ca, ch = -HAND['back'], HAND['up']
+        H1 = first.plane['in'][1]; p = np.linalg.inv(H1) @ np.array((W / 2, LOGO['centre'] * H, 1.0)); self.a0 = p[0] / p[2]
+        D = math.hypot(self.a0 - ca, ch); self.e0 = math.atan2(ch, self.a0 - ca); mpp = D / self.S          # how far the emblem's middle is, how steeply it is seen, metres a pixel there
+        self.u, self.v = dx * mpp, -dy * mpp                                                                # each point on the emblem: metres right of its middle, metres up
+        self.flat = np.c_[self.a0 + self.v, self.u]                                                       # where each lies once the emblem is down (its top away from the camera)
+        r = np.hypot(self.u, self.v); self.r = r / r.max(); self.R = r.max()
+        # the map's dots at the hand-over, on the plane
         img = first.frame(1); g = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY); _, b = cv2.threshold(g, 38, 255, cv2.THRESH_BINARY); n_, lab, stt, cen = cv2.connectedComponentsWithStats(b)
         ok = (stt[1:, 4] < 120) & (stt[1:, 4] >= 2); cen = cen[1:][ok]; bright = np.array([g[int(y), int(x)] for x, y in cen], np.float32)
-        Hi = np.linalg.inv(first.plane['in'][1]); p = np.c_[cen, np.ones(len(cen))] @ Hi.T; plane = p[:, :2] / p[:, 2:3]
-        relm = cen - self.centre; am = np.arctan2(relm[:, 1], relm[:, 0]); rm = np.hypot(*relm.T)
-        B = 120; bl, bm = ((ang + math.pi) / (2 * math.pi) * B).astype(int) % B, ((am + math.pi) / (2 * math.pi) * B).astype(int) % B; pick = np.zeros(N, int)
-        for k in range(B):                             # each slice of the emblem round its centre takes the same slice of the map, inner to inner, outer to outer
-            li = np.where(bl == k)[0]; mi = np.where(bm == k)[0]
-            if not len(li): continue
-            if not len(mi): mi = np.where(bm == (k + 1) % B)[0] if np.any(bm == (k + 1) % B) else np.arange(len(cen))
-            li = li[np.argsort(r[li])]; mi = mi[np.argsort(rm[mi])]; pick[li] = mi[(np.arange(len(li)) * len(mi)) // len(li)]
-        share = np.bincount(pick, minlength=len(cen))[pick]
-        self.plane = plane[pick]; self.dot = (bright[pick] / 255.0) / share; self.N = N
-        self.delay = rng.uniform(0, 1, N) * 0.35 + 0.0 * self.r; self.swirl = rng.uniform(0.6, 1.0, N)
-    def on_map(self, Hm):
-        p = np.c_[self.plane, np.ones(self.N)] @ Hm.T; return p[:, :2] / np.maximum(p[:, 2:3], 1e-6)
-    def draw(self, img, e, at_map, k0, fade=1.0, sparkle=0.0, t=0.0):
-        """The points at e (0: on the map's dots, 1: the emblem), moving along curves, their colour going from the map's white to the emblem's."""
-        ei = np.clip((e - self.delay * (1 - e)) / 1.0, 0, 1); ei = ei * ei * ei * (ei * (ei * 6 - 15) + 10)
-        d = self.logo - at_map; perp = np.c_[-d[:, 1], d[:, 0]] * 0.22 * self.swirl[:, None]
-        pos = at_map + d * ei[:, None] + perp * np.sin(math.pi * ei)[:, None]
-        white = np.array((236, 240, 242), np.float32); col = white[None] * (1 - ei)[:, None] + self.col * ei[:, None]
-        inten = (self.dot * (1 - ei) + ei * 1.45) * fade
-        if sparkle: inten = inten * (1 + sparkle * 0.16 * np.sin(2 * math.pi * (t * 1.1 + self.swirl * 7.0)))
-        splat(img, pos, col, inten, k0)
+        q = np.c_[cen, np.ones(len(cen))] @ np.linalg.inv(H1).T; dots = q[:, :2] / q[:, 2:3]
+        pick = np.empty(N, int)                                                                           # each point slides to the nearest dot
+        for k in range(0, N, 600):
+            d2 = ((self.flat[k:k + 600, None, :] - dots[None, :, :]) ** 2).sum(-1); pick[k:k + 600] = d2.argmin(1)
+        share = np.bincount(pick, minlength=len(dots))[pick]; self.dot_at = dots[pick]; self.dot_b = (bright[pick] / 255.0) / share
+        self.delay = 0.45 * self.r + rng.uniform(0, 0.12, N)                                            # the middle first, the edge last
+    def standing(self, phi):
+        """The emblem's points on screen (camera at the hand-over), tilted back by phi (0: facing the camera, 1: flat on the map)."""
+        ang = self.e0 + (math.pi / 2 - self.e0) * phi; a = self.a0 + self.v * math.sin(ang); b = self.u; hgt = self.v * math.cos(ang)
+        ca, ch = -HAND['back'], HAND['up']; D = math.hypot(ca, ch); fa, fh = -ca / D, -ch / D; ua, uh = ch / D, -ca / D
+        Va, Vh = a - ca, hgt - ch; z = Va * fa + Vh * fh; x = b / z * self.S / self.W; y = (Va * ua + Vh * uh) / z * self.S / self.W
+        return np.c_[(0.5 + x) * self.W, self.H / 2 - (y - HAND['shift_y']) * self.W]
+    def on_plane(self, pts, Hm):
+        p = np.c_[pts, np.ones(len(pts))] @ Hm.T; return p[:, :2] / np.maximum(p[:, 2:3], 1e-6)
+    def heart(self, Hm):
+        return self.on_plane(np.array([[self.a0, 0.0]]), Hm)[0]
+    def draw_standing(self, img, phi, k0, sparkle=0.0, t=0.0):
+        inten = np.full(self.N, 1.45)
+        if sparkle: inten = inten * (1 + sparkle * 0.16 * np.sin(2 * math.pi * (t * 1.1 + self.delay * 9.0)))
+        splat(img, self.standing(phi), self.col, inten, k0)
+    def draw_melt(self, img, m, Hm, k0, fade=1.0):
+        """The points at m (0: the emblem lying flat, 1: in the map's dots), each sliding along the ground in its turn."""
+        e = np.clip((m * 1.45 - self.delay) / 1.0, 0, 1); e = e * e * (3 - 2 * e)
+        pts = self.flat + (self.dot_at - self.flat) * e[:, None]
+        col = self.col * (1 - e)[:, None] + np.array((236, 240, 242), np.float32)[None] * e[:, None]
+        splat(img, self.on_plane(pts, Hm), col, (1.45 * (1 - e) + self.dot_b * 1.6 * e) * fade, k0)
+    def uncover(self, img, back, reach, Hm, k0):
+        """The map shown within `reach` metres of the emblem's middle (on the plane), with a soft bright edge running out."""
+        H, W = img.shape[:2]; gy, gx = np.mgrid[0:H:4, 0:W:4].astype(np.float64); q = np.stack([gx.ravel(), gy.ravel(), np.ones(gx.size)]) ; p = np.linalg.inv(Hm) @ q
+        a, b = p[0] / p[2], p[1] / p[2]; d = np.hypot(a - self.a0, b).reshape(gx.shape).astype(np.float32)
+        soft = 18.0; inside = np.clip((reach - d) / soft, 0, 1); edge = np.exp(-((d - reach) / 6.0) ** 2) * (reach > 1)
+        inside, edge = cv2.resize(inside, (W, H), interpolation=cv2.INTER_LINEAR), cv2.resize(edge.astype(np.float32), (W, H), interpolation=cv2.INTER_LINEAR)
+        out = img.astype(np.float32) * (1 - inside[..., None]) + back.astype(np.float32) * inside[..., None]
+        glow = (edge * 0.35)[..., None] * np.array((150, 190, 255), np.float32)[None, None] * (back.astype(np.float32).mean(axis=2, keepdims=True) / 255.0 * 2.0 + 0.15)
+        img[:] = np.clip(out + glow, 0, 255).astype(np.uint8)
+
+
+def frame_at(site, key, f, lo, hi):
+    """The site's picture at a fractional frame f: the nearest frame made, moved by the camera's step as the level plane
+    sees it (exact for the map; the flights show little else). Used where the camera is eased from or into a stop."""
+    k = int(min(max(round(f), lo), hi)); img = site.frame(k)
+    if abs(f - k) < 0.02: return img, site.plane[key][k]
+    f0 = int(math.floor(f)); a = f - f0; A = site.plane[key][f0]; B = site.plane[key][f0 + 1] if a > 1e-6 else A; Hf = A / A[2, 2] * (1 - a) + B / B[2, 2] * a
+    return cv2.warpPerspective(img, Hf @ np.linalg.inv(site.plane[key][k]), (img.shape[1], img.shape[0]), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE), Hf
+
+
+def spot_at(site, f, which, W, H):
+    f = min(f, site.n); f0 = int(math.floor(f)); a = f - f0; f1 = min(f0 + 1, site.n); return site.spot(f0, which, W, H) * (1 - a) + site.spot(f1, which, W, H) * a
+
+
+def eased(Lr, K, start):
+    """Frame offsets for playing Lr frames of a moving camera with K more frames, so that it starts from rest (start) or
+    comes to rest (not start) instead of moving at full speed from the first or to the last frame."""
+    M = Lr + K; out = []
+    for i in range(1, M + 1):
+        if start: out.append(i * i / (4 * K) if i <= 2 * K else i - K)
+        else: j = M - i; out.append(i if i <= M - 2 * K else Lr - j * j / (4 * K))
+    return out
 
 
 STYLES = ('turn',)                                     # one way of flying: straight on, bending a little with the camera as it wheels
@@ -240,23 +291,33 @@ def main(argv):
         n += 1; return True
     logo = Logo(os.environ['JOIN_LOGO'], sites[0], W, H, k0) if os.environ.get('JOIN_LOGO') else None
     BGc = np.array((12, 12, 12), np.uint8)
-    if logo:                                           # the opening: the emblem in points of light; they fly to the map's dots as the camera comes in over it, and the light sets off from the emblem's heart
-        s0 = sites[0]; hold = round(LOGO['hold'] * fps); p1 = s0.spot(s0.lead + 1, 'plot', W, H); fl0 = Flight('turn', 3)
+    intro = 0
+    if logo:                                           # the opening: the emblem facing the camera; it lies down flat on the map, its points slide into the contour dots as the map is uncovered round it, and the camera sets off with the light
+        s0 = sites[0]; H1 = s0.plane['in'][1]; F1 = s0.frame(1); hold, lay, melt = (round(LOGO[k] * fps) for k in ('hold', 'lay', 'melt'))
+        black = lambda: np.full((H, W, 3), 12, np.uint8)
         for k in range(hold):
             if skip(): continue
-            img = np.empty((H, W, 3), np.uint8); img[:] = BGc; u = k / hold
-            logo.draw(img, 1.0, logo.on_map(s0.plane['in'][1]), k0, sparkle=math.sin(math.pi * u), t=k / fps)
-            if u > 0.55: light(img, logo.centre, size=k0 * 0.8 * ease((u - 0.55) / 0.45), strength=ease((u - 0.55) / 0.45))          # the light gathers at its heart
+            img = black(); logo.draw_standing(img, 0.0, k0, sparkle=math.sin(math.pi * k / hold), t=k / fps); save(img)
+        for k in range(lay):
+            if skip(): continue
+            u = (k + 1) / lay; img = black(); logo.draw_standing(img, u * u * u * (u * (u * 6 - 15) + 10), k0); save(img)
+        for k in range(melt):
+            if skip(): continue
+            u = (k + 1) / melt; img = black()
+            logo.uncover(img, F1, logo.R * 0.35 + 1900.0 * ease(u) ** 1.6, H1, k0)
+            logo.draw_melt(img, u, H1, k0, fade=1.0 - ease((u - 0.72) / 0.28))
+            if u > 0.55: light(img, logo.heart(H1), size=k0 * 0.85 * ease((u - 0.55) / 0.45), strength=ease((u - 0.55) / 0.45))          # the light gathers at the emblem's heart
             save(img)
-        for f in range(1, s0.lead + 1):
-            u = f / s0.lead; at = logo.centre + (p1 - logo.centre) * ease(u) + np.array((W * 0.03, 0.0)) * math.sin(math.pi * u)
+        steps = eased(s0.lead - 1, LOGO['ease'], True); fl0 = Flight('turn', 3); N0 = len(steps)
+        for k, tau in enumerate(steps):                # the camera gets up to speed, and the light flies from the heart to the first plot
+            f = 1 + tau; u = (k + 1) / N0; img, Hf = frame_at(s0, 'in', f, 1, s0.lead)
+            at = logo.heart(H1) * (1 - ease(u)) + spot_at(s0, min(f + 1, s0.lead + 1), 'plot', W, H) * ease(u) + np.array((W * 0.03, 0.0)) * math.sin(math.pi * u)       # from where the heart was on screen: it stays in the picture
             if skip(): fl0.trail.append((at.copy(), 1.0)); continue
-            back = s0.frame(f); w = ease((u - 0.15) / 0.38); img = cv2.addWeighted(back, w, np.full_like(back, 12), 1 - w, 0)
-            logo.draw(img, 1.0 - ease(min(u / 0.55, 1.0)), logo.on_map(s0.plane['in'][f]), k0, fade=1.0 - ease((u - 0.35) / 0.27))
-            draw_flight(img, fl0, at, 1.0, f - 1, s0.lead, k0, fps)
+            draw_flight(img, fl0, at, 1.0, k, N0, k0, fps)
             lock = int(0.35 * fps)
-            if f > s0.lead - lock: v = (f - (s0.lead - lock)) / lock; ring(img, s0.spot(f, 'plot', W, H), k0 * (18 + 280 * (1 - ease(v))), 1.1 * ease(min(v * 2.5, 1.0)))
+            if k >= N0 - lock: v = (k - (N0 - lock) + 1) / lock; ring(img, spot_at(s0, f, 'plot', W, H), k0 * (18 + 280 * (1 - ease(v))), 1.1 * ease(min(v * 2.5, 1.0)))
             save(img)
+        intro = n
     for i, a in enumerate(sites):
         b = sites[(i + 1) % len(sites)]; start = n + 1; own0, own1 = a.lead + 1, a.n - a.out               # the site's own frames
         for f in range(own0, own1 + 1):
@@ -275,20 +336,25 @@ def main(argv):
                     if 0 < v < 1: ring(img, a.spot(f, 'plot', W, H), k0 * (16 + reach * ease(v)), 0.9 * (1 - v) * (1.0 if lag == 0 else 0.55))
             if 0 < t['leave'] <= 1.0: light(img, a.spot(f, 'mark', W, H), size=k0 * (0.45 + 0.55 * t['leave']), strength=ease(t['leave']))       # the film's light comes up over the mark as it draws in
             save(img)
-        if logo and i == len(sites) - 1:               # the end: from the last site the light flies back to the emblem's heart, and the map's dots rise and gather into it
-            p0 = a.spot(own1, 'mark', W, H); flz = Flight('turn', 29); G = round(LOGO['gather'] * fps); E = a.out + G
-            for k in range(E):
-                u = min((k + 1) / a.out, 1.0); at = p0 + (logo.centre - p0) * ease(u) + np.array((W * 0.03, 0.0)) * math.sin(math.pi * u)
+        if logo and i == len(sites) - 1:               # the end: the camera comes to rest over the map while the light flies to where the emblem's heart will be; the map's dots slide together into the emblem lying on the map, and it stands up
+            p0 = a.spot(own1, 'mark', W, H); flz = Flight('turn', 29); steps = eased(a.out + 1, LOGO['ease'], False); E0 = len(steps)
+            s0 = sites[0]; H1 = s0.plane['in'][1]; F1 = s0.frame(1); lay, melt = (round(LOGO[k] * fps) for k in ('lay', 'melt'))
+            for k, tau in enumerate(steps):
+                f = own1 + tau; u = (k + 1) / E0; img, Hf = frame_at(a, 'out', f, own1 + 1, a.n)
+                at = p0 * (1 - ease(u)) + logo.heart(Hf) * ease(u) + np.array((W * 0.03, 0.0)) * math.sin(math.pi * u)
                 if skip(): flz.trail.append((at.copy(), 1.0)); continue
-                f = min(own1 + 1 + k, a.n); e = ease((k - 0.45 * a.out) / (E - 0.45 * a.out))
-                if k < a.out: back = a.frame(own1 + 1 + k); w = 1.0 - ease((k / a.out - 0.5) / 0.4); img = cv2.addWeighted(back, w, np.full_like(back, 12), 1 - w, 0)
-                else: img = np.empty((H, W, 3), np.uint8); img[:] = BGc
-                Hm = a.plane['out'][min(own1 + 1 + k, a.n + 1)]
-                logo.draw(img, e, logo.on_map(Hm), k0, fade=ease((k - 0.38 * a.out) / (0.27 * a.out)))
-                if k < a.out: draw_flight(img, flz, at, 1.0, k, a.out, k0, fps)
-                else: v = (k - a.out) / G; light(img, logo.centre, size=k0 * (1.0 + 1.6 * (1 - v)) * (1 - ease(v)), strength=1.0 - ease(v))        # it bursts into the emblem
+                draw_flight(img, flz, at, 1.0, k, E0, k0, fps); save(img)
+            for k in range(melt):
+                if skip(): continue
+                u = (k + 1) / melt; img = np.full((H, W, 3), 12, np.uint8)
+                logo.uncover(img, F1, logo.R * 0.35 + 1900.0 * ease(1 - u) ** 1.6, H1, k0)
+                logo.draw_melt(img, 1 - u, H1, k0, fade=ease(u / 0.28))
+                light(img, logo.heart(H1), size=k0 * 0.85 * (1 - ease(u / 0.6)), strength=1 - ease(u / 0.6))      # the light sinks into the emblem
                 save(img)
-            parts.append(dict(site=a.info['site'], first=start, own=own1 - own0 + 1, flight=E, last=n)); continue
+            for k in range(lay):
+                if skip(): continue
+                u = 1 - (k + 1) / lay; img = np.full((H, W, 3), 12, np.uint8); logo.draw_standing(img, u * u * u * (u * (u * 6 - 15) + 10), k0); save(img)
+            parts.append(dict(site=a.info['site'], first=start, own=own1 - own0 + 1, flight=E0 + melt + lay, last=n)); continue
         # the flight to the next site: a's out, then b's lead, mixed where they meet; the light keeps ahead
         N = a.out + b.lead - FADE_; p0 = a.spot(own1, 'mark', W, H); p1 = b.spot(b.lead + 1, 'plot', W, H); hold = np.array((W * 0.5, H * 0.40)); fl = Flight(STYLES[i % len(STYLES)], 17 + i)
         for k in range(N):
@@ -306,7 +372,7 @@ def main(argv):
                 ring(img, spot, k0 * (18 + 280 * (1 - ease(v))), 1.1 * ease(min(v * 2.5, 1.0)))
             save(img)
         parts.append(dict(site=a.info['site'], first=start, own=own1 - own0 + 1, flight=N, last=n))
-    json.dump(dict(size=(W, H), fps=sites[0].info['fps'], frames=n, intro=(round(LOGO['hold'] * fps) + sites[0].lead) if logo else 0, parts=parts), open(os.path.join(out, 'film.json'), 'w'), indent=1)
+    json.dump(dict(size=(W, H), fps=sites[0].info['fps'], frames=n, intro=intro, parts=parts), open(os.path.join(out, 'film.json'), 'w'), indent=1)
     print(n, 'frames', parts)
 
 
