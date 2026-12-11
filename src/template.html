@@ -1060,17 +1060,17 @@ button.io-tile:hover .io-th img{transform:scale(1.045)}
   <div class="place" data-place aria-hidden="true">
     <div class="pl">
       <div class="pl-card"><div class="pl-k"><i></i><b>01 / 05</b></div><p class="pl-q">Sault Ste. Marie</p><svg class="pl-r" viewBox="0 0 196 8" preserveAspectRatio="none" aria-hidden="true"><path d="M0 .5H196M.5 0v8M33 0v4M65.5 0v4M98 0v8M130.5 0v4M163 0v4M195.5 0v8" stroke="#fff" fill="none" vector-effect="non-scaling-stroke"/></svg></div>
-      <div class="pl-card"><div class="pl-k"><i></i><b>02 / 05</b></div><p class="pl-q">Garson</p><svg class="pl-r" viewBox="0 0 196 8" preserveAspectRatio="none" aria-hidden="true"><path d="M0 .5H196M.5 0v8M33 0v4M65.5 0v4M98 0v8M130.5 0v4M163 0v4M195.5 0v8" stroke="#fff" fill="none" vector-effect="non-scaling-stroke"/></svg></div>
-      <div class="pl-card"><div class="pl-k"><i></i><b>03 / 05</b></div><p class="pl-q">Dryden</p><svg class="pl-r" viewBox="0 0 196 8" preserveAspectRatio="none" aria-hidden="true"><path d="M0 .5H196M.5 0v8M33 0v4M65.5 0v4M98 0v8M130.5 0v4M163 0v4M195.5 0v8" stroke="#fff" fill="none" vector-effect="non-scaling-stroke"/></svg></div>
-      <div class="pl-card"><div class="pl-k"><i></i><b>04 / 05</b></div><p class="pl-q">Peterborough</p><svg class="pl-r" viewBox="0 0 196 8" preserveAspectRatio="none" aria-hidden="true"><path d="M0 .5H196M.5 0v8M33 0v4M65.5 0v4M98 0v8M130.5 0v4M163 0v4M195.5 0v8" stroke="#fff" fill="none" vector-effect="non-scaling-stroke"/></svg></div>
-      <div class="pl-card"><div class="pl-k"><i></i><b>05 / 05</b></div><p class="pl-q">Toronto</p><svg class="pl-r" viewBox="0 0 196 8" preserveAspectRatio="none" aria-hidden="true"><path d="M0 .5H196M.5 0v8M33 0v4M65.5 0v4M98 0v8M130.5 0v4M163 0v4M195.5 0v8" stroke="#fff" fill="none" vector-effect="non-scaling-stroke"/></svg></div>
+      <div class="pl-card"><div class="pl-k"><i></i><b>02 / 05</b></div><p class="pl-q">Toronto</p><svg class="pl-r" viewBox="0 0 196 8" preserveAspectRatio="none" aria-hidden="true"><path d="M0 .5H196M.5 0v8M33 0v4M65.5 0v4M98 0v8M130.5 0v4M163 0v4M195.5 0v8" stroke="#fff" fill="none" vector-effect="non-scaling-stroke"/></svg></div>
+      <div class="pl-card"><div class="pl-k"><i></i><b>03 / 05</b></div><p class="pl-q">Peterborough</p><svg class="pl-r" viewBox="0 0 196 8" preserveAspectRatio="none" aria-hidden="true"><path d="M0 .5H196M.5 0v8M33 0v4M65.5 0v4M98 0v8M130.5 0v4M163 0v4M195.5 0v8" stroke="#fff" fill="none" vector-effect="non-scaling-stroke"/></svg></div>
+      <div class="pl-card"><div class="pl-k"><i></i><b>04 / 05</b></div><p class="pl-q">Dryden</p><svg class="pl-r" viewBox="0 0 196 8" preserveAspectRatio="none" aria-hidden="true"><path d="M0 .5H196M.5 0v8M33 0v4M65.5 0v4M98 0v8M130.5 0v4M163 0v4M195.5 0v8" stroke="#fff" fill="none" vector-effect="non-scaling-stroke"/></svg></div>
+      <div class="pl-card"><div class="pl-k"><i></i><b>05 / 05</b></div><p class="pl-q">Garson</p><svg class="pl-r" viewBox="0 0 196 8" preserveAspectRatio="none" aria-hidden="true"><path d="M0 .5H196M.5 0v8M33 0v4M65.5 0v4M98 0v8M130.5 0v4M163 0v4M195.5 0v8" stroke="#fff" fill="none" vector-effect="non-scaling-stroke"/></svg></div>
     </div>
     <div class="pl-names" data-export="skip">
       <svg class="pl-big" aria-hidden="true"><text>SAULT STE. MARIE</text></svg>
-      <svg class="pl-big" aria-hidden="true"><text>GARSON</text></svg>
-      <svg class="pl-big" aria-hidden="true"><text>DRYDEN</text></svg>
-      <svg class="pl-big" aria-hidden="true"><text>PETERBOROUGH</text></svg>
       <svg class="pl-big" aria-hidden="true"><text>TORONTO</text></svg>
+      <svg class="pl-big" aria-hidden="true"><text>PETERBOROUGH</text></svg>
+      <svg class="pl-big" aria-hidden="true"><text>DRYDEN</text></svg>
+      <svg class="pl-big" aria-hidden="true"><text>GARSON</text></svg>
     </div>
   </div>
   <div class="gate__side">
@@ -2542,9 +2542,11 @@ async function exportPptx() {
 $('#b-pptx').addEventListener('click', exportPptx);
 $$('#gate [data-topo]').forEach(drawTopo);
 // The unlock screen's loop: playing from the start (it is muted), stopped once the deck is open; not with reduced motion.
-/* The place card follows the clip. Each site has the same share of it (tools/office-scene/join.py: 192 frames of its
-   own, then 43 of flight, at 24 a second); its card shows once the building stands and goes when the mark draws in. */
-const PLACE = { each: 452 / 60, from: 1.95, to: 5.25 };       // one site's part of the film (film.json: its own frames and its flight, at 60 a second); its card shows from the flash until the mark draws in
+/* The place card follows the clip (tools/office-scene/join.py, film.json). The film opens on the AFFES emblem in points
+   of light, which fly down onto the map as the camera comes in to the first office (its intro); then each site has the
+   same share: its own frames and the flight on to the next, at 60 a second. The last site's share ends back on the
+   emblem. A card shows once its building stands and goes when the mark draws in. */
+const PLACE = { intro: 138 / 60, each: 452 / 60, from: 1.95, to: 5.25 };
 let capRatio = 0;
 function fitNames(root) {                             // each outlined name stands the full height of its screen
   const box = $('.pl-names', root); if (!box) return;
@@ -2577,8 +2579,8 @@ function placeCard(root, video) {
   const cards = $$('.pl-card', root), names = $$('.pl-big', root); let last = -1; if (!cards.length || !video) return;
   const fit = () => fitNames(root); (document.fonts && document.fonts.load ? document.fonts.load('100px Anton').catch(() => {}) : Promise.resolve()).then(() => { capRatio = 0; fit(); }); addEventListener('resize', fit); fit();
   const paint = () => {
-    const t = video.currentTime, k = Math.floor(t / PLACE.each) % cards.length, at = t % PLACE.each;
-    const on = !video.paused && !video.ended && at >= PLACE.from && at < PLACE.to ? k : reduced() || video.readyState < 2 && video.paused ? 0 : -1;
+    const t = video.currentTime - PLACE.intro, k = Math.floor(t / PLACE.each), at = t - k * PLACE.each;
+    const on = !video.paused && !video.ended && t >= 0 && k < cards.length && at >= PLACE.from && at < PLACE.to ? k : reduced() || video.readyState < 2 && video.paused ? 0 : -1;
     if (on !== last && on >= 0 && !reduced()) $$('.pl-k b, .pl-q', cards[on]).forEach((el, i) => decode(el, 120 + i * 140));
     last = on; cards.forEach((c, i) => c.classList.toggle('is-on', i === on)); names.forEach((c, i) => c.classList.toggle('is-on', i === on));
   };

@@ -35,13 +35,18 @@ NEVER = 1e6
 #   T_WHITE    five frames of flat white that greys with distance, ringed with level lines
 #   T_SHADE    the real light comes on (to T_DONE); then the street's furniture, the trees and the marks arrive
 T_BLOCKS, T_REVEAL, T_FLASH, T_WHITE, T_SHADE = 0.3, (0.42, 1.8), 46 / 24, 49 / 24, 54 / 24; T_DONE = T_SHADE + 0.45
+# The office itself is made from the inside out, each layer arriving all at once (and glowing fire for a moment):
+#   T_MASS its plain masses, T_SLAB the floor plates, T_WALL the real walls in place of the masses, T_FACADE the piers
+#   and mullions, T_ROOF the roof plant, frames and canopies. Each block's times are a little later the further it is
+#   from the office's middle.
+T_MASS, T_SLAB, T_WALL, T_FACADE, T_ROOF = 0.22, 0.5, 0.8, 1.1, 1.4
 
 VIEW = ['cam']         # which of a site's cameras to use: 'cam' (the office close, to one side), 'wide' or 'stage'
 MAP_LEVEL = {'cam': (1.0, 1.0, 4.0), 'close': (1.0, 1.0, 4.0), 'far': (1.0, 1.0, 4.0), 'wide': (0.7, 0.22, 4.0), 'stage': (0.75, 0.0, 1.4)}         # the map's light beside the model, far from it, and how far that is (in radii)
 SITES = {
     # 70 Foster Drive, Sault Ste. Marie (Roberta Bondar Place, AFFES's provincial office, Suite 400): no height in the data;
     # it has at least six floors. The camera stands to the south-south-west, over the St. Marys River.
-    'saultstemarie': dict(lat=46.509524, lon=-84.334183, target='', target_id=178621825, levels=6, label='Sault Ste. Marie', tag='46.5095° N, 84.3342° W · 178 m', conifers=0.35, radius=165.0, sun_azimuth=245.0, sun_elevation=44.0,
+    'saultstemarie': dict(lat=46.509524, lon=-84.334183, target='', target_id=178621825, levels=6, lawn=True, label='Sault Ste. Marie', tag='46.5095° N, 84.3342° W · 178 m', conifers=0.35, radius=165.0, sun_azimuth=245.0, sun_elevation=44.0,
                           cam=dict(azimuth=200.0, elevation=27.0, distance=470.0, lens=40.0, shift_x=0.0, shift_y=0.02, aim_z=10.0, fstop=1.4, radius=235.0),
                           far=dict(azimuth=200.0, elevation=27.0, distance=420.0, lens=40.0, shift_x=0.0, shift_y=0.05, aim_z=8.0, fstop=2.0, radius=235.0)),
     # 6150 Skyline Drive, Sudbury Airport (Garson): the Fire Management Headquarters, with three CL-415 water bombers on
@@ -49,6 +54,7 @@ SITES = {
     # behind it facing the camera, the runway beyond. A wider disc, so the runway is built and not only drawn.
     'sudbury': dict(lat=46.617967, lon=-80.799351, target='', target_id=1422932697, levels=2, label='Sudbury', tag='46.6180° N, 80.7994° W · 349 m', conifers=0.6, radius=165.0, sun_azimuth=150.0, sun_elevation=46.0,
                     planes=dict(apron='II', n=3, gap=33.0, turn=math.pi),
+                    taxi=dict(path=[(48, 108), (22, 64), (13, 60), (-50, 97), (-64, 105), (-69, 110), (-70, 125)], s0=6.0, v=7.5, start=1.9),     # a water bomber taxiing out along the taxiway north of the office
                     cam=dict(azimuth=135.0, elevation=27.0, distance=470.0, lens=40.0, shift_x=0.0, shift_y=0.02, aim_z=4.0, aim_dx=-40.0, fstop=1.4, radius=400.0),
                     far=dict(azimuth=100.0, elevation=27.0, distance=320.0, lens=40.0, shift_x=0.0, shift_y=0.035, aim_z=3.0, aim_dx=-12.1, aim_dy=-11.1, fstop=2.0, radius=400.0)),
     # 479 Government Street, Dryden: the provincial building (the District Office is on its first and second floors).
@@ -203,6 +209,7 @@ def fetch(folder, lat, lon, reach=900):
                 if not os.path.exists(path): open(path, 'wb').write(urllib.request.urlopen(f'https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png', timeout=60).read())
 
 LOTS = []                                              # surface car parks of the last site read (load_osm)
+EXTRAS = []                                            # the office's pieces outside its outline (parts.json), for build()
 HOUSES = {'house', 'detached', 'semidetached_house', 'terrace', 'bungalow', 'cabin', 'farm', 'garage', 'shed', 'hut', 'residential'}
 
 def load_osm(path, lat, lon):
@@ -341,6 +348,27 @@ def fins(M, ring, z0, z1, every, width, depth, out=0.0):
         for i in range(k + 1):
             t = i / k; box(M, p[0] + (q[0] - p[0]) * t + n[0] * out, p[1] + (q[1] - p[1]) * t + n[1] * out, z0, z1, width, depth, ang)
 
+def posts_along(M, ring, z0, z1, every, width, depth, out=0.0, turn=28.0):
+    """Upright ribs at even steps along the walls, curves included: the ring is cut into runs at its sharp corners, and
+    each run gets ribs at its ends and evenly between."""
+    E = list(edges(ring)); n = len(E)
+    if not n: return
+    sharp = [abs((E[i][3] - E[i - 1][3] + math.pi) % (2 * math.pi) - math.pi) > math.radians(turn) for i in range(n)]
+    start = next((i for i in range(n) if sharp[i]), 0); runs, cur = [], []
+    for k in range(n):
+        i = (start + k) % n
+        if sharp[i] and cur: runs.append(cur); cur = []
+        cur.append(E[i])
+    if cur: runs.append(cur)
+    for run in runs:
+        total = sum(e[2] for e in run); k = max(1, round(total / every))
+        for j in range(k + 1):
+            d = total * j / k
+            for p, q, l, ang, e, nrm in run:
+                if d <= l + 1e-6:
+                    t = d / l; box(M, p[0] + (q[0] - p[0]) * t + nrm[0] * out, p[1] + (q[1] - p[1]) * t + nrm[1] * out, z0, z1, width, depth, ang); break
+                d -= l
+
 def balconies(M, ring, z0, L, floors, key):
     for ei, (p, q, l, ang, e, n) in enumerate(edges(ring)):
         if l < 7.5: continue
@@ -452,17 +480,54 @@ def solid(M, s, ground, detail, when=0.0):
     """One building or building part. detail 0: a plain block. 1: floor bands, a parapet, roof plant. 2: the office itself: deeper bands, fins."""
     ring, holes = s['ring'], s['holes']; c = centroid(ring); g = ground.h1(*c); a = area(ring); per = sum(math.hypot(q[0] - p[0], q[1] - p[1]) for p, q in zip(ring, ring[1:] + ring[:1]))
     z0, z1 = g + s['low'], g + max(s['top'], s['low'] + 2.5); foot = z0 if s['low'] > 0.5 else min(ground.h1(*p) for p in ring) - 1.5
-    if a / per < 2.2 or (z1 - z0) < 5: detail = 0
+    if a / per < 2.2 or (z1 - z0) < (3.0 if detail == 2 else 5): detail = 0
     floors = max(1, round((z1 - z0) / LEVEL)); L = (z1 - z0) / floors; prof = [(0.0, foot)]; M.at(when)
+    office = detail == 2 or s.get('roof') == 'blank'
+    stage = (lambda t_, dies=NEVER: M.at(when + t_, when + dies if dies < NEVER else NEVER)) if office else (lambda t_, dies=NEVER: M.at(when))
+    if office:                                         # first the plain mass, then the floor plates round it; both go when the walls come
+        stage(T_MASS, T_WALL); loft(M, ring, [(0.0, foot), (0.0, z1)]); cap(M, ring, holes, z1)
+        stage(T_SLAB, T_WALL)
+        for k in range(1, floors + 1):
+            zk = z0 + k * L; sl = offset(ring, 0.3); loft(M, sl, [(0.0, zk - 0.16), (0.0, zk + 0.16)]); cap(M, sl, [], zk + 0.16); cap(M, sl, [], zk - 0.16, up=False)
+        stage(T_WALL)
+    if s.get('roof') == 'blank':                       # a blank wall (a brick stair and service core): no windows, a deep band at the top
+        loft(M, ring, [(0.0, foot), (0.0, z1 - 1.8), (0.14, z1 - 1.8), (0.14, z1), (-0.35, z1), (-0.35, z1 - 0.3)]); cap(M, offset(ring, -0.35), [], z1 - 0.3)
+        M.at(); return z1
+    st = s.get('style') if detail == 2 else None
+    if st in ('frame', 'arcade'):                      # the office's own blocks, as seen from the street
+        if st == 'frame':                              # a frame of piers and deep spandrels around big windows, over an open ground floor
+            prof = [(-2.2, foot), (-2.2, z0 + L - 0.1), (0.0, z0 + L - 0.1)]
+            cuts = [(z0 + L + 0.7, z0 + 2 * L - 0.5, 0.7), (z0 + 2 * L + 0.5, z0 + 4 * L - 0.4, 0.7), (z0 + 4 * L + 0.9, z1 - 1.0, 0.5)] if floors >= 5 else [(z0 + k * L + 0.6, z0 + (k + 1) * L - 0.5, 0.7) for k in range(1, floors)]
+        else:                                          # a colonnade under one band of windows
+            prof = [(-2.0, foot), (-2.0, z0 + 4.3), (0.0, z0 + 4.3)]; cuts = [(z0 + 6.2, z0 + 7.7, 0.45)]
+        for lo, hi, d in cuts: prof += [(0.0, lo), (-d, lo), (-d, hi), (0.0, hi)]
+        prof += [(0.0, z1 + 0.6), (-0.4, z1 + 0.6), (-0.4, z1 + 0.12)]; loft(M, ring, prof); roof = z1 + 0.12; cap(M, offset(ring, -0.4), [], roof)
+        stage(T_FACADE)
+        if st == 'frame':
+            top4 = z0 + 4 * L - 0.4 if floors >= 5 else z1
+            posts_along(M, ring, foot, top4, 9.4, 1.6, 2.2, -1.1); posts_along(M, ring, z0 + L, top4, 1.9, 0.12, 0.3, -0.55)
+        else:
+            posts_along(M, ring, foot, z0 + 4.3, 6.2, 1.1, 2.0, -1.0); posts_along(M, ring, z0 + 6.2, z0 + 7.7, 2.4, 0.12, 0.25, -0.3)
+        stage(T_ROOF)
+        if a > 600 and (z1 - z0) < 40 and not holes: roof_detail(M, ring, roof, s['id'])
+        M.at(); return z1
     if detail:
         r = 0.34 if detail == 1 else 0.5; sp = 0.3 if detail == 1 else 0.27
-        for k in range(floors):
+        for k in range(floors - (1 if st == 'curtain' and floors > 2 else 0)):
             b = z0 + k * L; band = 0.1 if (k == 0 and s['low'] < 0.5) else sp
             prof += [(0.0, b + band * L), (-r, b + band * L), (-r, b + L - 0.04 * L), (0.0, b + L - 0.04 * L)]
-        pz = 0.9 if detail == 1 else 1.25; prof += [(0.0, z1 + pz), (-0.4, z1 + pz), (-0.4, z1 + 0.12)]
-        loft(M, ring, prof); roof = z1 + 0.12
-        if holes: cap(M, ring, holes, roof)            # a courtyard: the roof goes around it
-        else: cap(M, offset(ring, -0.4), [], roof)
+        if s.get('roof') == 'hip' and not holes:       # a low metal roof: eaves out past the wall, hips rising to a short ridge
+            reach = 0.85 * a / per; steps = [reach * k / 3 for k in (1, 2, 3)]
+            prof += [(0.0, z1), (0.55, z1 + 0.05), (0.55, z1 + 0.28)] + [(-d, z1 + 0.28 + 0.27 * (d + 0.55)) for d in steps]
+            loft(M, ring, prof); roof = z1 + 0.28 + 0.27 * (reach + 0.55); cap(M, offset(ring, -reach), [], roof)
+        elif st == 'curtain':                          # a glass block under a deep solid band: its top storey and the parapet, one face
+            zb = z0 + (floors - 1) * L + 0.05 if floors > 2 else z1 - 0.1
+            prof += [(0.0, zb), (0.15, zb), (0.15, z1 + 1.4), (-0.4, z1 + 1.4), (-0.4, z1 + 0.12)]; loft(M, ring, prof); roof = z1 + 0.12; cap(M, offset(ring, -0.4), [], roof)
+        else:
+            pz = 0.9 if detail == 1 else 1.25; prof += [(0.0, z1 + pz), (-0.4, z1 + pz), (-0.4, z1 + 0.12)]
+            loft(M, ring, prof); roof = z1 + 0.12
+            if holes: cap(M, ring, holes, roof)            # a courtyard: the roof goes around it
+            else: cap(M, offset(ring, -0.4), [], roof)
     else:
         kind0 = (s['tags'].get('building') if not s['part'] else '') or ''; pitched = s['tags'].get('roof:shape') in ('gabled', 'hipped', 'pitched') or (kind0 in HOUSES and a < 400)
         if pitched and not holes and s['low'] < 0.5 and gable(M, ring, z1, s['id']): loft(M, ring, prof + [(0.0, z1)]); roof = z1
@@ -473,12 +538,13 @@ def solid(M, s, ground, detail, when=0.0):
     if s['low'] > 0.5: cap(M, ring, holes, z0, up=False)
     key = s['id']; kind = (s['tags'].get('building') if not s['part'] else (s.get('parent') or s)['tags'].get('building')) or ''; tall = (z1 - z0) > 85
     if detail == 2:                                    # the office: mullions up every face, piers at the street, a frame around the roof
-        fins(M, ring, foot, z1 + 0.6, 1.55, 0.18, 0.5, -0.05)
-        if s['low'] < 0.5:
+        stage(T_FACADE)
+        fins(M, ring, foot, (z0 + (floors - 1) * L if st == 'curtain' and floors > 2 else z1 + 0.6), 1.55, 0.18, 0.5, -0.05)
+        if s['low'] < 0.5 and not st:
             fins(M, ring, foot, z0 + L * 1.05, 4.6, 0.7, 0.9, 0.12)
             for p, q, l, ang, e, n in edges(ring):
-                if l > 9: box(M, (p[0] + q[0]) / 2 + n[0] * 1.3, (p[1] + q[1]) / 2 + n[1] * 1.3, z0 + L * 1.05, z0 + L * 1.05 + 0.22, l * 0.82, 2.6, ang)        # a canopy over the pavement
-        posts = offset(ring, -0.9)
+                if l > 9 and not any(inside(((p[0] + q[0]) / 2 + n[0] * 1.5, (p[1] + q[1]) / 2 + n[1] * 1.5), r) for r in s.get('others', ())): box(M, (p[0] + q[0]) / 2 + n[0] * 1.3, (p[1] + q[1]) / 2 + n[1] * 1.3, z0 + L * 1.05, z0 + L * 1.05 + 0.22, l * 0.82, 2.6, ang)        # a canopy over the pavement
+        stage(T_ROOF); posts = offset(ring, -0.9) if s.get('roof') != 'hip' and not st and not s.get('others') else []         # a frame over the roof only where the office is one block
         for p, q, l, ang, e, n in edges(posts):
             k = max(1, round(l / 3.1))
             for i in range(k): box(M, p[0] + (q[0] - p[0]) * i / k, p[1] + (q[1] - p[1]) * i / k, roof, roof + 3.4, 0.16, 0.16, ang)
@@ -492,10 +558,63 @@ def solid(M, s, ground, detail, when=0.0):
             fins(M, ring, z0, z1, 1.6 + 0.9 * chance(key, 'mullion'), 0.12, 0.34, -0.17)
         if tall:                                       # a crown: the frame of the wall carried up past the roof
             fins(M, ring, z1, z1 + 5.5, 3.0, 0.2, 0.5, -0.1); loft(M, ring, [(0.0, z1 + 4.9), (0.0, z1 + 5.5), (-0.4, z1 + 5.5), (-0.4, z1 + 4.9), (0.0, z1 + 4.9)])
+    if s.get('roof') == 'hip': M.at(); return roof
     if detail and a > 120 and (z1 - z0) > 7: roof_plant(M, ring, c, roof, key, tall, detail == 2 or (z1 - z0) > 20)
     if detail == 2 and a > 600 and (z1 - z0) < 40 and not holes: roof_detail(M, ring, roof, key)          # a low office: its roof is most of what is seen
     elif detail == 1 and a > 900 and (z1 - z0) < 30 and not holes: roof_detail(M, ring, roof, ('town', key))   # so is a big low block's
     M.at(); return z1
+
+GARAGE = dict(levels=4, storey=3.1)                     # a parking structure: decks (the open roof one included) when the data gives none, and their spacing
+
+def is_garage(s):
+    t = (s.get('parent') or s)['tags'] if s['part'] else s['tags']
+    return t.get('building') == 'parking' or t.get('parking') in ('multi-storey', 'multistorey')
+
+def garage(M, s, ground, when, parked):
+    """A parking structure: open decks behind low parapets, columns in the openings, cars parked along the outer bays
+    of every deck, the roof deck striped and filled with rows of cars, stair towers at the ends and lamp posts on top.
+    The cars and the bay lines go into `parked` (x, y, z, heading, kind, key) and ('line', x, y, z, length, angle)."""
+    ring, holes = s['ring'], s['holes']; a = area(ring); per = sum(math.hypot(q[0] - p[0], q[1] - p[1]) for p, q in zip(ring, ring[1:] + ring[:1]))
+    z0 = ground.h1(*centroid(ring)) + s['low']; foot = z0 if s['low'] > 0.5 else min(ground.h1(*p) for p in ring) - 1.5
+    lv = int(s['levels'] or GARAGE['levels']); H = GARAGE['storey']; covered = max(1, lv - 1); zr = z0 + covered * H
+    deep = min(6.2, 0.2 * 2 * a / per); key = s['id']; M.at(when)
+    prof = [(0.0, foot)]
+    for k in range(covered):                           # each deck: a 1.05 m parapet with its slab edge below, the open bay behind it in shadow
+        b = z0 + k * H
+        prof += [(0.0, b + 1.05), (-0.25, b + 1.05), (-0.25, b + 0.02), (-deep, b + 0.02), (-deep, b + H - 0.5), (0.0, b + H - 0.5)]
+    prof += [(0.0, zr + 1.1), (-0.25, zr + 1.1), (-0.25, zr + 0.08)]
+    loft(M, ring, prof); cap(M, offset(ring, -0.25), holes, zr + 0.08)
+    for h in holes: loft(M, h, [(0.0, foot), (0.0, zr + 1.1)])
+    for p, q, l, ang, e, n in edges(ring):             # columns in the openings, and the cars in the outer bays
+        if l < 6: continue
+        cols = max(1, round(l / 8.1))
+        for i in range(1, cols):
+            x, y = p[0] + e[0] * l * i / cols - n[0] * 0.45, p[1] + e[1] * l * i / cols - n[1] * 0.45
+            box(M, x, y, z0, zr, 0.5, 0.6, ang)
+        for k in range(covered):
+            for j, u in enumerate(np.arange(2.0, l - 2.0, 2.7)):
+                if chance(key, k, round(p[0]), j, 'park') > 0.72: continue
+                x, y = p[0] + e[0] * (u + 1.35) - n[0] * (deep * 0.5 + 0.3), p[1] + e[1] * (u + 1.35) - n[1] * (deep * 0.5 + 0.3)
+                if deep > 4.6: parked.append((x, y, z0 + k * H + 0.02, ang + math.pi / 2 + (math.pi if chance(key, k, j, 'nose') < 0.5 else 0.0), kind_of_vehicle(key, k, j, round(p[0]), 'g'), (key, k, j)))
+    an, to_uv, to_xy = frame_of(ring); inner = offset(ring, -1.2); uv = [to_uv(*p) for p in inner]; us, vs = [p[0] for p in uv], [p[1] for p in uv]
+    good = lambda u, v: inside(to_xy(u, v), inner)
+    for row, v0 in enumerate(np.arange(min(vs) + 0.4, max(vs) - 5.0, 8.3)):          # the roof deck: rows of bays facing across aisles
+        flip = row % 2
+        for i, u in enumerate(np.arange(min(us) + 0.4, max(us) - 2.6, 2.7)):
+            if not all(good(u + du, v0 + dv) for du in (0, 2.7) for dv in (0, 5.2)): continue
+            x0, y0 = to_xy(u, v0 + 2.6); parked.append(('line', x0, y0, zr + 0.1, 5.0, an))
+            if chance(key, row, i, 'roof') < 0.55:
+                cx, cy = to_xy(u + 1.35, v0 + 2.6 + (0.2 if flip else -0.2))
+                parked.append((cx, cy, zr + 0.06, an + (math.pi / 2 if flip else -math.pi / 2), kind_of_vehicle(key, row, i, 'rk'), (key, row, i, 'r')))
+        if row % 2 and chance(key, row, 'lamp') < 0.9:                                   # lamp posts down the aisles
+            for u in np.arange(min(us) + 12.0, max(us) - 8.0, 24.0):
+                x, y = to_xy(u, v0 - 1.55)
+                if good(u, v0 - 1.55): cyl(M, x, y, zr + 0.08, zr + 7.0, 0.1, 6); box(M, x, y, zr + 6.9, zr + 7.15, 0.9, 0.35, an)
+    for end in (0, 1):                                 # stair and lift towers at the two ends, a storey above the roof deck
+        u = (min(us) + 3.0) if end == 0 else (max(us) - 3.0); v = (min(vs) + 3.2) if end == 0 else (max(vs) - 3.2); x, y = to_xy(u, v)
+        if inside((x, y), ring):
+            box(M, x, y, foot, zr + 3.6, 5.2, 6.0, an); box(M, x, y, zr + 3.6, zr + 3.9, 5.6, 6.4, an)
+    M.at(); return zr + 1.1
 
 ROAD_WIDTH = dict(trunk=13.5, trunk_link=7, primary=13.5, primary_link=7, secondary=12, secondary_link=7, tertiary=10, tertiary_link=6, residential=8, unclassified=8, living_street=6, pedestrian=6, service=3.6)
 
@@ -694,9 +813,15 @@ def keys(ob, frames, values):
 def drive(info, n, fps, loop):
     """Each car on each frame: where it has got to along its lane, turned the way the lane runs, on the ground. It grows in
     where its lane starts and shrinks out where it ends (at the rim of the disc, mostly), and first appears with the streets."""
-    T = info.get('traffic'); ground = info['ground']
-    if not T: return
+    T = info.get('traffic'); ground = info['ground']; P = info.get('taxi')
     frames = np.arange(0, n + 2, dtype=float); t = (frames - 1) / fps; clocks = np.array([moment(max(x, 0.0), loop)[0] for x in t])
+    if P:                                              # the taxiing aircraft: it waits, pulls away (1.2 s to taxi speed), and swings round the bend
+        tau = np.maximum(t - P['start'], 0.0); at = P['s0'] + P['v'] * np.where(tau < 1.2, tau * tau / 2.4, tau - 0.6)
+        pts, s_ = P['pts'], P['s']; x, y = np.interp(at, s_, pts[:, 0]), np.interp(at, s_, pts[:, 1])
+        hx = np.interp(at + 6.0, s_, pts[:, 0]) - np.interp(at - 6.0, s_, pts[:, 0]); hy = np.interp(at + 6.0, s_, pts[:, 1]) - np.interp(at - 6.0, s_, pts[:, 1])
+        turn = np.unwrap(np.arctan2(hy, hx)); z = ground.h(x, y) + 0.16
+        keys(P['ob'], frames, {'location': np.column_stack([x, y, z]), 'rotation_euler': np.column_stack([np.zeros_like(turn), np.zeros_like(turn), turn]), 'scale': np.ones((len(frames), 3))})
+    if not T: return
     for car in T['cars']:
         pts, s_ = T['paths'][car['lane']]; L = s_[-1]; at = car['s0'] + car['v'] * np.maximum(t, -1.0)
         x, y = np.interp(at, s_, pts[:, 0]), np.interp(at, s_, pts[:, 1])
@@ -716,7 +841,7 @@ def lay_sheet(M, items, ground, lift, when):
         M.at(when(float(np.hypot(*seg.mean(axis=0))))); M.add([(float(x), float(y), float(h)) for (x, y), h in zip(seg, zz)], tris)
     return M
 
-def lay_streets(SJ, ground, R, M_road, M_walk, M_paint, M_isle, M_tree):
+def lay_streets(SJ, ground, R, M_road, M_walk, M_paint, M_isle, M_tree, lawn=False):
     """The streets worked out ahead (tools/office-scene/streets.py): the road as one sheet with its junctions merged, raised
     pavements with kerbs, islands inside loops with shrubs round them, and the paint. Each is a list of pieces (points
     across the ground, triangles), laid on the ground here at its own height."""
@@ -732,9 +857,9 @@ def lay_streets(SJ, ground, R, M_road, M_walk, M_paint, M_isle, M_tree):
     for i, ring in enumerate(SJ.get('islands', [])):  # shrubs round each island, a tree in the middle of a big one
         inner = offset(ring, -1.3)
         if abs(area(inner)) < 8: continue
-        for k, (x, y, a2) in enumerate(along(inner + inner[:1], 3.0)):
-            if chance('isle', i, k) < 0.8: shrub(M_tree, x, y, ground.h1(x, y) + 0.34, ('isle', i, k))
-        if abs(area(ring)) > 180: c = centroid(ring); tree(M_tree, c[0], c[1], ground.h1(*c) + 0.34, ('isle', i))
+        for k, (x, y, a2) in enumerate(along(inner + inner[:1], 1.5 if lawn else 3.0)):         # with `lawn`, a clipped hedge round open grass
+            if lawn or chance('isle', i, k) < 0.8: shrub(M_tree, x, y, ground.h1(x, y) + 0.34, ('isle', i, k))
+        if abs(area(ring)) > 180 and not lawn: c = centroid(ring); tree(M_tree, c[0], c[1], ground.h1(*c) + 0.34, ('isle', i))
     pts = np.array(SJ.get('trees') or np.zeros((0, 2)), float)
     if len(pts):                                       # the trees worked out beyond the data's own: pavements, parks, woods
         zs = ground.h(pts[:, 0], pts[:, 1])
@@ -834,19 +959,89 @@ def place_nodes(nt):
     M = lambda *a, **k: math_node(nt, *a, **k)
     away = M('SQRT', M('ADD', M('MULTIPLY', pos.outputs['X'], pos.outputs['X']), M('MULTIPLY', pos.outputs['Y'], pos.outputs['Y'])))
     return pos, away, M
+TRAVEL = dict(elevation=27.0, distance=400.0, shift_y=0.04, fstop=2.0)       # the camera at the moment one site's flight hands over to the next: the same for every site
+TURN_FLY = 32.0                                        # degrees the camera turns through in each flight: the map is seen to wheel round
+TURN, PUSH = 2.6, 0.06                                 # the loop's turn (degrees) and push in, as animate() uses them
+TRV = {}                                               # this site's flight: heading, and where the camera's aim is at both hand-overs (build sets it)
 SHARP = 2.2                                            # the f-stops of the views are opened up this much for the film: the model stays crisp
 FLOW = 0.45                                            # contour intervals the lines move by in a second of film
 
-def lines_at(nt, M, pos, spacing, width, heavy=5, heavier=1.9, flow=True):
+def travel_field(nt, M, pos, key):
+    """The travel pattern's height at the point seen here, and its slope. The pattern is drawn on a level plane through
+    the hand-over point (each point is carried along its line of sight to that plane), in coordinates along and across
+    the flight measured from that point: so at the hand-over every site's camera sees exactly the same lines."""
+    ax, ay, z0, (fx, fy), (rx, ry) = TRV[key]
+    geo = nt.nodes.new('ShaderNodeNewGeometry'); inc = nt.nodes.new('ShaderNodeSeparateXYZ'); nt.links.new(geo.outputs['Incoming'], inc.inputs[0])
+    s_ = M('DIVIDE', M('SUBTRACT', z0, pos.outputs['Z']), M('MAXIMUM', inc.outputs['Z'], 1e-4))
+    dx = M('SUBTRACT', M('ADD', pos.outputs['X'], M('MULTIPLY', inc.outputs['X'], s_)), ax); dy = M('SUBTRACT', M('ADD', pos.outputs['Y'], M('MULTIPLY', inc.outputs['Y'], s_)), ay)
+    u = M('ADD', M('MULTIPLY', dx, fx), M('MULTIPLY', dy, fy)); v = M('ADD', M('MULTIPLY', dx, rx), M('MULTIPLY', dy, ry))
+    p1 = M('ADD', M('DIVIDE', u, 98.7), M('MULTIPLY', 1.3, M('SINE', M('DIVIDE', v, 143.0))))
+    p2 = M('ADD', M('DIVIDE', v, 76.4), M('MULTIPLY', 0.8, M('SINE', M('DIVIDE', u, 111.0))))
+    p3 = M('DIVIDE', M('ADD', u, v), 55.7)
+    G = M('ADD', M('ADD', M('MULTIPLY', 3.0, M('SINE', p1)), M('MULTIPLY', 2.2, M('SINE', p2))), M('MULTIPLY', 1.4, M('SINE', p3)))
+    c1, c2, c3 = M('COSINE', p1), M('COSINE', p2), M('COSINE', p3)
+    du = M('ADD', M('ADD', M('MULTIPLY', c1, 3.0 / 98.7), M('MULTIPLY', M('MULTIPLY', c2, M('COSINE', M('DIVIDE', u, 111.0))), 2.2 * 0.8 / 111.0)), M('MULTIPLY', c3, 1.4 / 55.7))
+    dv = M('ADD', M('ADD', M('MULTIPLY', M('MULTIPLY', c1, M('COSINE', M('DIVIDE', v, 143.0))), 3.0 * 1.3 / 143.0), M('MULTIPLY', c2, 2.2 / 76.4)), M('MULTIPLY', c3, 1.4 / 55.7))
+    return M('MULTIPLY', G, 0.5), M('MULTIPLY', M('SQRT', M('ADD', M('MULTIPLY', du, du), M('MULTIPLY', dv, dv))), 0.5)        # half height: the lines twice as far apart. No site's own ground level in it: they fall the same at every hand-over
+
+CELL = 5.2                                             # the particle grid's spacing on the map, in metres (the flights' 520 m is a whole number of cells, so every hand-over lands on the same grid)
+
+def plane_xy(nt, M, pos, z0):
+    """Where the line of sight through this point meets the level plane at z0 (x, y)."""
+    geo = nt.nodes.new('ShaderNodeNewGeometry'); inc = nt.nodes.new('ShaderNodeSeparateXYZ'); nt.links.new(geo.outputs['Incoming'], inc.inputs[0])
+    s_ = M('DIVIDE', M('SUBTRACT', z0, pos.outputs['Z']), M('MAXIMUM', inc.outputs['Z'], 1e-4))
+    return M('ADD', pos.outputs['X'], M('MULTIPLY', inc.outputs['X'], s_)), M('ADD', pos.outputs['Y'], M('MULTIPLY', inc.outputs['Y'], s_))
+
+def lattice(nt, M, x, y, origin, f, r, cell, r_base, r_line, line, twinkle, quiet):
+    """Particles on a square lattice through `origin` along f and r: coverage 0-1 at (x, y), and a flicker factor."""
+    dx, dy = M('SUBTRACT', x, origin[0]), M('SUBTRACT', y, origin[1])
+    qa = M('DIVIDE', M('ADD', M('MULTIPLY', dx, f[0]), M('MULTIPLY', dy, f[1])), cell); qb = M('DIVIDE', M('ADD', M('MULTIPLY', dx, r[0]), M('MULTIPLY', dy, r[1])), cell)
+    da = M('MULTIPLY', M('SUBTRACT', M('FRACT', qa), 0.5), cell); db = M('MULTIPLY', M('SUBTRACT', M('FRACT', qb), 0.5), cell)
+    d = M('SQRT', M('ADD', M('MULTIPLY', da, da), M('MULTIPLY', db, db))); rad = M('ADD', r_base, M('MULTIPLY', line, r_line))
+    cover = map_range_node(nt, d, rad, M('MULTIPLY', rad, 0.6))
+    if not twinkle: return cover
+    seed = M('FRACT', M('MULTIPLY', M('SINE', M('ADD', M('MULTIPLY', M('FLOOR', qa), 12.9898), M('MULTIPLY', M('FLOOR', qb), 78.233))), 43758.5453))
+    return M('MULTIPLY', cover, M('ADD', 1.0, M('MULTIPLY', M('MULTIPLY', M('SINE', M('ADD', M('MULTIPLY', clock(nt, time=True), 2.6), M('MULTIPLY', seed, 6.283))), twinkle), quiet)))
+
+def dot_grid(nt, M, pos, cell, r_base, r_line, line, twinkle=0.25):
+    """A grid of round particles over the ground, `cell` metres apart. Each grows with `line` (0-1: how near a contour it
+    is) and flickers a little with the film's time. In the flights the grid is the flight's own, laid on the hand-over
+    plane and lined up with the hand-over heading, so one site's grid at the hand-over is the next one's; the site's own
+    grid (lined up with its flight out) dissolves into it. Returns coverage times flicker."""
+    x, y = pos.outputs['X'], pos.outputs['Y']
+    if not TRV: return lattice(nt, M, x, y, (0.0, 0.0), (1.0, 0.0), (0.0, 1.0), cell, r_base, r_line, line, twinkle, 1.0)
+    w_in, w_out = clock(nt, travel='in'), clock(nt, travel='out'); stay = M('SUBTRACT', 1.0, M('ADD', w_in, w_out), clamp=True)
+    _, _, _, fo, ro = TRV['out']; home = lattice(nt, M, x, y, TRV['o'], fo, ro, cell, r_base, r_line, line, twinkle, stay)
+    total = M('MULTIPLY', home, stay)
+    for key, w in (('in', w_in), ('out', w_out)):
+        ax, ay, z0, fk, rk = TRV[key]; px, py = plane_xy(nt, M, pos, z0)
+        total = M('ADD', total, M('MULTIPLY', lattice(nt, M, px, py, (ax, ay), fk, rk, cell, r_base, r_line, line, 0.0, 0.0), w))
+    return total
+
+def map_range_node(nt, value, a, b):
+    """0 at a, 1 at b, smooth, where a and b may be sockets."""
+    n = nt.nodes.new('ShaderNodeMapRange'); n.clamp = True; n.interpolation_type = 'SMOOTHSTEP'; nt.links.new(value, n.inputs['Value'])
+    for key, v in (('From Min', a), ('From Max', b)):
+        if isinstance(v, (int, float)): n.inputs[key].default_value = v
+        else: nt.links.new(v, n.inputs[key])
+    n.inputs['To Min'].default_value, n.inputs['To Max'].default_value = 0.0, 1.0; return n.outputs['Result']
+
+def lines_at(nt, M, pos, spacing, width, heavy=5, heavier=1.9, flow=True, near=False):
     """1 on a contour line, 0 off it. The width is in metres across the ground: it is turned into a band of height by the
     slope. With flow, the lines move steadily up the slopes as the film runs, as if the levels were rising."""
     geo = nt.nodes.new('ShaderNodeNewGeometry'); nor = nt.nodes.new('ShaderNodeSeparateXYZ'); nt.links.new(geo.outputs['Normal'], nor.inputs[0])
     nz = M('MAXIMUM', M('ABSOLUTE', nor.outputs['Z']), 0.05); grad = M('DIVIDE', M('SQRT', M('SUBTRACT', 1.0, M('MULTIPLY', nz, nz), clamp=True)), nz)
     phase = M('DIVIDE', pos.outputs['Z'], spacing)
     if flow: phase = M('SUBTRACT', phase, M('MULTIPLY', clock(nt, time=True), FLOW))
+    if flow and TRV:                                   # in the flights the lines turn into the travel pattern, and stop flowing
+        w_in, w_out = clock(nt, travel='in'), clock(nt, travel='out'); stay = M('SUBTRACT', 1.0, M('ADD', w_in, w_out), clamp=True)
+        (h_in, g_in), (h_out, g_out) = travel_field(nt, M, pos, 'in'), travel_field(nt, M, pos, 'out')
+        phase = M('ADD', M('MULTIPLY', phase, stay), M('DIVIDE', M('ADD', M('MULTIPLY', h_in, w_in), M('MULTIPLY', h_out, w_out)), spacing))
+        grad = M('ADD', M('MULTIPLY', grad, stay), M('ADD', M('MULTIPLY', g_in, w_in), M('MULTIPLY', g_out, w_out)))
     dist = M('MULTIPLY', M('ABSOLUTE', M('SUBTRACT', M('FRACT', M('ADD', phase, 0.5)), 0.5)), spacing)
     major = M('LESS_THAN', M('FLOORED_MODULO', M('ROUND', phase), float(heavy)), 0.5)
     w = M('MULTIPLY', width * 0.5, M('ADD', 1.0, M('MULTIPLY', major, heavier - 1.0)))
+    if near: return M('DIVIDE', dist, M('MAXIMUM', grad, 0.004)), major          # metres across the ground to the nearest contour
     return M('LESS_THAN', dist, M('MULTIPLY', w, M('MAXIMUM', grad, 0.004))), major
 
 CLOCK = {}
@@ -862,14 +1057,18 @@ def clock_value():
         leave = tree.nodes.new('ShaderNodeValue'); tree.links.new(leave.outputs[0], out.inputs[2]); leave.outputs[0].default_value = 0.0
         tree.interface.new_socket('Time', in_out='OUTPUT', socket_type='NodeSocketFloat')
         real = tree.nodes.new('ShaderNodeValue'); tree.links.new(real.outputs[0], out.inputs[3]); real.outputs[0].default_value = 0.0
+        for k, key in enumerate(('in', 'out')):
+            tree.interface.new_socket('Travel ' + key, in_out='OUTPUT', socket_type='NodeSocketFloat')
+            v = tree.nodes.new('ShaderNodeValue'); tree.links.new(v.outputs[0], out.inputs[4 + k]); v.outputs[0].default_value = 0.0; CLOCK[key] = v.outputs[0]
         CLOCK['tree'], CLOCK['value'], CLOCK['calm'], CLOCK['leave'], CLOCK['time'] = tree, value.outputs[0], calm.outputs[0], leave.outputs[0], real.outputs[0]
     return CLOCK['value']
-def clock(nt, calm=False, leave=False, time=False):
+def clock(nt, calm=False, leave=False, time=False, travel=None):
     """The clock in a material. With calm=True, the second number: 1 while a loop takes the model back (the clock runs
     backward then, and the flash and the white phase must not play a second time). With leave=True, the third: it runs
     from 0 to 1 while the mark over the office draws in to a point of light, and is 2 once that point has left. With
     time=True, the fourth: the film's own seconds, which never stand still (the contours flow by them)."""
-    clock_value(); n = nt.nodes.new('ShaderNodeGroup'); n.node_tree = CLOCK['tree']; return n.outputs[3 if time else 2 if leave else 1 if calm else 0]
+    clock_value(); n = nt.nodes.new('ShaderNodeGroup'); n.node_tree = CLOCK['tree']
+    return n.outputs[{'in': 4, 'out': 5}[travel] if travel else 3 if time else 2 if leave else 1 if calm else 0]
 def face_number(nt, name):
     n = nt.nodes.new('ShaderNodeAttribute'); n.attribute_type = 'GEOMETRY'; n.attribute_name = name; return n.outputs['Fac']
 def shown(nt, M, t):
@@ -885,26 +1084,33 @@ def clay(name, albedo, radius, edge=0.16, lines=None, lit=1.0, role=None, sun=(0
     fade = map_range(nt, away, radius * 0.3, radius * 1.0, 1.0, edge, smooth=True) if radius else 1.0
     col = mix_color(nt, fade, tuple(BG[0] * 3 for c in PAPER), tuple(c * albedo for c in PAPER))
     if lines:
-        on, major = lines_at(nt, M, pos, *lines[:2]); col = mix_color(nt, M('MULTIPLY', on, M('ADD', 0.7, M('MULTIPLY', wave(nt, M, away), 0.3))), col, tuple(c * lines[2] for c in PAPER))
+        gap, major = lines_at(nt, M, pos, lines[0], 0.0, near=True); c2 = CELL * 0.5        # the same particles as the map, half the spacing, pressed into the ground
+        line = M('MULTIPLY', M('EXPONENT', M('MULTIPLY', M('MULTIPLY', gap, gap), -1.0 / (0.34 * c2) ** 2)), M('ADD', 0.7, M('MULTIPLY', major, 0.3)))
+        dots = dot_grid(nt, M, pos, c2, c2 * 0.04, c2 * 0.16, line, twinkle=0.0)
+        col = mix_color(nt, M('MULTIPLY', M('MULTIPLY', dots, line), M('ADD', 0.8, M('MULTIPLY', wave(nt, M, away), 0.2))), col, tuple(c * lines[2] for c in PAPER))
     surface = nt.nodes.new('ShaderNodeBsdfDiffuse'); nt.links.new(col, surface.inputs['Color']); there = shown(nt, M, t)
+    if TRV and radius:                                 # beyond the disc (trees, cars along the streets out there) nothing is left in the flights
+        there = M('MULTIPLY', there, M('SUBTRACT', 1.0, M('MULTIPLY', M('ADD', clock(nt, travel='in'), clock(nt, travel='out')), M('GREATER_THAN', away, radius + 1.0)), clamp=True))
     if role:
         tc = nt.nodes.new('ShaderNodeTexCoord'); noise = nt.nodes.new('ShaderNodeTexNoise'); noise.inputs['Scale'].default_value = 1 / 45.0; noise.inputs['Detail'].default_value = 2.0; nt.links.new(tc.outputs['Object'], noise.inputs['Vector'])
         ragged = M('ADD', away, M('MULTIPLY', M('SUBTRACT', noise.outputs[0], 0.5), 70.0))           # distance from the office, with a ragged edge
         reach = map_range(nt, t, T_REVEAL[0], T_REVEAL[1], -30.0, span * 1.4); inside = M('LESS_THAN', ragged, reach); rim = M('LESS_THAN', M('ABSOLUTE', M('SUBTRACT', ragged, reach)), 1.5)
+        if lit >= 0.99: inside, rim = 1.0, 0.0       # the office is lit as soon as each layer of it is there
         cam = nt.nodes.new('ShaderNodeCameraData'); depth = map_range(nt, cam.outputs['View Distance'], 3.2, 6.6, 1.0, 0.28)       # the flat white greys with distance
         if role == 'solid':
             geo = nt.nodes.new('ShaderNodeNewGeometry'); dot = nt.nodes.new('ShaderNodeVectorMath'); dot.operation = 'DOT_PRODUCT'; nt.links.new(geo.outputs['Normal'], dot.inputs[0]); dot.inputs[1].default_value = sun
             ao = nt.nodes.new('ShaderNodeAmbientOcclusion'); ao.inputs['Distance'].default_value = 3.0 * U; ao.samples = 6
             sunny = M('MULTIPLY', M('GREATER_THAN', dot.outputs['Value'], 0.12), M('GREATER_THAN', ao.outputs['AO'], 0.6))          # two tones: in the sun and in the open, or not
             level = M('MAXIMUM', M('MULTIPLY', M('MAXIMUM', M('MULTIPLY', inside, sunny), rim), lit), M('ADD', 0.006, M('MULTIPLY', M('MAXIMUM', dot.outputs['Value'], 0.0), 0.028)))
+            if lit >= 0.99: level = M('ADD', 0.42, M('MULTIPLY', M('MAXIMUM', dot.outputs['Value'], 0.0), 0.58))       # the office while it is made: soft white, lighter toward the sun
             flat = mix_color(nt, level, (0.0, 0.0, 0.0), PAPER)
             vor = nt.nodes.new('ShaderNodeTexVoronoi'); vor.voronoi_dimensions = '3D'; vor.feature = 'F1'; vor.inputs['Scale'].default_value = 1 / 1.5; nt.links.new(tc.outputs['Object'], vor.inputs['Vector'])
-            scan = map_range(nt, t, 0.8, T_FLASH - 0.04, -10.0, 125.0); speck = M('MULTIPLY', M('LESS_THAN', vor.outputs['Distance'], 0.2), M('LESS_THAN', M('ABSOLUTE', M('SUBTRACT', pos.outputs['Z'], scan)), 6.5))
+            scan = map_range(nt, t, 0.5, T_FLASH - 0.04, -10.0, 125.0); speck = M('MULTIPLY', M('LESS_THAN', vor.outputs['Distance'], 0.2), M('LESS_THAN', M('ABSOLUTE', M('SUBTRACT', pos.outputs['Z'], scan)), 6.5))
+            if lit >= 0.99: speck = 0.0                # (the office has no rising specks: it is not made from the ground up)
             flat = mix_color(nt, M('MULTIPLY', M('MULTIPLY', speck, inside), loud), flat, tuple(c * 1.15 for c in FIRE))
-            if lit >= 0.99:                            # the office itself: it rises out of nothing behind the scan, a hot edge where it is being made
-                edge = M('MULTIPLY', M('LESS_THAN', M('ABSOLUTE', M('SUBTRACT', pos.outputs['Z'], scan)), 0.45), M('LESS_THAN', t, T_FLASH - 1e-4))
-                flat = mix_color(nt, M('MULTIPLY', edge, loud), flat, tuple(c * 2.4 for c in FIRE))
-                there = M('MULTIPLY', there, M('MAXIMUM', M('LESS_THAN', pos.outputs['Z'], M('ADD', scan, 0.45)), M('GREATER_THAN', t, T_FLASH - 1e-4)))
+            if lit >= 0.99:                            # the office itself: each layer glows fire the moment it arrives, and cools to white
+                fresh = map_range(nt, M('SUBTRACT', t, face_number(nt, 'born')), 0.0, 0.16, 1.0, 0.0)
+                flat = mix_color(nt, M('MULTIPLY', M('MULTIPLY', fresh, M('LESS_THAN', t, T_FLASH - 1e-4)), loud), flat, tuple(c * 2.4 for c in FIRE))
             flat = mix_color(nt, M('MULTIPLY', M('GREATER_THAN', t, T_FLASH - 1e-4), loud), flat, tuple(c * lit ** 1.25 for c in FIRE))
             ring = M('LESS_THAN', M('FRACT', M('DIVIDE', pos.outputs['Z'], LEVEL)), 0.07)             # level lines around the walls, one a storey
             white = mix_color(nt, M('MULTIPLY', ring, 0.5), mix_color(nt, depth if lit < 0.99 else 1.0, (0.0, 0.0, 0.0), tuple(c * (0.55 + 0.45 * lit) for c in PAPER)), tuple(c * 0.2 for c in PAPER))
@@ -926,13 +1132,18 @@ def wave(nt, M, away, speed=260.0, width=38.0):
     t = clock(nt); d = M('SUBTRACT', away, M('MULTIPLY', M('SUBTRACT', t, 0.05), speed))
     return M('MULTIPLY', M('EXPONENT', M('MULTIPLY', M('MULTIPLY', d, d), -1.0 / (width * width))), map_range(nt, t, 0.05, 3.4, 1.0, 0.0))
 
-def map_material(name, radius, spacing, width, reach):
-    """The dark map around the model: only its contour lines give light. Brighter near the disc, gone far away."""
-    mat, nt = new_material(name); pos, away, M = place_nodes(nt); on, major = lines_at(nt, M, pos, spacing, width)
-    level = M('MULTIPLY', on, M('ADD', 0.3, M('MULTIPLY', major, 0.42)))
+def map_material(name, radius, spacing, width, reach, cell=CELL * 0.5):
+    """The dark map around the model: contour lines made of particles (points of a fine grid that light up and grow where
+    a contour passes; elsewhere the grid is dark). Brighter near the disc, gone far away."""
+    mat, nt = new_material(name); pos, away, M = place_nodes(nt); gap, major = lines_at(nt, M, pos, spacing, 0.0, near=True)
+    line = M('MULTIPLY', M('EXPONENT', M('MULTIPLY', M('MULTIPLY', gap, gap), -1.0 / (0.34 * cell) ** 2)), M('ADD', 0.62, M('MULTIPLY', major, 0.38)))
+    dots = dot_grid(nt, M, pos, cell, cell * 0.04, cell * 0.16, line)
+    level = M('MULTIPLY', dots, M('MULTIPLY', line, 0.95))
     level = M('MULTIPLY', level, M('ADD', 1.0, M('MULTIPLY', wave(nt, M, away), 2.6)))
-    level = M('MULTIPLY', level, map_range(nt, away, radius, reach, 1.0, 0.0, smooth=True)); cam = nt.nodes.new('ShaderNodeCameraData')
-    level = M('MULTIPLY', level, map_range(nt, away, radius, radius * MAP_LEVEL[VIEW[0]][2], *MAP_LEVEL[VIEW[0]][:2], smooth=True))
+    fall = M('MULTIPLY', map_range(nt, away, radius, reach, 1.0, 0.0, smooth=True), map_range(nt, away, radius, radius * MAP_LEVEL[VIEW[0]][2], *MAP_LEVEL[VIEW[0]][:2], smooth=True))
+    if TRV:
+        w = M('ADD', clock(nt, travel='in'), clock(nt, travel='out')); fall = M('ADD', M('MULTIPLY', fall, M('SUBTRACT', 1.0, w, clamp=True)), M('MULTIPLY', w, 0.85))
+    level = M('MULTIPLY', level, fall); cam = nt.nodes.new('ShaderNodeCameraData')
     level = M('MULTIPLY', level, map_range(nt, cam.outputs['View Distance'], 1.7, 3.3, 0.1, 1.0, smooth=True))
     col = mix_color(nt, level, BG, tuple(c * 0.9 for c in PAPER), clamp=False)
     em = nt.nodes.new('ShaderNodeEmission'); nt.links.new(col, em.inputs['Color'])
@@ -945,16 +1156,22 @@ def plan_material(name, radius, reach, until=None):
     cam = nt.nodes.new('ShaderNodeCameraData'); near = map_range(nt, cam.outputs['View Distance'], 1.7, 3.3, 0.1, 1.0, smooth=True)      # lines close to the lens would be wide blurs: they stay dim
     level = M('MULTIPLY', M('MULTIPLY', map_range(nt, away, radius, reach, 0.5, 0.0, smooth=True), near), map_range(nt, away, radius, radius * MAP_LEVEL[VIEW[0]][2], *MAP_LEVEL[VIEW[0]][:2], smooth=True)) if not until else map_range(nt, clock(nt), until, until + 0.3, 0.5, 0.0, smooth=True)
     col = mix_color(nt, level, BG, PAPER)
-    em = nt.nodes.new('ShaderNodeEmission'); nt.links.new(col, em.inputs['Color'])
-    out = nt.nodes.new('ShaderNodeOutputMaterial'); nt.links.new(em.outputs[0], out.inputs['Surface']); return mat
+    em = nt.nodes.new('ShaderNodeEmission'); nt.links.new(col, em.inputs['Color']); surface = em
+    if TRV:                                            # the outlines are the site's own: none in the flights
+        clear = nt.nodes.new('ShaderNodeBsdfTransparent'); gate = nt.nodes.new('ShaderNodeMixShader'); nt.links.new(M('SUBTRACT', 1.0, M('ADD', clock(nt, travel='in'), clock(nt, travel='out')), clamp=True), gate.inputs['Fac'])
+        nt.links.new(clear.outputs[0], gate.inputs[1]); nt.links.new(em.outputs[0], gate.inputs[2]); surface = gate
+    out = nt.nodes.new('ShaderNodeOutputMaterial'); nt.links.new(surface.outputs[0], out.inputs['Surface']); return mat
 
-def glow(name, color, strength, start=None, grow=None):
+def glow(name, color, strength, start=None, grow=None, fade=False):
     """Plain light. With `start`, it comes on at that time. With `grow` (from, to, height), it climbs: only what lies below the rising level shows."""
     mat, nt = new_material(name); em = nt.nodes.new('ShaderNodeEmission'); em.inputs['Color'].default_value = (*color, 1); em.inputs['Strength'].default_value = strength; surface = em
     if start is not None:                              # dark until then, and no dark shape in front of the map either
         nt.links.new(map_range(nt, clock(nt), start, start + 0.25, 0.0, strength, smooth=True), em.inputs['Strength']); M = lambda *a, **k: math_node(nt, *a, **k)
         clear = nt.nodes.new('ShaderNodeBsdfTransparent'); gate = nt.nodes.new('ShaderNodeMixShader'); nt.links.new(M('GREATER_THAN', clock(nt), start), gate.inputs['Fac'])
         nt.links.new(clear.outputs[0], gate.inputs[1]); nt.links.new(em.outputs[0], gate.inputs[2]); surface = gate
+    if fade and TRV:                                   # gone in the flights (the disc's rim: each site's own)
+        M = lambda *a, **k: math_node(nt, *a, **k); clear = nt.nodes.new('ShaderNodeBsdfTransparent'); gate = nt.nodes.new('ShaderNodeMixShader')
+        nt.links.new(M('SUBTRACT', 1.0, M('ADD', clock(nt, travel='in'), clock(nt, travel='out')), clamp=True), gate.inputs['Fac']); nt.links.new(clear.outputs[0], gate.inputs[1]); nt.links.new(surface.outputs[0], gate.inputs[2]); surface = gate
     if grow:
         pos, away, M = place_nodes(nt); clear = nt.nodes.new('ShaderNodeBsdfTransparent'); gate = nt.nodes.new('ShaderNodeMixShader')
         nt.links.new(M('LESS_THAN', pos.outputs['Z'], map_range(nt, clock(nt), grow[0], grow[1], -1.0, grow[2])), gate.inputs['Fac']); nt.links.new(clear.outputs[0], gate.inputs[1]); nt.links.new(surface.outputs[0], gate.inputs[2]); surface = gate
@@ -1037,17 +1254,40 @@ def build(scene, folder, site, light=False, log=print):
     root = bpy.data.objects.new('Model 1:100', None); scene.collection.objects.link(root); root.scale = (U, U, U); CLOCK.clear()
     target = next((b for b in whole if (S.get('target') and b['name'] == S['target']) or b['id'] == S.get('target_id')), None); assert target, (S.get('target'), S.get('target_id'))
     mine = target['kids'] or [target]; mine_ids = {id(s) for s in mine}
+    C0 = S[VIEW[0]]; t0c = centroid(target['ring']); az0 = math.radians(C0['azimuth'] + TURN - 0.5); f = (-math.sin(az0), -math.cos(az0))
+    fly = FLY; o = (t0c[0] + C0.get('aim_dx', 0.0), t0c[1] + C0.get('aim_dy', 0.0)); TRV.clear(); TRV.update(fly=fly, o=o)        # the flights: where the camera aims at each hand-over, and which way it then looks
+    for key, sgn in (('in', -1.0), ('out', 1.0)):
+        a_ = az0 + math.radians(TURN_FLY) * sgn; fk = (-math.sin(a_), -math.cos(a_)); ax_, ay_ = o[0] + fk[0] * fly * sgn, o[1] + fk[1] * fly * sgn
+        TRV[key] = (ax_, ay_, ground.h1(ax_, ay_), fk, (fk[1], -fk[0]))
     if S.get('levels'):                                # the data gives no height: the storeys known from elsewhere
         for s in mine: s['top'] = s['low'] + S['levels'] * LEVEL; s['levels'] = S['levels']
-    M_office, M_near, M_plan, M_foot = Mesh(), Mesh(), Mesh(), Mesh(); top = 0.0
+    EXTRAS.clear(); PJ = os.path.join(folder, 'parts.json')            # the office's own blocks, where its one outline stands for several heights (parts.py)
+    if os.path.exists(PJ) and not light:
+        PJ = json.load(open(PJ))
+        if PJ.get('target') == target['id']:
+            kids = [dict(id=(target['id'], k), part=True, parent=target, ring=tidy([tuple(q) for q in P['ring']]), holes=[], top=P.get('height') or P['levels'] * LEVEL, low=0.0, levels=P['levels'],
+                         name='', tags=target['tags'], kids=[], roof=P.get('roof', 'flat'), style=P.get('style')) for k, P in enumerate(PJ['parts'])]
+            kids = [k for k in kids if k['ring']]; EXTRAS[:] = PJ.get('extras', [])
+            for k in kids: k['others'] = [o['ring'] for o in kids if o is not k]          # the walls they share get no canopy
+            solids = [s for s in solids if s is not target and all(s is not m for m in mine)] + kids; mine = kids; mine_ids = {id(s) for s in mine}
+    M_office, M_near, M_plan, M_foot = Mesh(), Mesh(), Mesh(), Mesh(); top = 0.0; parked = []
     for s in solids:
         c = centroid(s['ring']); d = math.hypot(*c)
         if d > R - 6:
             if d < 620: ribbon(M_plan, s['ring'] + s['ring'][:1], 0.8, ground, 0.35, step=30.0)       # beyond the disc a building is only its outline, drawn in light on the map
             continue
         ribbon(M_foot, s['ring'] + s['ring'][:1], 0.8, ground, 0.35, step=30.0)                       # inside it, the outline comes first and the block rises from it
-        if id(s) in mine_ids: top = max(top, solid(M_office, s, ground, 2, T_BLOCKS))
+        if id(s) in mine_ids:                          # the office's blocks: the ones nearest its middle come first
+            spread = max(math.hypot(*(np.array(centroid(m['ring'])) - centroid(target['ring']))) for m in mine) or 1.0
+            top = max(top, solid(M_office, s, ground, 2, 0.12 * math.hypot(*(np.array(centroid(s['ring'])) - centroid(target['ring']))) / spread))
+        elif is_garage(s) and not light: garage(M_near, s, ground, T_BLOCKS + 0.05 + 0.3 * d / R + 0.12 * chance(s['id'], 'block'), parked)
         else: solid(M_near, s, ground, 0 if light else 1, T_BLOCKS + 0.05 + 0.3 * d / R + 0.12 * chance(s['id'], 'block'))
+    for ex in EXTRAS if not light else []:            # the office's pieces outside its outline: an entrance canopy on its piers
+        if ex['kind'] != 'canopy': continue
+        ring = tidy([tuple(p) for p in ex['ring']]); g = ground.h1(*centroid(ring)); z0, z1 = g + ex['z'][0], g + ex['z'][1]; M_office.at(T_ROOF + 0.12)
+        loft(M_office, ring, [(0.0, z0), (0.0, z1), (-0.3, z1), (-0.3, z1 - 0.25)]); cap(M_office, ring, [], z0, up=False); cap(M_office, offset(ring, -0.3), [], z1 - 0.25)
+        for px, py in ex['piers']: box(M_office, px, py, g - 1.0, z0, ex['size'], ex['size'], ex['angle'])
+        M_office.at()
     sa, se = math.radians(S.get('sun_azimuth', S['cam']['azimuth'] + 62)), math.radians(S.get('sun_elevation', 34)); to_sun = (math.sin(sa) * math.cos(se), math.cos(sa) * math.cos(se), math.sin(se))
     white = clay('Office', 0.94, 0, lit=1.0, role='solid', sun=to_sun, span=R); town = clay('Town', 0.15, R, edge=0.3, lit=0.3, role='solid', sun=to_sun, span=R)         # the town is a dark model: only the office is white
     office = M_office.obj(scene, 'Office', white, root); M_near.obj(scene, 'Town', town, root); M_foot.obj(scene, 'Footprints', plan_material('Footprints', R, 600.0, until=T_FLASH - 0.3), root)
@@ -1091,6 +1331,10 @@ def build(scene, folder, site, light=False, log=print):
                     if chance(li, row, i, 'car') < 0.64:
                         cx, cy = to_xy(u + 1.35, v0 + 2.6 + (0.2 if flip else -0.2)); into = M_dark if chance(li, row, i, 'shade') < 0.45 else M_car; into.at(T_SHADE + 0.5 + 0.8 * chance(li, row, i, 'when'))
                         kind = kind_of_vehicle(li, row, i, 'kind'); vehicle(into, cx, cy, z - 0.02, a + (math.pi / 2 if flip else -math.pi / 2), kind if kind != 'van' or chance(li, row, i, 'v') < 0.5 else 'sedan')
+    for item in parked:                                # the parking structures' cars and roof-deck bays
+        if item[0] == 'line': _, x, y, z, l, an = item; M_dash.at(T_SHADE + 0.35); box(M_dash, x, y, z + 0.02, z + 0.05, 0.12, l, an); continue
+        x, y, z, hd, kind, k = item; into = M_dark if chance(*k, 'shade') < 0.5 else M_car; into.at(T_SHADE + 0.5 + 0.8 * chance(*k, 'when'))
+        vehicle(into, x, y, z, hd, kind if kind not in ('bus', 'truck') else 'suv')
     if not light:                                      # around the office: three flagpoles before the side that faces the camera, shrubs along its walls
         az = math.radians(S[VIEW[0]]['azimuth']); look = (math.sin(az), math.cos(az)); ring = target['ring']
         p, q, l, ang, e, n = max(edge_list(ring), key=lambda ed: ed[2] * max(0.05, ed[5][0] * look[0] + ed[5][1] * look[1]))
@@ -1103,7 +1347,7 @@ def build(scene, folder, site, light=False, log=print):
             if chance(target['id'], k, 'shrub') < 0.35 or (shrubs is not None and shrubs(np.array([x]), np.array([y]))[0]): continue
             if any(inside((x, y), b['ring']) for b in whole if b is not target and abs(b['ring'][0][0] - x) < 150 and abs(b['ring'][0][1] - y) < 150): continue
             shrub(M_tree, x, y, ground.h1(x, y), (target['id'], k))
-    if SJ: lay_streets(SJ, ground, R, M_road, M_kerb, M_dash, M_isle, M_tree)
+    if SJ: lay_streets(SJ, ground, R, M_road, M_kerb, M_dash, M_isle, M_tree, lawn=S.get('lawn', False))
     M_road.obj(scene, 'Streets', clay('Streets', 0.07, R), root)
     if not light:
         M_kerb.obj(scene, 'Kerbs', clay('Kerbs', 0.26, R), root)
@@ -1179,6 +1423,11 @@ def build(scene, folder, site, light=False, log=print):
                 verts, faces = aircraft(px, py, ground.h1(px, py) + 0.16, axis + math.pi / 2 + pl.get('turn', 0.0)); M_air.add(verts, faces)
             M_air.obj(scene, 'Water bombers', white, root)
             log(f'{pl["n"]} aircraft on apron {pl["apron"]} at ({c[0]:.0f}, {c[1]:.0f}), row along {math.degrees(axis):.0f} degrees')
+    moving_plane = None
+    if S.get('taxi') and not light:                    # one more, taxiing: its own object, moved along the taxiway on every frame (drive)
+        tx = S['taxi']; T_ = Mesh(); T_.at(T_BLOCKS + 0.15); verts, faces = aircraft(0.0, 0.0, 0.0, 0.0); T_.add(verts, faces)
+        ob = T_.obj(scene, 'Taxiing', clay('Taxiing', 0.94, R, lit=1.0, sun=to_sun, span=R), root); pts = np.array(tx['path'], float)
+        moving_plane = dict(ob=ob, pts=pts, s=np.concatenate([[0.0], np.cumsum(np.hypot(*np.diff(pts, axis=0).T))]), s0=tx['s0'], v=tx['v'], start=tx['start'])
     if waters:
         edges = np.array([(x0, y0, x1, y1) for ring, holes in waters for r in [ring] + holes for (x0, y0), (x1, y1) in zip(r, r[1:] + r[:1]) if max(y0, y1) >= -R - 2 and min(y0, y1) <= R + 2 and max(x0, x1) >= -R - 2 and y0 != y1])
         def wet(x, y):                                 # is each point in water? (a ray to the right crosses the shores an odd number of times)
@@ -1215,7 +1464,7 @@ def build(scene, folder, site, light=False, log=print):
     for k in range(72):
         a = k * math.pi / 36; l = 26 if k % 6 == 0 else 11; x0, y0, x1, y1 = math.cos(a) * (R + 9), math.sin(a) * (R + 9), math.cos(a) * (R + 9 + l), math.sin(a) * (R + 9 + l); nx, ny = -math.sin(a) * 0.9, math.cos(a) * 0.9
         M_rim.add([(x0 + nx, y0 + ny, ground.h1(x0, y0) + 0.5), (x0 - nx, y0 - ny, ground.h1(x0, y0) + 0.5), (x1 - nx, y1 - ny, ground.h1(x1, y1) + 0.5), (x1 + nx, y1 + ny, ground.h1(x1, y1) + 0.5)], [(0, 1, 2, 3)])
-    M_rim.obj(scene, 'Rim', glow('Rim', PAPER, 0.22), root)
+    M_rim.obj(scene, 'Rim', glow('Rim', PAPER, 0.22, fade=True), root)
     tc = centroid(target['ring']); mark_z = top + 24.0
     # camera
     C = S[VIEW[0]]; az, el = math.radians(C['azimuth']), math.radians(C['elevation']); aim = Vector((tc[0] + C.get('aim_dx', 0.0), tc[1] + C.get('aim_dy', 0.0), C['aim_z'])) * U
@@ -1266,7 +1515,7 @@ def build(scene, folder, site, light=False, log=print):
     wnt.links.new(lp.outputs['Is Camera Ray'], mix.inputs['Fac']); wnt.links.new(sky.outputs[0], mix.inputs[1]); wnt.links.new(dark.outputs[0], mix.inputs[2]); wnt.links.new(mix.outputs[0], wout.inputs['Surface'])
     log(f'built in {time.time() - t0:.1f} s: office {len(M_office.f)} faces, town {len(M_near.f)}, street furniture {len(M_car.f)}, trees {len(M_tree.f)}, plan {len(M_plan.f)}')
     moving = traffic(scene, root, SJ['lanes'], R) if (SJ and SJ.get('lanes') and not light) else None
-    return dict(root=root, camera=cam, focus=focus, office=office, top=top, target=tc, aim=aim, mark=o * U, plot=Vector((tc[0], tc[1], ground.h1(*tc))) * U, ground=ground, traffic=moving)
+    return dict(root=root, camera=cam, focus=focus, office=office, top=top, target=tc, aim=aim, mark=o * U, plot=Vector((tc[0], tc[1], ground.h1(*tc))) * U, ground=ground, traffic=moving, taxi=moving_plane)
 
 def moment(t, loop=None):
     """The three shared numbers at t seconds: the clock, calm, leave.
@@ -1287,7 +1536,7 @@ def moment(t, loop=None):
 
 LOOP = dict(lead=1.0, build=4.5, stay=1.25, out=1.0)        # 7.75 seconds, 186 frames: frames 1-24 lead, 25-162 the site itself, 163-186 out.
                                                             # Everything stands by 3.3 s on the clock; the mark draws in from 5.25 s: two seconds of the finished site
-FLY = 420.0                                                  # metres the camera flies on through the out, and comes in from through the lead
+FLY = 520.0                                                  # metres the camera flies on through the out, and comes in from through the lead
 LOOP_BACK = dict(lead=0.5, build=4.5, stay=4.0, back=1.8, rest=0.45)         # one site alone, taken back to the bare map: 270 frames
 
 def animate(scene, info, site, seconds=4.5, fps=24, loop=None):
@@ -1298,21 +1547,30 @@ def animate(scene, info, site, seconds=4.5, fps=24, loop=None):
     n = round(seconds * fps); scene.render.fps = fps; scene.frame_start, scene.frame_end = 1, n; el = math.radians(C['elevation'])
     for f in range(0, n + 2):                         # one frame beyond each end too: the blur of the first and last frames needs the motion to go on there
         t = (f - 1) / fps; tick.default_value, calm.default_value, leave.default_value = moment(max(t, 0.0), loop); CLOCK['time'].default_value = t
-        for number in (tick, calm, leave, CLOCK['time']): number.keyframe_insert('default_value', frame=f)
+        ease = lambda x: x * x * (3 - 2 * x); w_in = w_out = 0.0              # how far the map has turned into the travel pattern, in the flight in and the flight out
+        if loop and 'out' in loop:
+            w_in = 1.0 - ease(min(max(t / loop['lead'], 0.0), 1.0)); w_out = ease(min(max((t - (seconds - loop['out'])) / loop['out'], 0.0), 1.0))
+        CLOCK['in'].default_value, CLOCK['out'].default_value = w_in, w_out; w = max(w_in, w_out)
+        for number in (tick, calm, leave, CLOCK['time'], CLOCK['in'], CLOCK['out']): number.keyframe_insert('default_value', frame=f)
         u = t / seconds; e = (0.5 - 0.5 * math.cos(2 * math.pi * u)) if loop else u * u * (3 - 2 * u)
-        turn, push = (2.6, 0.06) if loop else (3.5, 0.075)
+        turn, push = (TURN, PUSH) if loop else (3.5, 0.075)
         az = math.radians(C['azimuth'] + turn * (1 - e) - 0.5); dist = C['distance'] * (1 + push * (1 - e))
+        el = math.radians(C['elevation'] + (TRAVEL['elevation'] - C['elevation']) * w); dist += (TRAVEL['distance'] * (1 + push) - dist) * w      # at the hand-overs every site's camera stands the same
+        az += math.radians(TURN_FLY) * (w_out - w_in)                                     # and it wheels round as it flies
         fly = 0.0                                     # along the ground, the way the camera looks: it comes in over the map, and at the end flies on
         if loop and 'out' in loop:
             if t < loop['lead']: fly = -FLY * (1 - t / loop['lead']) ** 2
             elif t > seconds - loop['out']: fly = FLY * ((t - (seconds - loop['out'])) / loop['out']) ** 2
         at = aim + Vector((-math.sin(az), -math.cos(az), 0.0)) * fly * U
+        if TRV and w > 0: at.z += (TRV['in' if w_in > 0 else 'out'][2] * U - at.z) * w        # aimed at the hand-over point's own ground, not at the office's height
+        cam.data.shift_y = C['shift_y'] + (TRAVEL['shift_y'] - C['shift_y']) * w; cam.data.keyframe_insert('shift_y', frame=f)
+        cam.data.dof.aperture_fstop = (C['fstop'] + (TRAVEL['fstop'] - C['fstop']) * w) * SHARP; cam.data.dof.keyframe_insert('aperture_fstop', frame=f)
         eye = at + Vector((math.sin(az) * math.cos(el), math.cos(az) * math.cos(el), math.sin(el))) * dist * U
         info['focus'].location = at; info['focus'].keyframe_insert('location', frame=f)
         q = (at - eye).to_track_quat('-Z', 'Y'); cam.location = eye; cam.rotation_euler = q.to_euler(); cam.keyframe_insert('location', frame=f); cam.keyframe_insert('rotation_euler', frame=f)
         spots = []                                    # where the mark and the office's plot are in the picture (0-1 from the left, 0-1 from the top; the second in units of the width too)
         for p in (info['mark'], info['plot']):
-            v = q.inverted() @ (p - eye); spots.append((round(0.5 + v.x / -v.z * lens - C['shift_x'], 5), round(-(v.y / -v.z * lens - C['shift_y']), 5)))
+            v = q.inverted() @ (p - eye); spots.append((round(0.5 + v.x / -v.z * lens - C['shift_x'], 5), round(-(v.y / -v.z * lens - cam.data.shift_y), 5)))
         if 1 <= f <= n: track.append(dict(frame=f, clock=round(tick.default_value, 4), leave=leave.default_value, mark=spots[0], plot=spots[1]))
     drive(info, n, fps, loop); return n
 
