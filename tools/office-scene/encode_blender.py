@@ -32,6 +32,8 @@ JOBS = {
     'hevc':   ('web/cover-loop-hevc-blender.mp4', 'MPEG4', 'H265', dict(rate=RATE)),
     'av1':    ('web/cover-loop-av1.mp4', 'MPEG4', 'AV1', dict(rate=RATE)),
     'av1crf': ('web/cover-loop-av1-crf.mp4', 'MPEG4', 'AV1', dict(crf=int(os.environ.get('AV1_CRF', '32')))),        # constant quality: the bits go where the picture moves
+    'h264crf': (f"web/cover-loop-h264-crf{os.environ.get('H264_CRF', '26')}.mp4", 'MPEG4', 'H264', dict(crf=int(os.environ.get('H264_CRF', '26')))),     # the same for the others: a fixed bitrate starves the bursts of particles
+    'hevccrf': (f"web/cover-loop-hevc-crf{os.environ.get('HEVC_CRF', '28')}.mp4", 'MPEG4', 'H265', dict(crf=int(os.environ.get('HEVC_CRF', '28')))),
     'prores': ('master/AFFES offices film 60fps ProRes.mov', 'QUICKTIME', 'PRORES', dict()),
     'master': ('master/AFFES offices film 60fps.mp4', 'MPEG4', 'H264', dict(crf=10)),
 }

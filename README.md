@@ -102,45 +102,48 @@ Ontario Wood 这部分的讲法：我设计并开发了 partner portal；portal 
 
 ## 解锁页和封面的动画：办公楼从地图里长出来（Blender）
 
-解锁页和封面后面是同一段用 Blender 渲的动画（2026-12-10 定稿）：等高线地图上，AFFES 的五个办公地点依次生成出来，每个地点停两秒，然后镜头跟着一个光点飞到下一个。顺序：**01 Sault Ste. Marie（70 Foster Dr，Roberta Bondar Place）→ 02 Garson（6150 Skyline Dr，Sudbury 机场的 Fire Management Headquarters，停机坪上三架 CL-415）→ 03 Dryden（479 Government St）→ 04 Peterborough（300 Water St，Robinson Place）→ 05 Toronto（438 University Ave）**，最后飞回第一个，整段循环。颜色跟着演示稿：黑底、灰度、一个火橙色。
+解锁页和封面后面是同一段用 Blender 渲的动画（2026-12-11 定稿）。片头是由光点组成的黑白 AFFES 徽章：它先正对镜头，然后躺倒平铺到地图上，蓄力后爆开（闪光、贴地扫开的一圈火色冲击波），光点带着拖尾飞散，落成由点组成的等高线底图；接着镜头跟着一个光点依次飞到五个办公地点，每个地点生成出来、停两秒。顺序：**01 Sault Ste. Marie（70 Foster Dr，Roberta Bondar Place）→ 02 Toronto（438 University Ave）→ 03 Peterborough（300 Water St，Robinson Place）→ 04 Dryden（479 Government St）→ 05 Garson（6150 Skyline Dr，Sudbury 机场的 Fire Management Headquarters，停机坪上三架 CL-415，另有一架在滑行道上滑行）**。片尾把片头倒过来（等高线的点收拢成徽章，立起来），和片头接成循环。颜色跟着演示稿：黑底、灰度、一个火橙色。徽章图是 Zikang 提供的文件（`affes-emblem.png`，不进仓库）。
 
 **数据来源**（都要署名；署名在封面底部一行小字）：
 
 - 建筑轮廓、楼层数、道路、人行道、停车场、停机坪、树、水面：OpenStreetMap（© OpenStreetMap contributors，ODbL），通过 Overpass API 下载办公楼周围 900 米。
 - 地形高度：Terrain Tiles（Mapzen，放在 AWS 的开放数据里；加拿大部分按 Open Government Licence – Canada 授权）。
 - 字体：Inter（SIL OFL），坐标字是 Inter SemiBold 的实体字。
-- 没有高度数据的楼层数是估的（Sault Ste. Marie 6 层，Garson 和 Dryden 各 2 层）；飞机的位置是摆的。
+- 没有高度数据的楼层数是估的；飞机的位置是摆的。办公楼自己的分块（`parts.py` 写出每个地点的 `parts.json`）是对照街景照片定的：Sault Ste. Marie 分成东北玻璃高楼（7 层，东南端一块更高的实墙）、花坛正对的 5 层柱框楼、入口连廊和门廊雨棚、楼梯塔、带柱廊的弧形翼楼；Garson 北半边 1 层坡屋顶、南半边 2 层平顶；Dryden 西翼 1 层。Sault 旁边那栋是停车楼（开放式车库，层数按 4 层估）。
 
 **场景**（`tools/office-scene/make_office.py`，Blender 自带的 numpy，不依赖插件）：
 
 - 每个地点一个 1:100 模型：办公楼白模（窗格、栏杆、屋顶设备、旗杆、灌木），周围建筑深灰（窗格、屋顶机组、女儿墙，独栋房子是坡屋顶带烟囱），树分阔叶、针叶、柱形三种，车有轿车、SUV、皮卡、面包车、货车、公交六种。
 - 街道（`streets.py`，在云端用 shapely 算好，写成每个地点文件夹里的 `streets.json`）：路口合并的整片路面、抬高的人行道和路缘、环形路中间的绿岛、中线和车道线、路口斑马线、平滑边缘的停车场 / 停机坪 / 水面、车道（车流沿着走）、补种的行道树和林子。没有这个文件时退回旧的画法。
-- 动效全部由共享的“时钟”节点组驱动（`Office clock`：时钟、calm、leave，以及不停走的影片秒数）：等高线一直往坡上流动；地点开始时一圈光波从办公楼扫过地图；办公楼像 3D 打印一样从下往上长出，切口是一条火橙色的线；闪橙、闪白、真实光影淡入；车开始行驶（每辆车每帧一个关键帧，沿车道，在圆盘边缘缩没）；地块红线呼吸，并有一个亮点绕着跑；标记（圆环加号）出现，上方的坐标（经纬度一行、海拔一行，居中，大小等于页面上的地名）带着白热的前沿逐字打出；离开时标记收成光点。
+- 动效全部由共享的“时钟”节点组驱动（`Office clock`：时钟、calm、leave，以及不停走的影片秒数）：底图是由点组成的等高线（圆盘里外一致），一直往坡上流动；地点开始时一圈光波从办公楼扫过地图；办公楼从里往外一层层出现（体块 → 楼层板 → 真实外墙 → 立面细节 → 屋顶和雨棚），每层出现时闪一下火色；闪橙、闪白、真实光影淡入；车开始行驶（每辆车每帧一个关键帧，沿车道，在圆盘边缘缩没）；地块红线呼吸，并有一个亮点绕着跑；标记（圆环加号）出现，上方的坐标（经纬度一行、海拔一行，居中，大小等于页面上的地名）带着白热的前沿逐字打出；离开时标记收成光点。
 - 线上用的镜头是 `far`：2640×960，60 帧/秒，景深比静帧浅（`SHARP`），没有运动模糊。
 
 **时间线**（每个地点 465 帧，60 帧/秒）：1–60 飞入，61–405 地点本身（生成 4.5 秒 + 停 1.25 秒，最后半秒标记收成光点），406–465 飞出。
 
-**拼接**（`join.py`，numpy + OpenCV）：每个地点自己的 345 帧，接上“飞出 + 下一个的飞入”（中间 13 帧交叉淡化），每个地点在片子里占 452 帧 = 7.53 秒，整段 2260 帧、37.7 秒。光点在这里画：从标记升起，飞行中在镜头前方、拖尾巴、带一道横向的镜头光，落在下一个地块上，打开两圈先后扩散的圆环。可以分几个进程并行（`JOIN_PART=i/k`），中途停下再跑会接着做。
+**飞行**：每段飞行里镜头转约 32°，地点的模型碎成小方粒散掉（飞入时聚拢），只剩等高线底图；交接那一帧每个地点的画面完全相同（同一套点阵、同一组等高线），所以转场不跳。
+
+**拼接**（`join.py`，numpy + OpenCV；`JOIN_LOGO=affes-emblem.png` 加上徽章片头和片尾）：片头 258 帧（徽章停 66 帧、躺倒 51 帧、爆开成底图 60 帧、镜头从静止加速飞到第一站 81 帧），然后每个地点自己的 345 帧，接上“飞出 + 下一个的飞入”（中间 13 帧交叉淡化），每个地点占 452 帧 = 7.53 秒；最后一站之后是片尾 194 帧。整段 2605 帧、43.4 秒。光点在这里画：从标记升起，直线前进并随镜头略向右弯，落地前一圈瞄准环收拢到地块上，落地时闪一下、溅出火花、升起一道光柱（楼在光柱里长出来）。徽章和底图之间的换算用每个地点的 `handoff.json`（飞行平面到画面的逐帧投影）。可以分几个进程并行（`JOIN_PART=i/k`），中途停下再跑会接着做。
 
 **怎么做**（在 Zikang 的电脑上：`Documents\mnr-cover-loop\offices\`）：
 
 ```
 python3 tools/office-scene/streets.py <offices 文件夹>                # 每个地点写出 streets.json（需要 shapely）
 render60.bat                                                           # 五个地点依次渲染（blender -b ... --view far --anim --fps 60 --size 2640x960 --spp 64 --gpu），已有的帧会跳过
-python3 join.py film60 saultstemarie/film60b sudbury/film60b dryden/film60b peterborough/film60b toronto/film60b
-blender -b --factory-startup --python encode_blender.py -- film60 all h264,hevc,prores,master    # 网页版和母版
-AV1_CRF=35 blender -b --factory-startup --python encode_blender.py -- film60 all av1crf          # AV1 用恒定质量
-ffmpeg -i web/cover-loop-hevc-blender.mp4 -c copy -tag:v hvc1 web/cover-loop-hevc.mp4          # Safari 要 hvc1
+python3 tools/office-scene/parts.py <offices 文件夹>                  # 办公楼的分块 parts.json（需要 shapely）
+JOIN_LOGO=affes-emblem.png python3 join.py film60c_join3 saultstemarie/film60c toronto/film60c peterborough/film60c dryden/film60c sudbury/film60c
+blender -b --factory-startup --python encode_blender.py -- film60c_join3 all prores,master      # 母版
+H264_CRF=30 / HEVC_CRF=31 / AV1_CRF=42  blender -b ... encode_blender.py -- film60c_join3 all h264crf | hevccrf | av1crf   # 网页版，都用恒定质量
+ffmpeg -i web/cover-loop-hevc-crf31.mp4 -c copy -tag:v hvc1 -movflags +faststart cover-loop-hevc.mp4   # Safari 要 hvc1
 ```
 
 - RTX 3080 上每帧 3–6 秒（降噪在显卡上），五个地点约 3 小时。母版在 `film60/master/`：ProRes 422 HQ（约 2.7 GB）和 crf 10 的 H.264。
-- 网页版每个文件都要小于 25 MiB（Cloudflare 静态文件的上限）：AV1 24.2 MiB、HEVC 22.8 MiB、H.264 21.9 MiB。用码率模式压的 AV1 在飞行段会出方块，所以 AV1 用恒定质量。
+- 网页版每个文件都要小于 25 MiB（Cloudflare 静态文件的上限）：AV1 23.5 MiB（crf 42）、HEVC 22.5 MiB（crf 31）、H.264 24.1 MiB（crf 30）。三个都用恒定质量：码率模式在粒子爆开和飞行段会糊成色块。飞行段（模型碎成颗粒）和徽章爆开最费码率，所以 crf 比上一版高。
 - 加一个地点：在 `SITES` 里加一项（经纬度、目标建筑的 OSM 编号、`far` 镜头、`tag` 坐标文字），跑一次 `streets.py`，再加进 `render60.bat` 和拼接的参数。
 
 **幻灯片这边**：
 
-- 视频有三个来源，浏览器挑第一个能放的：AV1（Chrome、Edge、Firefox；同样大小下最清楚，恒定质量 crf 35）、HEVC（Safari）、H.264（其余）。
-- 解锁页分两步（`#gate[data-step]`）。第一步：左边大标题和 Presenter，右边动画，底部正中 Next；右下角是当前地点的卡片（编号、地名、刻度尺），右边缘是整屏高的描边地名。卡片和描边字按视频时间切换（`PLACE`：每段 452/60 秒，从 1.95 秒显示到 5.25 秒）；地名出现时像解码一样跳字，描边字一笔笔画出来。第二步：日历卡片滑入。
+- 视频有三个来源，浏览器挑第一个能放的：AV1（Chrome、Edge、Firefox；同样大小下最清楚）、HEVC（Safari）、H.264（其余）。
+- 解锁页分两步（`#gate[data-step]`）。第一步：左边大标题和 Presenter，右边动画，底部正中 Next；右下角是当前地点的卡片（编号、地名、刻度尺），右边缘是整屏高的描边地名。卡片和描边字按视频时间切换（`PLACE`：片头 258/60 秒之后，每段 452/60 秒，从 1.95 秒显示到 5.25 秒；片头片尾不显示卡片）；地名出现时像解码一样跳字，描边字一笔笔画出来。第二步：日历卡片滑入。
 - 封面：`.cv-loop` 显示视频中间偏左的一段（`object-position: 24.5%`），卡片也在右下角。系统开了“减少动态效果”时两处都显示建成后的静帧（`media/cover-still.jpg` 和 `src/img/cover-loop.webp`）；导出的 PPT 和 PDF 里也是这张。
 - 视频不加密（`public/media/`），因为解锁之前就要播放；它只是这段动画，不含任何作品内容。
 

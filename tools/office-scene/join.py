@@ -148,11 +148,18 @@ class Logo:
         img = first.frame(1); g = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY); _, b = cv2.threshold(g, 38, 255, cv2.THRESH_BINARY); n_, lab, stt, cen = cv2.connectedComponentsWithStats(b)
         ok = (stt[1:, 4] < 120) & (stt[1:, 4] >= 2); cen = cen[1:][ok]; bright = np.array([g[int(y), int(x)] for x, y in cen], np.float32)
         q = np.c_[cen, np.ones(len(cen))] @ np.linalg.inv(H1).T; dots = q[:, :2] / q[:, 2:3]
-        pick = np.empty(N, int)                                                                           # each point slides to the nearest dot
-        for k in range(0, N, 600):
-            d2 = ((self.flat[k:k + 600, None, :] - dots[None, :, :]) ** 2).sum(-1); pick[k:k + 600] = d2.argmin(1)
+        # The emblem bursts outward over the whole map: round its middle (as seen on screen) each slice of the emblem
+        # takes the same slice of the map's dots, inner points to the near dots and outer points to the far ones.
+        scr = self.on_plane(self.flat, H1); c = self.on_plane(np.array([[self.a0, 0.0]]), H1)[0]
+        rel = scr - c; ang = np.arctan2(rel[:, 1], rel[:, 0]); rs = np.hypot(*rel.T); relm = cen - c; am = np.arctan2(relm[:, 1], relm[:, 0]); rm = np.hypot(*relm.T)
+        B = 96; bl, bm = ((ang + math.pi) / (2 * math.pi) * B).astype(int) % B, ((am + math.pi) / (2 * math.pi) * B).astype(int) % B; pick = np.zeros(N, int)
+        for k in range(B):
+            li = np.where(bl == k)[0]; mi = np.where(bm == k)[0]; j = 1
+            if not len(li): continue
+            while not len(mi): mi = np.where((bm == (k + j) % B) | (bm == (k - j) % B))[0]; j += 1
+            li = li[np.argsort(rs[li])]; mi = mi[np.argsort(rm[mi])]; pick[li] = mi[(np.arange(len(li)) * len(mi)) // len(li)]
         share = np.bincount(pick, minlength=len(dots))[pick]; self.dot_at = dots[pick]; self.dot_b = (bright[pick] / 255.0) / share
-        self.delay = 0.45 * self.r + rng.uniform(0, 0.12, N)                                            # the middle first, the edge last
+        self.delay = 0.12 * (1 - self.r) + rng.uniform(0, 0.08, N); self.curl = rng.uniform(-1, 1, N)   # the edge leaves first, the middle last
     def standing(self, phi):
         """The emblem's points on screen (camera at the hand-over), tilted back by phi (0: facing the camera, 1: flat on the map)."""
         ang = self.e0 + (math.pi / 2 - self.e0) * phi; a = self.a0 + self.v * math.sin(ang); b = self.u; hgt = self.v * math.cos(ang)
@@ -168,11 +175,46 @@ class Logo:
         if sparkle: inten = inten * (1 + sparkle * 0.16 * np.sin(2 * math.pi * (t * 1.1 + self.delay * 9.0)))
         splat(img, self.standing(phi), self.col, inten, k0)
     def draw_melt(self, img, m, Hm, k0, fade=1.0):
-        """The points at m (0: the emblem lying flat, 1: in the map's dots), each sliding along the ground in its turn."""
-        e = np.clip((m * 1.45 - self.delay) / 1.0, 0, 1); e = e * e * (3 - 2 * e)
-        pts = self.flat + (self.dot_at - self.flat) * e[:, None]
+        """The points at m (0: the emblem lying flat, 1: in the map's dots): they burst outward along the ground, fast at
+        first and settling into their dots."""
+        e = np.clip((m * 1.2 - self.delay) / 0.85, 0, 1); e = 1 - (1 - e) ** 3
+        d = self.dot_at - self.flat; pts = self.flat + d * e[:, None] + np.c_[-d[:, 1], d[:, 0]] * (0.07 * self.curl * np.sin(math.pi * e))[:, None]
         col = self.col * (1 - e)[:, None] + np.array((236, 240, 242), np.float32)[None] * e[:, None]
-        splat(img, self.on_plane(pts, Hm), col, (1.45 * (1 - e) + self.dot_b * 1.6 * e) * fade, k0)
+        g = e ** 5; splat(img, self.on_plane(pts, Hm), col, (1.45 * (1 - g) + self.dot_b * 1.6 * g) * fade, k0)       # they keep their light until they are nearly home
+    def burst(self, F1, m, Hm, k0, rev=False):
+        """The picture at m of the emblem's burst into the map (0: the emblem lying flat; 1: the map, F1). First it draws
+        in and brightens; then a flash at its heart, the picture punched in and shaken, a ring of fire running out over
+        the ground and lighting the contours it passes, and the points thrown out with tails, home in half a second.
+        `rev`: the film is running this backwards (the end): the tails go the other way."""
+        H, W = F1.shape[:2]; c = np.array((self.a0, 0.0)); heart = self.on_plane(c[None], Hm)[0]; white = np.array((236, 240, 242), np.float32); ch = 0.1
+        if m < ch:
+            q = ease(m / ch); img = np.full((H, W, 3), 12, np.uint8)
+            splat(img, self.on_plane(c + (self.flat - c) * (1 - 0.07 * q), Hm), self.col, np.full(self.N, 1.45 * (1 + 0.45 * q)), k0)
+            light(img, heart, size=k0 * 0.6 * q, strength=q); zoom, shake = 1 - 0.012 * q, np.zeros(2)
+        else:
+            mm = (m - ch) / (1 - ch); gy, gx = np.mgrid[0:H:4, 0:W:4].astype(np.float64); p = np.linalg.inv(Hm) @ np.stack([gx.ravel(), gy.ravel(), np.ones(gx.size)])
+            d = np.hypot(p[0] / p[2] - self.a0, p[1] / p[2]).reshape(gx.shape).astype(np.float32)             # metres from the emblem's middle, over the ground
+            reach = 18 + 520 * (1 - (1 - mm) ** 2.2); live = max(0.0, 1 - mm / 0.6) ** 1.2        # the ring: off the picture in a quarter of a second
+            up = lambda x: cv2.resize(x.astype(np.float32), (W, H), interpolation=cv2.INTER_LINEAR)
+            band, core = up(np.exp(-((d - reach) / (22 + 70 * mm)) ** 2) * live), up(np.exp(-((d - reach) / (7 + 16 * mm)) ** 2) * live)
+            w = ease((mm - 0.3) / 0.45); ping = up(np.where(d < reach, np.exp(-(reach - d) / 55.0), 0.0) * live)            # the contours flash as the ring passes them, and go dark again until the points come home
+            see = np.maximum(w, np.clip(ping * 1.6, 0, 1))[..., None]; img = F1.astype(np.float32) * see + 12.0 * (1 - see)
+            img = img * (1 + 3.2 * band[..., None]) + band[..., None] * np.array(FIRE, np.float32)[None, None] * 0.55 + core[..., None] * np.array((170, 205, 255), np.float32)[None, None] * 0.9
+            f = math.exp(-mm / 0.05); rad = up(np.exp(-(((gx - heart[0]) ** 2 + (gy - heart[1]) ** 2) / (430 * k0) ** 2)))                    # the flash
+            img = np.clip(img + f * (rad[..., None] * np.array((120, 160, 215), np.float32)[None, None] * 0.8 + 14.0), 0, 255).astype(np.uint8)
+            at = lambda x: 1 - (1 - np.clip((x * 1.9 - self.delay) / 0.85, 0, 1)) ** 3
+            dvec = self.dot_at - self.flat; perp = np.c_[-dvec[:, 1], dvec[:, 0]] * (0.07 * self.curl)[:, None]; P, I, C = [], [], []
+            for lag, wt in ((0, 1.0), (1, 0.5), (2, 0.28), (3, 0.14)):                                     # each point and its tail
+                el = at(mm + 0.012 * lag * (1 if rev else -1)); g = el ** 5
+                P.append(self.on_plane(self.flat + dvec * el[:, None] + perp * np.sin(math.pi * el)[:, None], Hm)); C.append(self.col * (1 - el)[:, None] + white[None] * el[:, None])
+                I.append((1.45 * (1 - g) + self.dot_b * 1.6 * g) * (1 + 0.8 * np.sin(math.pi * el)) * wt * (1 - w))
+            splat(img, np.concatenate(P), np.concatenate(C), np.concatenate(I), k0)
+            if f > 0.02: light(img, heart, size=k0 * 1.3 * f, strength=f)
+            zoom = 1 + 0.06 * math.exp(-mm / 0.1) * (1 - mm); shake = 7 * k0 * math.exp(-mm / 0.07) * np.array((math.sin(mm * 95), math.cos(mm * 71)))
+        if abs(zoom - 1) > 1e-4 or np.abs(shake).max() > 0.05:
+            A = cv2.getRotationMatrix2D((float(heart[0]), float(heart[1])), 0.0, zoom); A[:, 2] += shake
+            img = cv2.warpAffine(img, A, (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT, borderValue=(12, 12, 12))
+        return img
     def uncover(self, img, back, reach, Hm, k0):
         """The map shown within `reach` metres of the emblem's middle (on the plane), with a soft bright edge running out."""
         H, W = img.shape[:2]; gy, gx = np.mgrid[0:H:4, 0:W:4].astype(np.float64); q = np.stack([gx.ravel(), gy.ravel(), np.ones(gx.size)]) ; p = np.linalg.inv(Hm) @ q
@@ -303,10 +345,8 @@ def main(argv):
             u = (k + 1) / lay; img = black(); logo.draw_standing(img, u * u * u * (u * (u * 6 - 15) + 10), k0); save(img)
         for k in range(melt):
             if skip(): continue
-            u = (k + 1) / melt; img = black()
-            logo.uncover(img, F1, logo.R * 0.35 + 1900.0 * ease(u) ** 1.6, H1, k0)
-            logo.draw_melt(img, u, H1, k0, fade=1.0 - ease((u - 0.72) / 0.28))
-            if u > 0.55: light(img, logo.heart(H1), size=k0 * 0.85 * ease((u - 0.55) / 0.45), strength=ease((u - 0.55) / 0.45))          # the light gathers at the emblem's heart
+            u = (k + 1) / melt; img = logo.burst(F1, u, H1, k0)
+            if u > 0.62: light(img, logo.heart(H1), size=k0 * 0.85 * ease((u - 0.62) / 0.38), strength=ease((u - 0.62) / 0.38))          # the light gathers where the emblem's heart was
             save(img)
         steps = eased(s0.lead - 1, LOGO['ease'], True); fl0 = Flight('turn', 3); N0 = len(steps)
         for k, tau in enumerate(steps):                # the camera gets up to speed, and the light flies from the heart to the first plot
@@ -346,10 +386,8 @@ def main(argv):
                 draw_flight(img, flz, at, 1.0, k, E0, k0, fps); save(img)
             for k in range(melt):
                 if skip(): continue
-                u = (k + 1) / melt; img = np.full((H, W, 3), 12, np.uint8)
-                logo.uncover(img, F1, logo.R * 0.35 + 1900.0 * ease(1 - u) ** 1.6, H1, k0)
-                logo.draw_melt(img, 1 - u, H1, k0, fade=ease(u / 0.28))
-                light(img, logo.heart(H1), size=k0 * 0.85 * (1 - ease(u / 0.6)), strength=1 - ease(u / 0.6))      # the light sinks into the emblem
+                u = (k + 1) / melt; img = logo.burst(F1, 1 - u, H1, k0, rev=True)
+                if u < 0.38: light(img, logo.heart(H1), size=k0 * 0.85 * (1 - ease(u / 0.38)), strength=1 - ease(u / 0.38))      # the light sinks to where the emblem's heart will be
                 save(img)
             for k in range(lay):
                 if skip(): continue
