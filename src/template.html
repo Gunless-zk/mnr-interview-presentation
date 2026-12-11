@@ -327,6 +327,45 @@ button,input{font:inherit;color:inherit;letter-spacing:inherit}
 .io-n{margin-top:15px;font:500 13px/1.3 var(--font);font-variant-numeric:tabular-nums;color:var(--mut)}
 .io-s{margin-top:7px;font:400 14px/1.45 var(--font);letter-spacing:-.008em;color:var(--ink-2)}
 .io-works{position:absolute;left:540px;right:56px;top:96px;bottom:70px;display:grid;grid-template-columns:1fr 1fr;gap:16px;align-content:end}       /* 2 x 2 pictures 334 x 187.9 with 16 between: the block is 391.75 tall, so it starts at 258.25; the rows (top 166.25 in a column that starts at 92) span the same height */
+/* The opening slide of a part, second layout: the department in large type at the top left, the program and my role at
+   the top right, a rule across, then how I work (left) and selected work (right): one large picture and three small
+   ones with their names under them. The large one shows its name on a pill; pointed at, a black panel rises with the
+   name and one line. */
+.io2 .io2-title{position:absolute;left:56px;top:62px;margin:0;font-weight:700}
+.io2-t1{display:block;font-size:50px;line-height:1.08;letter-spacing:-.04em;font-weight:400;color:var(--ink)}
+.io2-t2{display:block;margin-top:14px;font-size:94px;line-height:.88;letter-spacing:-.055em;font-weight:700}       /* the two lines kept clearly apart */
+.io2-about{position:absolute;left:690px;right:56px;top:66px}
+.io2-name{display:flex;align-items:center;gap:14px;font:400 44px/1.05 var(--font);letter-spacing:-.035em;color:var(--ink)}
+.io2-mark{width:48px;height:32px;flex:none;color:var(--ink)}
+.io2 .io-lead{margin-top:12px;font-size:16.5px;line-height:1.45}
+.io2-role{margin-top:12px;font:600 15.5px/1.3 var(--font);letter-spacing:-.015em;color:var(--ink)}
+.io2 .io-meta{margin-top:4px;font-weight:400}
+.io2-rule{position:absolute;left:56px;right:56px;top:262px;height:0;border-top:1.25px solid var(--ink)}
+.io2-h{font:700 27px/1.1 var(--font);letter-spacing:-.04em;color:var(--ink)}
+.io2-how{position:absolute;left:56px;width:372px;top:278px;bottom:72px;display:flex;flex-direction:column}
+.io2 .kvs.io-rows{position:relative;top:auto;left:auto;right:auto;bottom:auto;flex:1;min-height:0;margin-top:14px}
+.io2 .io-name{font-size:21px}
+.io2 .io-rows dd{font-size:13px}
+.io2-sel{position:absolute;left:466px;right:56px;top:278px;bottom:72px;display:flex;flex-direction:column}
+.io2 .io-works.io2-works{position:relative;left:auto;right:auto;top:auto;bottom:auto;flex:1;min-height:0;margin:14px 0 0;display:grid;grid-template-columns:489px minmax(0,1fr);grid-template-rows:repeat(3,minmax(0,1fr));gap:12px 14px;align-content:stretch}
+.io2-works > li{min-height:0}
+.io2-works > li.io2-big{grid-row:1 / 4}
+.io2-works .io-tile{height:100%;display:flex;flex-direction:column}
+.io2-works .io-th{position:relative;aspect-ratio:auto;flex:1;min-height:0;border-radius:6px}
+.io2-works .io-th img{position:absolute;inset:0}
+.io2-works .io-th img{object-position:50% 30%}
+.io2-big .io-th{border-radius:8px}
+.io2-cap{display:flex;align-items:center;gap:6px;margin-top:5px;font:600 15px/1.2 var(--font);letter-spacing:-.02em;color:var(--ink)}
+.io2-cap svg{transition:transform .5s var(--ease),color .3s ease}
+button.io-tile:hover .io2-cap svg{transform:translateX(5px);color:var(--fire)}
+.io2-big .io-tile{overflow:hidden;border-radius:8px}
+.io2-big .io-tn{transition:opacity .3s ease,transform .45s var(--ease)}
+.io2-panel{position:absolute;left:0;right:0;bottom:0;z-index:2;display:flex;flex-direction:column;justify-content:center;gap:8px;height:39%;padding:0 26px;background:#0B0B0B;color:#fff;transform:translateY(101%);transition:transform .6s var(--ease)}
+.io2-panel b{font:700 33px/1 var(--font);letter-spacing:-.045em}
+.io2-panel span{font:400 15px/1.35 var(--font);letter-spacing:-.01em;color:rgba(255,255,255,.82)}
+.io2-big .io-tile:hover .io2-panel,.io2-big .io-tile:focus-visible .io2-panel{transform:none}
+.io2-big .io-tile:hover .io-tn,.io2-big .io-tile:focus-visible .io-tn{opacity:0;transform:translateY(8px)}
+.io2-big .io-tile:hover .io-th img{transform:scale(1.03) translateY(-6%)}
 .io-tile{position:relative;display:block;width:100%;margin:0;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left}
 button.io-tile{cursor:pointer}
 button.io-tile:focus-visible{outline:2px solid var(--fire);outline-offset:4px;border-radius:8px}
