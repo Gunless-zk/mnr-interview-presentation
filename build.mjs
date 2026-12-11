@@ -39,7 +39,8 @@ const fonts = [
   ['Inter', 400, 'normal', 'inter-latin-400-normal.woff2'],
   ['Inter', 500, 'normal', 'inter-latin-500-normal.woff2'],
   ['Inter', 600, 'normal', 'inter-latin-600-normal.woff2'],
-  ['Inter', 700, 'normal', 'inter-latin-700-normal.woff2']
+  ['Inter', 700, 'normal', 'inter-latin-700-normal.woff2'],
+  ['Anton', 400, 'normal', 'anton-latin-400-normal.woff2']       // the outlined place names beside the office clip (SIL Open Font License, src/fonts/Anton-LICENSE.txt)
 ].map(([family, weight, style, file]) =>
   `@font-face{font-family:"${family}";font-weight:${weight};font-style:${style};font-display:swap;src:url(data:font/woff2;base64,${readFileSync(join(root, 'src/fonts', file)).toString('base64')}) format("woff2")}`
 ).join('\n');

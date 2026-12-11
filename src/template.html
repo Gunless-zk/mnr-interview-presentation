@@ -43,25 +43,22 @@ button,input{font:inherit;color:inherit;letter-spacing:inherit}
 
 /* ---------- Gate ---------- */
 .gate{position:relative;min-height:100%;display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);background:var(--dark)}
-/* The clip fills the whole screen. The office stands in the middle of a wide frame (2560 x 1080), and the page says where
+/* The clip fills the whole screen. The office stands in the middle of a very wide frame (2640 x 960), and the page says where
    that middle goes: to the right of the title on the first step; on the second, into the gap between the title and the
    form. The clip is always wide and tall enough to reach every edge from either place. Shades keep the words clear. */
-.gate-loop{position:absolute;inset:0;z-index:0;overflow:hidden;background:var(--dark);--x1:66vw;--x2:calc(38.5vw - 70px)}       /* z-index: its shades stay inside it, under the words and the form */
-.gate-loop video{position:absolute;left:0;top:50%;z-index:0;display:block;width:max(252vh,132vw,calc(2*(100vw - var(--x2))));height:auto;aspect-ratio:2560/1080;transform:translate(calc(var(--x1) - 50%),-50%);transition:transform 1.3s var(--ease-io)}
+.gate-loop{position:absolute;inset:0;z-index:0;overflow:hidden;background:var(--dark);--x1:66vw;--x2:55vw}       /* z-index: its shades stay inside it, under the words and the form */
+.gate-loop video{position:absolute;left:0;top:50%;z-index:0;display:block;width:max(284vh,132vw);height:auto;aspect-ratio:2640/960;transform:translate(calc(var(--x1) - 50%),-50%);transition:transform 1.3s var(--ease-io)}
 .gate[data-step="2"] .gate-loop video{transform:translate(calc(var(--x2) - 50%),-50%)}
-.gate-loop::after{content:"";position:absolute;inset:0;z-index:1;background:radial-gradient(ellipse 78vw calc(190px + 9vw) at 18% 100%,rgba(12,12,12,.96) 0,rgba(12,12,12,.9) 46%,rgba(12,12,12,0) 100%),radial-gradient(ellipse 36vw calc(190px + 11vw) at 9% 13%,rgba(12,12,12,.9) 0,rgba(12,12,12,.74) 48%,rgba(12,12,12,0) 100%),linear-gradient(180deg,rgba(12,12,12,.8) 0,rgba(12,12,12,.4) 14%,rgba(12,12,12,0) 28%),linear-gradient(90deg,rgba(12,12,12,.72) 0,rgba(12,12,12,.4) 24%,rgba(12,12,12,0) 46%)}       /* a pool of shade under the facts in the lower left corner (the office on the right keeps its foot), another behind the title; then the top and the left side */
+.gate-loop::after{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,rgba(12,12,12,.84) 0,rgba(12,12,12,.66) 24%,rgba(12,12,12,.3) 38%,rgba(12,12,12,0) 50%),linear-gradient(180deg,rgba(12,12,12,.7) 0,rgba(12,12,12,0) 20%),linear-gradient(0deg,rgba(12,12,12,.8) 0,rgba(12,12,12,0) 16%)}       /* the left side under the title and the presenter, the top, the bottom under the credit; the office on the right is not darkened */
 .gate-loop::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(270deg,rgba(12,12,12,.55) 0,rgba(12,12,12,0) 48%);opacity:0;transition:opacity .9s ease}       /* behind the form, on the second step */
 .gate[data-step="2"] .gate-loop::before{opacity:1}
 .gate__side{position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;gap:40px;min-height:100vh;padding:36px 52px 44px;color:#fff}
 .gate__side :focus-visible{outline-color:#fff}
-.gate__top{position:relative;display:flex;align-items:center;justify-content:space-between;gap:16px;font:600 15px/1.2 var(--font)}
-.chip{display:inline-flex;align-items:center;gap:8px;padding:7px 13px;border:1px solid rgba(255,255,255,.35);border-radius:999px;font:500 13px/1 var(--font)}
-.chip i{width:7px;height:7px;border-radius:50%;background:var(--fire)}
-.gate h1{position:relative;margin:34px 0 0;font:var(--dw) clamp(40px,4.4vw,76px)/.96 var(--display);letter-spacing:var(--dt)}
-.gate h1 em{display:block;color:#fff}
-.gate__meta{position:relative}
-.gate__credit{position:absolute;left:0;top:100%;margin:13px 0 0;font:400 11.5px/1.2 var(--font);color:rgba(255,255,255,.62);white-space:nowrap}       /* the model is drawn from open map data: its makers are named */
-.gate__credit a{color:inherit;text-decoration:underline;text-decoration-color:rgba(255,255,255,.35);text-underline-offset:2px}
+.gate__head{padding:clamp(40px,9vh,120px) 0 0 clamp(12px,2.4vw,52px)}       /* the title block a little below the top and in from the edge */
+.gate h1{position:relative;margin:0;font:var(--dw) clamp(52px,min(9.2vw,19vh),240px)/.98 var(--display);letter-spacing:-.025em}       /* one word a line, filling the left of the screen */
+.gate h1 span{display:block}
+.gate__who{position:relative;margin:clamp(26px,4.6vh,60px) 0 0;font:600 clamp(26px,2.5vw,48px)/1.1 var(--font);letter-spacing:-.02em}
+.gate__who span{display:block;margin-bottom:clamp(6px,.6vw,12px);color:var(--on-dark);font:500 clamp(16px,1.3vw,25px)/1.2 var(--font);letter-spacing:0}
 .kv{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(0,1.6fr) minmax(0,.9fr);gap:0 32px;margin:0;max-width:940px;padding-top:16px;border-top:1px solid rgba(255,255,255,.3)}       /* three facts side by side, under the title; their size follows the window's width, like the title's */
 .kv div{font-size:clamp(16px,1.2vw,21px);line-height:1.32;letter-spacing:-.012em}
 .kv dt{margin-bottom:4px;color:var(--on-dark);font-weight:500;font-size:clamp(13px,.92vw,16px);letter-spacing:0;white-space:nowrap}
@@ -70,8 +67,9 @@ button,input{font:inherit;color:inherit;letter-spacing:inherit}
 .cal{width:384px;max-width:100%;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:24px 24px 26px;box-shadow:0 44px 80px -52px rgba(0,0,0,.4);transition:opacity .5s ease .3s,transform 1s var(--ease) .2s,visibility 0s}
 /* Two steps. First the title beside the model, with Next in the corner; Next brings the form in, and the model moves over. */
 .gate[data-step="1"] .cal{opacity:0;visibility:hidden;transform:translateX(64px);transition:opacity .3s ease,transform .5s var(--ease),visibility 0s .5s}
-.gate__go{position:absolute;right:52px;bottom:44px;display:inline-flex;align-items:center;gap:12px;height:54px;padding:0 22px 0 28px;border:0;border-radius:999px;background:#fff;color:var(--ink);font:600 17px/1 var(--font);letter-spacing:-.01em;cursor:pointer;box-shadow:0 22px 34px -18px rgba(0,0,0,.7);transition:transform .35s var(--ease),box-shadow .35s var(--ease)}
-.gate__go svg{transition:transform .35s var(--ease)}
+.gate__go{position:absolute;right:52px;bottom:44px;display:inline-flex;align-items:center;gap:clamp(14px,1vw,20px);height:clamp(66px,8.6vh,104px);padding:0 clamp(30px,2.3vw,44px) 0 clamp(38px,2.9vw,56px);border:0;border-radius:999px;background:#fff;color:var(--ink);font:600 clamp(22px,1.8vw,34px)/1 var(--font);letter-spacing:-.01em;cursor:pointer;box-shadow:0 22px 34px -18px rgba(0,0,0,.7);transition:transform .35s var(--ease),box-shadow .35s var(--ease)}
+.gate__go svg{width:clamp(22px,1.8vw,34px);height:clamp(22px,1.8vw,34px);transition:transform .35s var(--ease)}
+.gate__go--back svg{width:18px;height:18px}
 .gate__go:hover{transform:translateY(-2px);box-shadow:0 28px 40px -18px rgba(0,0,0,.7)}.gate__go:hover svg{transform:translateX(4px)}
 .gate__go:active{transform:none}
 .gate__go:focus-visible{outline:2px solid #fff;outline-offset:3px}
@@ -112,14 +110,17 @@ button,input{font:inherit;color:inherit;letter-spacing:inherit}
 }
 @media (max-width:900px){
   .gate{grid-template-columns:minmax(0,1fr)}
-  .gate__side{min-height:0;justify-content:flex-start;padding:24px 22px 26px;gap:206px}       /* a fixed window between the title and the facts: the summit and its mark show there */
-  .gate-loop{bottom:auto;height:680px}.gate-loop video,.gate[data-step="2"] .gate-loop video{top:122px;width:auto;height:360px;transform:translate(calc(50vw - 50%),0)}       /* the office stands in the window between the title and the facts, and fades out below */.gate-loop::before{display:none}
-  .gate-loop::after{background:linear-gradient(180deg,rgba(12,12,12,0) 262px,rgba(12,12,12,.9) 352px,rgba(12,12,12,1) 440px),linear-gradient(180deg,rgba(12,12,12,.86) 0,rgba(12,12,12,0) 150px)}
+  .gate__side{min-height:0;justify-content:flex-start;padding:24px 22px 0;gap:0}
+  .gate__head{margin-bottom:330px}       /* a fixed window between the title and the facts: the summit and its mark show there */
+  .gate-loop{bottom:auto;height:680px}.gate-loop video,.gate[data-step="2"] .gate-loop video{top:var(--win,262px);width:auto;height:330px;transform:translate(calc(50vw - 50%),0)}       /* the office stands in the window between the title and the facts, and fades out below */.gate-loop::before{display:none}
+  .gate-loop::after{background:linear-gradient(180deg,rgba(12,12,12,0) 500px,rgba(12,12,12,.92) 580px,#0C0C0C 640px)}
   .kv{grid-template-columns:minmax(0,1fr)}.kv div{padding:7px 0}
-  .gate__credit{position:static;margin-top:14px;white-space:normal;line-height:1.45}
   .gate__form{flex-direction:column;gap:16px;padding:8px 18px 44px}
   .gate[data-step="1"] .cal{display:none}
   .gate__go{position:static;justify-content:center;width:100%}.gate__go--back{width:46px}
+  .gate__head{padding:18px 0 0}
+  .gate > .place{display:none}
+  .gate[data-step="1"] #gate-next{right:auto;width:100%;margin-inline:0}
 }
 
 /* ---------- Presentation shell ---------- */
@@ -234,7 +235,8 @@ button,input{font:inherit;color:inherit;letter-spacing:inherit}
    still is for reduced motion, a clip that will not load, and the exports). A shade on the left and along the bottom keeps
    the words clear. On arrival the picture opens outward from the mark over the office. */
 .cv-loop{position:absolute;inset:0;overflow:hidden;background:var(--dark)}
-.cv-loop img,.cv-loop video{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;object-position:0 50%}
+.cv-loop img,.cv-loop video{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover}
+.cv-loop video{object-position:24.5% 50%}       /* the part of the wide clip in which the office stands at 64% of the slide's width; the still is cut to the same part */
 .cv-loop.is-motion img{opacity:0}.static .cv-loop img{opacity:1!important}
 .cv-loop video{opacity:0;transition:opacity .5s ease}
 .cv-loop.is-playing video{opacity:1}
@@ -264,6 +266,40 @@ button,input{font:inherit;color:inherit;letter-spacing:inherit}
 .cv-card{width:100%;height:100%;border-radius:10px;overflow:hidden;box-shadow:0 40px 70px -30px rgba(0,0,0,.75);transform:rotate(var(--r,0deg))}
 .slide.is-in .cv-card{animation:float 8s ease-in-out infinite;animation-delay:var(--f,0s)}
 @keyframes float{0%,100%{transform:rotate(var(--r,0deg)) translateY(0)}50%{transform:rotate(calc(var(--r,0deg) + 1.2deg)) translateY(-11px)}}
+/* The place: which office the clip shows. A card for each site in the lower right, above the way on (its number, its name,
+   a ruler; where it is stands in the clip itself, over the mark), and the name again in outlined letters that stand the full height of the screen along its right edge. The
+   script shows the pair whose part of the clip is playing, from the flash until the mark draws in, and fits each name to
+   the height: a short name is spaced out, a long one made smaller. --col is the widest the column of letters gets. */
+.place{position:absolute;inset:0;z-index:0;pointer-events:none;color:#fff;overflow:hidden;--col:110px}
+.pl{position:absolute;right:calc(var(--col) + 38px);bottom:120px;width:210px}
+.pl-card{position:absolute;left:0;bottom:0;width:100%;visibility:hidden;text-shadow:0 1px 2px rgba(0,0,0,.55),0 6px 28px rgba(0,0,0,.75)}
+.pl-card .pl-r{filter:drop-shadow(0 1px 2px rgba(0,0,0,.6))}            /* the card often stands over the white model now: a soft shadow keeps it legible */
+.pl-card.is-on{visibility:visible}
+.pl-k{display:flex;align-items:center;gap:8px;font:600 12px/1.2 var(--font);font-variant-numeric:tabular-nums;letter-spacing:.02em}
+.pl-k i{width:6px;height:6px;border-radius:50%;background:var(--fire)}
+.pl-q{margin:10px 0 0;font:600 40px/.98 var(--font);letter-spacing:-.045em}
+.pl-q::before{content:"\201C";margin-left:-.42em}.pl-q::after{content:"\201D"}
+.pl-r{display:block;margin:14px 0 10px;width:100%;height:8px}
+.pl-card > *{opacity:0;transform:translateY(6px);transition:opacity .35s ease,transform .5s var(--ease)}
+.pl-card.is-on > *{opacity:1;transform:none}
+.pl-card.is-on > :nth-child(2){transition-delay:.08s}.pl-card.is-on > :nth-child(3){transition-delay:.2s}.pl-card.is-on > :nth-child(4){transition-delay:.32s}
+.pl-card .pl-r{transform:scaleX(0);transform-origin:0 50%}.pl-card.is-on .pl-r{transform:none;transition:opacity .2s ease .2s,transform .7s var(--ease-io) .2s}
+.pl-names{position:absolute;top:0;right:0;bottom:0;width:var(--col)}
+.pl-big{position:absolute;inset:0;width:100%;height:100%;overflow:visible;clip-path:inset(0 0 100% 0);transition:clip-path .9s var(--ease-io)}
+.pl-big text{font-family:"Anton",var(--font);font-size:100px;fill:none;stroke:var(--fire);stroke-width:1.6px;stroke-linejoin:round;stroke-dasharray:900 900;stroke-dashoffset:900;transition:stroke-dashoffset 1.6s var(--ease-io)}
+.pl-big.is-on{clip-path:inset(0 0 0 0);transition-delay:.15s}.pl-big.is-on text{stroke-dashoffset:0;transition-delay:.1s}
+.static .pl-big text{stroke-dashoffset:0!important}
+.static .pl-card,.static .pl-big{visibility:hidden!important}.static .pl-card:first-child,.static .pl-big:first-child{visibility:visible!important}
+.static .pl-card > *{opacity:1!important;transform:none!important}.static .pl-big:first-child{clip-path:none!important}
+/* on the unlock screen: larger, on the first step only; the column of letters is a sixth of the screen's height */
+.gate > .place{--col:15.2vh;transition:opacity .4s ease}
+.gate > .place .pl{right:calc(var(--col) + 44px);bottom:48px;width:clamp(232px,16vw,312px)}
+.gate > .place .pl-k{font-size:clamp(12.5px,.9vw,16px)}.gate > .place .pl-q{font-size:clamp(44px,3.3vw,62px)}
+.gate > .place .pl-big text{stroke-width:2px}
+.gate[data-step="2"] > .place{opacity:0}
+@media (min-width:901px){                                   /* step one: Next in the middle of the screen, at the bottom (measured from the whole gate, not the form's column) */
+  .gate[data-step="1"] .gate__form{position:static}.gate[data-step="1"] #gate-next{left:0;right:0;margin-inline:auto;width:max-content}
+}
 /* The route of the talk: one line, one stop for each part. */
 .route{position:absolute;left:56px;right:56px;bottom:0;height:86px}
 .route .hair{left:0;right:0;top:0}
@@ -972,6 +1008,7 @@ button.io-tile:hover .io-th img{transform:scale(1.045)}
   .vf-hi,.vf-fill,.kv-edge{display:none!important}
   .gl{display:none!important}.is-gl .io-works{opacity:1!important}
   .cv-loop video{display:none!important}.cv-loop{clip-path:none!important}.cv-loop img{opacity:1!important}
+  .pl-card,.pl-big{visibility:hidden!important}.pl-card:first-child,.pl-big:first-child{visibility:visible!important}.pl-card > *{opacity:1!important;transform:none!important}.pl-big:first-child{clip-path:none!important}
   .pz-zone{opacity:1!important;box-shadow:none!important}.pz-pin{transform:none!important}.pz-row::before{display:none!important}.pz-row .pz-n{color:var(--ink)!important}.pz-sw{box-shadow:none!important}
   .vf .io-g{transform:none!important}
   .vf li .io-g:not(.io-g--go){background:var(--paper)!important}
@@ -1019,19 +1056,27 @@ button.io-tile:hover .io-th img{transform:scale(1.045)}
   <!-- The same clip as on the cover (a Blender render, tools/office-scene): an office and its neighbours come up out of a
        contour map, stay, and go back. Its first frame (the map alone) shows until it plays; with reduced motion, a frame
        of the finished model instead. -->
-  <div class="gate-loop" aria-hidden="true"><video src="media/cover-loop.mp4" poster="media/cover-loop.jpg" muted loop playsinline preload="auto"></video></div>
+  <div class="gate-loop" aria-hidden="true"><video poster="media/cover-loop.jpg" muted loop playsinline preload="auto"><source src="media/cover-loop-av1.mp4" type='video/mp4; codecs="av01.0.12M.08"'><source src="media/cover-loop-hevc.mp4" type='video/mp4; codecs="hvc1"'><source src="media/cover-loop.mp4" type="video/mp4"></video></div>
+  <div class="place" data-place aria-hidden="true">
+    <div class="pl">
+      <div class="pl-card"><div class="pl-k"><i></i><b>01 / 05</b></div><p class="pl-q">Sault Ste. Marie</p><svg class="pl-r" viewBox="0 0 196 8" preserveAspectRatio="none" aria-hidden="true"><path d="M0 .5H196M.5 0v8M33 0v4M65.5 0v4M98 0v8M130.5 0v4M163 0v4M195.5 0v8" stroke="#fff" fill="none" vector-effect="non-scaling-stroke"/></svg></div>
+      <div class="pl-card"><div class="pl-k"><i></i><b>02 / 05</b></div><p class="pl-q">Garson</p><svg class="pl-r" viewBox="0 0 196 8" preserveAspectRatio="none" aria-hidden="true"><path d="M0 .5H196M.5 0v8M33 0v4M65.5 0v4M98 0v8M130.5 0v4M163 0v4M195.5 0v8" stroke="#fff" fill="none" vector-effect="non-scaling-stroke"/></svg></div>
+      <div class="pl-card"><div class="pl-k"><i></i><b>03 / 05</b></div><p class="pl-q">Dryden</p><svg class="pl-r" viewBox="0 0 196 8" preserveAspectRatio="none" aria-hidden="true"><path d="M0 .5H196M.5 0v8M33 0v4M65.5 0v4M98 0v8M130.5 0v4M163 0v4M195.5 0v8" stroke="#fff" fill="none" vector-effect="non-scaling-stroke"/></svg></div>
+      <div class="pl-card"><div class="pl-k"><i></i><b>04 / 05</b></div><p class="pl-q">Peterborough</p><svg class="pl-r" viewBox="0 0 196 8" preserveAspectRatio="none" aria-hidden="true"><path d="M0 .5H196M.5 0v8M33 0v4M65.5 0v4M98 0v8M130.5 0v4M163 0v4M195.5 0v8" stroke="#fff" fill="none" vector-effect="non-scaling-stroke"/></svg></div>
+      <div class="pl-card"><div class="pl-k"><i></i><b>05 / 05</b></div><p class="pl-q">Toronto</p><svg class="pl-r" viewBox="0 0 196 8" preserveAspectRatio="none" aria-hidden="true"><path d="M0 .5H196M.5 0v8M33 0v4M65.5 0v4M98 0v8M130.5 0v4M163 0v4M195.5 0v8" stroke="#fff" fill="none" vector-effect="non-scaling-stroke"/></svg></div>
+    </div>
+    <div class="pl-names" data-export="skip">
+      <svg class="pl-big" aria-hidden="true"><text>SAULT STE. MARIE</text></svg>
+      <svg class="pl-big" aria-hidden="true"><text>GARSON</text></svg>
+      <svg class="pl-big" aria-hidden="true"><text>DRYDEN</text></svg>
+      <svg class="pl-big" aria-hidden="true"><text>PETERBOROUGH</text></svg>
+      <svg class="pl-big" aria-hidden="true"><text>TORONTO</text></svg>
+    </div>
+  </div>
   <div class="gate__side">
     <div class="gate__head">
-      <div class="gate__top"><span>{{presenter}}</span><span class="chip"><i></i>Protected</span></div>
-      <h1>Digital media <em>portfolio</em></h1>
-    </div>
-    <div class="gate__meta">
-      <dl class="kv">
-        <div><dt>Role</dt><dd>{{job}}</dd></div>
-        <div><dt>Competition</dt><dd>{{jobId}}, {{org}}</dd></div>
-        <div><dt>Presenter</dt><dd>{{presenter}}</dd></div>
-      </dl>
-      <p class="gate__credit">Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> · Elevation data: Mapzen Terrain Tiles</p>
+      <h1><span>Digital</span> <span>media</span> <span>portfolio</span></h1>
+      <p class="gate__who"><span>Presenter</span>{{presenter}}</p>
     </div>
   </div>
   <div class="gate__form">
@@ -1319,6 +1364,7 @@ function startDeck(html) {
       const v = $('video', r); if (!v) return;
       v.muted = true; v.addEventListener('playing', () => r.classList.add('is-playing'));
       const still = () => r.classList.remove('is-motion'); let wait = 0;       // the still shows only when the clip cannot
+      placeCard($('[data-place]', s), v);
       if (!reduced()) r.classList.add('is-motion'); v.addEventListener('error', still);
       s._shown.push(() => {                           // each time the cover is shown, the model comes up again from the bare map
         if (reduced()) return;
@@ -2496,8 +2542,51 @@ async function exportPptx() {
 $('#b-pptx').addEventListener('click', exportPptx);
 $$('#gate [data-topo]').forEach(drawTopo);
 // The unlock screen's loop: playing from the start (it is muted), stopped once the deck is open; not with reduced motion.
+/* The place card follows the clip. Each site has the same share of it (tools/office-scene/join.py: 192 frames of its
+   own, then 43 of flight, at 24 a second); its card shows once the building stands and goes when the mark draws in. */
+const PLACE = { each: 452 / 60, from: 1.95, to: 5.25 };       // one site's part of the film (film.json: its own frames and its flight, at 60 a second); its card shows from the flash until the mark draws in
+let capRatio = 0;
+function fitNames(root) {                             // each outlined name stands the full height of its screen
+  const box = $('.pl-names', root); if (!box) return;
+  const H = box.clientHeight, col = box.clientWidth; if (!H || !col) return;
+  if (!capRatio) { const c = document.createElement('canvas').getContext('2d'); c.font = '100px Anton'; capRatio = c.measureText('H').actualBoundingBoxAscent / 100 || .74; }
+  $$('.pl-big', root).forEach(svg => {                // turned a quarter round: it reads downward, the tops of the letters to the screen's edge
+    const t = $('text', svg); svg.setAttribute('viewBox', `0 0 ${col} ${H}`); t.removeAttribute('textLength'); t.removeAttribute('lengthAdjust');
+    let F = col * .88 / capRatio; t.style.fontSize = F + 'px';         // the letters fill the column's width, with a little room at the screen's edge
+    const L = t.getComputedTextLength();
+    if (L > H) { F *= H / L; t.style.fontSize = F + 'px'; }       // a long name: smaller
+    else { t.setAttribute('textLength', H); t.setAttribute('lengthAdjust', 'spacing'); }         // a short one: spaced out to the full height
+    t.setAttribute('transform', `translate(${col * .94 - F * capRatio} 0) rotate(90)`);
+  });
+  $$('.pl-q', root).forEach(q => {                    // a long place name in the card: smaller, to fit its width
+    q.style.fontSize = ''; const w = q.parentNode.clientWidth;
+    if (w && q.scrollWidth > w) q.style.fontSize = parseFloat(getComputedStyle(q).fontSize) * w / q.scrollWidth + 'px';
+  });
+}
+function decode(el, delay) {                          // letters flicker through others and settle, left to right
+  const text = el.dataset.text || (el.dataset.text = el.textContent), pool = 'ABCDEFGHJKLMNPRSTUVWXYZ0123456789/#.', t0 = performance.now() + delay, span = 260 + text.length * 38;
+  cancelAnimationFrame(el._decode);
+  const step = now => {
+    const u = (now - t0) / span; if (u >= 1) { el.textContent = text; return; }
+    el.textContent = [...text].map((c, i) => c === ' ' || (u > 0 && u * text.length * 1.25 > i + 2) ? c : pool[Math.floor(Math.random() * pool.length)]).join('');
+    el._decode = requestAnimationFrame(step);
+  };
+  el._decode = requestAnimationFrame(step);
+}
+function placeCard(root, video) {
+  const cards = $$('.pl-card', root), names = $$('.pl-big', root); let last = -1; if (!cards.length || !video) return;
+  const fit = () => fitNames(root); (document.fonts && document.fonts.load ? document.fonts.load('100px Anton').catch(() => {}) : Promise.resolve()).then(() => { capRatio = 0; fit(); }); addEventListener('resize', fit); fit();
+  const paint = () => {
+    const t = video.currentTime, k = Math.floor(t / PLACE.each) % cards.length, at = t % PLACE.each;
+    const on = !video.paused && !video.ended && at >= PLACE.from && at < PLACE.to ? k : reduced() || video.readyState < 2 && video.paused ? 0 : -1;
+    if (on !== last && on >= 0 && !reduced()) $$('.pl-k b, .pl-q', cards[on]).forEach((el, i) => decode(el, 120 + i * 140));
+    last = on; cards.forEach((c, i) => c.classList.toggle('is-on', i === on)); names.forEach((c, i) => c.classList.toggle('is-on', i === on));
+  };
+  video.addEventListener('timeupdate', paint); video.addEventListener('playing', paint); video.addEventListener('pause', paint); paint();
+}
 const gateLoop = $('.gate-loop video');
 if (gateLoop) {
+  placeCard($('#gate > .place'), gateLoop);
   gateLoop.muted = true; if (reduced()) gateLoop.poster = 'media/cover-still.jpg';       // no motion: the finished model, not the empty map of the first frame
   if (!reduced() && !$('#gate').hidden) gateLoop.play().catch(() => {});
   new MutationObserver(() => { if ($('#gate').hidden) gateLoop.pause(); else if (!reduced()) gateLoop.play().catch(() => {}); }).observe($('#gate'), { attributes: true, attributeFilter: ['hidden'] });

@@ -20,7 +20,8 @@ import os, sys, json, math
 import numpy as np, cv2
 
 FIRE = (29, 73, 242)                                   # BGR
-FADE = 5                                               # frames in which one site's out and the next one's lead are mixed
+FADE = 0.21                                            # seconds in which one site's out and the next one's lead are mixed
+LAND = 0.75                                            # seconds in which the landed light sinks into the plot and its rings open
 
 
 def ease(x):                                           # slow, fast, slow
@@ -31,7 +32,7 @@ class Site:
     def __init__(self, folder):
         self.folder = folder; self.info = json.load(open(os.path.join(folder, 'track.json'))); self.track = {t['frame']: t for t in self.info['track']}
         self.ext = 'png' if os.path.exists(os.path.join(folder, 'frames', 'f_0001.png')) else 'jpg'
-        L = self.info['loop']; fps = self.info['fps']; self.lead = round(L['lead'] * fps); self.out = round(L['out'] * fps); self.n = len(self.track)
+        L = self.info['loop']; self.fps = fps = self.info['fps']; self.lead = round(L['lead'] * fps); self.out = round(L['out'] * fps); self.n = len(self.track)
     def frame(self, f):
         img = cv2.imread(os.path.join(self.folder, 'frames', f'f_{f:04d}.{self.ext}'))
         if img is None and os.environ.get('JOIN_TEST'): return self.frame(f - 1) if f > 1 else None         # a trial with frames missing: the one before stands in
@@ -50,6 +51,7 @@ def light(img, at, size=1.0, strength=1.0, tail=0.0):
     if tail > 1:
         along = np.clip(dy / tail, 0.0, 1.0); streak = np.exp(-dx * dx / (2 * (3.2 * size * (1 + 1.5 * along)) ** 2)) * (1 - along) ** 1.6 * (dy > 0)
         glow = glow + streak * 0.8; core = core + streak * 0.5 * (1 - along)
+    glow = glow + np.exp(-dy * dy / (2 * (1.6 * size) ** 2)) * np.exp(-np.abs(dx) / (34 * size)) * 0.55        # a thin flare across it, as a lens draws a bright point
     patch = img[y0:y1, x0:x1].astype(np.float32)
     for c in range(3): patch[:, :, c] += strength * (glow * FIRE[c] * 1.15 + core * 255)
     img[y0:y1, x0:x1] = np.clip(patch, 0, 255).astype(np.uint8)
@@ -64,23 +66,34 @@ def ring(img, at, radius, strength, flat=0.46):
 
 def main(argv):
     out = argv[0]; sites = [Site(f) for f in argv[1:]]; os.makedirs(os.path.join(out, 'frames'), exist_ok=True)
-    H, W = sites[0].frame(1).shape[:2]; k0 = H / 1080.0; n = 0; parts = []
+    H, W = sites[0].frame(1).shape[:2]; k0 = H / 1080.0; n = 0; parts = []; fps = sites[0].fps; FADE_ = max(1, round(FADE * fps)); LAND_ = round(LAND * fps)
+    part, parts_n = (int(v) for v in os.environ.get('JOIN_PART', '0/1').split('/'))      # JOIN_PART=i/k: this run makes every k-th frame (runs side by side share the work)
     def save(img):
-        nonlocal n; n += 1; cv2.imwrite(os.path.join(out, 'frames', f'f_{n:04d}.jpg'), img, [cv2.IMWRITE_JPEG_QUALITY, 96])
+        nonlocal n; n += 1; path = os.path.join(out, 'frames', f'f_{n:04d}.jpg')       # written under another name first: a run stopped mid-write leaves no half frame
+        cv2.imwrite(path + '.part.jpg', img, [cv2.IMWRITE_JPEG_QUALITY, 96]); os.replace(path + '.part.jpg', path)
+    def skip():                                        # the next frame is another run's, or already made (a stopped run picks up again): count it and go on
+        nonlocal n
+        if (n + 1) % parts_n == part and not os.path.exists(os.path.join(out, 'frames', f'f_{n + 1:04d}.jpg')): return False
+        n += 1; return True
     for i, a in enumerate(sites):
         b = sites[(i + 1) % len(sites)]; start = n + 1; own0, own1 = a.lead + 1, a.n - a.out               # the site's own frames
         for f in range(own0, own1 + 1):
+            if skip(): continue
             img = a.frame(f); k = f - own0; t = a.track[f]
-            if k < 18:                                 # the light that has just landed sinks into the plot, and a ring opens from it
-                light(img, a.spot(f, 'plot', W, H), size=k0 * (1.0 - 0.45 * k / 18), strength=1.0 - ease(k / 18)); ring(img, a.spot(f, 'plot', W, H), k0 * (16 + 190 * ease(k / 16)), 0.9 * (1 - k / 16))
+            if k < LAND_:                              # the light that has just landed sinks into the plot, and two rings open from it, one after the other
+                u = k / LAND_; light(img, a.spot(f, 'plot', W, H), size=k0 * (1.0 - 0.45 * u), strength=1.0 - ease(u))
+                for lag, reach in ((0.0, 190), (0.22, 300)):
+                    v = (u - lag) / 0.9
+                    if 0 < v < 1: ring(img, a.spot(f, 'plot', W, H), k0 * (16 + reach * ease(v)), 0.9 * (1 - v) * (1.0 if lag == 0 else 0.55))
             if 0 < t['leave'] <= 1.0: light(img, a.spot(f, 'mark', W, H), size=k0 * (0.45 + 0.55 * t['leave']), strength=ease(t['leave']))       # the film's light comes up over the mark as it draws in
             save(img)
         # the flight to the next site: a's out, then b's lead, mixed where they meet; the light keeps ahead
-        N = a.out + b.lead - FADE; p0 = a.spot(own1, 'mark', W, H); p1 = b.spot(b.lead + 1, 'plot', W, H); hold = np.array((W * 0.5, H * 0.40))
+        N = a.out + b.lead - FADE_; p0 = a.spot(own1, 'mark', W, H); p1 = b.spot(b.lead + 1, 'plot', W, H); hold = np.array((W * 0.5, H * 0.40))
         for k in range(N):
-            if k < a.out - FADE: img = a.frame(own1 + 1 + k)
-            elif k < a.out: w = (k - (a.out - FADE) + 1) / (FADE + 1); img = cv2.addWeighted(a.frame(own1 + 1 + k), 1 - w, b.frame(1 + k - (a.out - FADE)), w, 0)
-            else: img = b.frame(1 + k - (a.out - FADE))
+            if skip(): continue
+            if k < a.out - FADE_: img = a.frame(own1 + 1 + k)
+            elif k < a.out: w = ease((k - (a.out - FADE_) + 1) / (FADE_ + 1)); img = cv2.addWeighted(a.frame(own1 + 1 + k), 1 - w, b.frame(1 + k - (a.out - FADE_)), w, 0)
+            else: img = b.frame(1 + k - (a.out - FADE_))
             u = (k + 1) / N; speed = math.sin(math.pi * u)                                              # 0 at both ends, 1 where the two meet
             at = p0 + (hold - p0) * ease(u * 2) if u < 0.5 else hold + (p1 - hold) * ease(u * 2 - 1)   # up from the mark, held ahead, down on to the plot
             light(img, at, size=k0 * (1.0 + 0.3 * speed), strength=1.0, tail=k0 * 300 * speed ** 1.5)

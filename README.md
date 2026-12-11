@@ -102,50 +102,46 @@ Ontario Wood 这部分的讲法：我设计并开发了 partner portal；portal 
 
 ## 解锁页和封面的动画：办公楼从地图里长出来（Blender）
 
-解锁页和封面后面是同一段用 Blender 渲的动画（2026-12-10）：等高线地图上，AFFES 的办公楼和周围街区一栋栋生成出来，停一会儿，然后镜头跟着一个光点飞到下一个办公地点。现在有两个地点：**多伦多 438 University Avenue** 和 **Peterborough 300 Water Street（Robinson Place）**。风格参考的是 Zikang 给的一段录屏（等高线 + 白模建筑 + 逐帧生成），只借了做法，画面是自己搭的。颜色跟着演示稿：黑底、灰度、一个火橙色。
+解锁页和封面后面是同一段用 Blender 渲的动画（2026-12-10 定稿）：等高线地图上，AFFES 的五个办公地点依次生成出来，每个地点停两秒，然后镜头跟着一个光点飞到下一个。顺序：**01 Sault Ste. Marie（70 Foster Dr，Roberta Bondar Place）→ 02 Garson（6150 Skyline Dr，Sudbury 机场的 Fire Management Headquarters，停机坪上三架 CL-415）→ 03 Dryden（479 Government St）→ 04 Peterborough（300 Water St，Robinson Place）→ 05 Toronto（438 University Ave）**，最后飞回第一个，整段循环。颜色跟着演示稿：黑底、灰度、一个火橙色。
 
-**数据来源**（都要署名，解锁页和封面上各有一行小字）：
+**数据来源**（都要署名；署名在封面底部一行小字）：
 
-- 建筑轮廓、楼层数、道路、树、水面：OpenStreetMap（© OpenStreetMap contributors，ODbL），通过 Overpass API 下载办公楼周围 900 米。
-- 地形高度：Terrain Tiles（Mapzen，放在 AWS 的开放数据里；其中加拿大部分的来源按 Open Government Licence – Canada 授权），zoom 14 和 zoom 12 各 3×3 张。
+- 建筑轮廓、楼层数、道路、人行道、停车场、停机坪、树、水面：OpenStreetMap（© OpenStreetMap contributors，ODbL），通过 Overpass API 下载办公楼周围 900 米。
+- 地形高度：Terrain Tiles（Mapzen，放在 AWS 的开放数据里；加拿大部分按 Open Government Licence – Canada 授权）。
+- 字体：Inter（SIL OFL），坐标字是 Inter SemiBold 的实体字。
+- 没有高度数据的楼层数是估的（Sault Ste. Marie 6 层，Garson 和 Dryden 各 2 层）；飞机的位置是摆的。
 
-**场景**（`tools/office-scene/make_office.py`，只用 Blender 自带的 numpy，不依赖插件）：
+**场景**（`tools/office-scene/make_office.py`，Blender 自带的 numpy，不依赖插件）：
 
-- 每个地点是一个 1:100 的模型：办公楼是白模（按楼层生成窗格、栏杆、屋顶设备），周围建筑是深灰色，地面带等高线，外面是只有线条发光的地图（建筑轮廓、道路、距离环、刻度）。Peterborough 还有水面。
-- 生成过程由一个共享的“时钟”数值驱动（节点组 `Office clock`，每帧一个关键帧），所有材质读同一个值：线图 → 暗模 → 一圈光从办公楼向外扩散（朝光的面变白、地面变成沿等高线的条带、墙上有往上爬的橙色颗粒）→ 3 帧火橙色平涂 → 5 帧白灰平涂 → 真实光影淡入 → 街道、车、树、定位标记、楼高标尺出现。
-- 离开一个地点时，标记（圆环里的加号）向中心收成一个光点；然后镜头沿地面往前飞（1 秒内飞出 420 米，带运动模糊），建筑从画面下方滑走。到达下一个地点是反过来：镜头从 420 米外飞进来，停在办公楼的地块上方。
-- `SITES` 里每个地点有几套镜头；线上用的是 `close`：2560×1080 的宽画面，办公楼在正中，页面只显示其中 16:9 的一段，所以办公楼可以落在文字的左边或右边。
+- 每个地点一个 1:100 模型：办公楼白模（窗格、栏杆、屋顶设备、旗杆、灌木），周围建筑深灰（窗格、屋顶机组、女儿墙，独栋房子是坡屋顶带烟囱），树分阔叶、针叶、柱形三种，车有轿车、SUV、皮卡、面包车、货车、公交六种。
+- 街道（`streets.py`，在云端用 shapely 算好，写成每个地点文件夹里的 `streets.json`）：路口合并的整片路面、抬高的人行道和路缘、环形路中间的绿岛、中线和车道线、路口斑马线、平滑边缘的停车场 / 停机坪 / 水面、车道（车流沿着走）、补种的行道树和林子。没有这个文件时退回旧的画法。
+- 动效全部由共享的“时钟”节点组驱动（`Office clock`：时钟、calm、leave，以及不停走的影片秒数）：等高线一直往坡上流动；地点开始时一圈光波从办公楼扫过地图；办公楼像 3D 打印一样从下往上长出，切口是一条火橙色的线；闪橙、闪白、真实光影淡入；车开始行驶（每辆车每帧一个关键帧，沿车道，在圆盘边缘缩没）；地块红线呼吸，并有一个亮点绕着跑；标记（圆环加号）出现，上方的坐标（经纬度一行、海拔一行，居中，大小等于页面上的地名）带着白热的前沿逐字打出；离开时标记收成光点。
+- 线上用的镜头是 `far`：2640×960，60 帧/秒，景深比静帧浅（`SHARP`），没有运动模糊。
 
-**时间线**（每个地点渲 240 帧，24 帧/秒）：1–24 飞入（lead），25–216 地点本身（生成 4.5 秒 + 停留 3.5 秒，最后半秒标记收成光点），217–240 飞出（out）。
+**时间线**（每个地点 465 帧，60 帧/秒）：1–60 飞入，61–405 地点本身（生成 4.5 秒 + 停 1.25 秒，最后半秒标记收成光点），406–465 飞出。
 
-**拼接**（`tools/office-scene/join.py`，numpy + OpenCV）：依次放每个地点自己的 192 帧，两个地点之间接上“前一个的飞出 + 后一个的飞入”，中间 5 帧交叉淡化（两边都在全速、画面全是拖影的时候）。光点是在这里画上去的：从标记的位置升起，飞行中保持在镜头前方、拖一条尾巴，落在下一个办公楼的地块上，落地时一个圆环扩散开，建筑开始生成。最后一个地点飞回第一个，所以整段可以循环。
+**拼接**（`join.py`，numpy + OpenCV）：每个地点自己的 345 帧，接上“飞出 + 下一个的飞入”（中间 13 帧交叉淡化），每个地点在片子里占 452 帧 = 7.53 秒，整段 2260 帧、37.7 秒。光点在这里画：从标记升起，飞行中在镜头前方、拖尾巴、带一道横向的镜头光，落在下一个地块上，打开两圈先后扩散的圆环。可以分几个进程并行（`JOIN_PART=i/k`），中途停下再跑会接着做。
 
-**怎么做**：
+**怎么做**（在 Zikang 的电脑上：`Documents\mnr-cover-loop\offices\`）：
 
 ```
-pip install bpy numpy opencv-python               # 或者用装好的 Blender：blender -b -P tools/office-scene/make_office.py -- <参数>
-# 每个地点：下载数据（只需一次），渲 240 帧，写出 track.json（标记和地块在每一帧画面里的位置）
-python3 tools/office-scene/make_office.py data/toronto toronto --fetch --view close --loop --blur --size 2560x1080 --spp 56 --gpu --out out/toronto --frames 1-240
-python3 tools/office-scene/make_office.py data/peterborough peterborough --fetch --view close --loop --blur --size 2560x1080 --spp 56 --gpu --out out/peterborough --frames 1-240
-python3 tools/office-scene/join.py out/film out/toronto out/peterborough      # 拼成一段循环的片子（470 帧）
-sh tools/office-scene/encode.sh out/film 26 0150                              # 生成 public/media/ 里的视频、首帧、建成后的静帧，和 src/img/cover-loop.webp
-node build.mjs
+python3 tools/office-scene/streets.py <offices 文件夹>                # 每个地点写出 streets.json（需要 shapely）
+render60.bat                                                           # 五个地点依次渲染（blender -b ... --view far --anim --fps 60 --size 2640x960 --spp 64 --gpu），已有的帧会跳过
+python3 join.py film60 saultstemarie/film60b sudbury/film60b dryden/film60b peterborough/film60b toronto/film60b
+blender -b --factory-startup --python encode_blender.py -- film60 all h264,hevc,prores,master    # 网页版和母版
+AV1_CRF=35 blender -b --factory-startup --python encode_blender.py -- film60 all av1crf          # AV1 用恒定质量
+ffmpeg -i web/cover-loop-hevc-blender.mp4 -c copy -tag:v hvc1 web/cover-loop-hevc.mp4          # Safari 要 hvc1
 ```
 
-- 现在线上的这一段：2560×1080、19.6 秒、470 帧，H.264（crf 26）。
-- RTX 3080 上每帧 4–8 秒（多伦多的楼多，慢一些），一个地点 20–30 分钟。`--frames 1,30,200` 只渲几帧看效果；`--track` 只写 track.json 不渲图；`--view cam`、`wide`、`stage` 是试过的其他镜头。
-- 脚本搭场景时不用任何 operator，也能在一个开着的 Blender 里直接调用 `build()`、`animate()`、`setup_render()`、`render_frames()`（渲染时把场景作为 context 传进去：窗口显示的是别的场景时，`render(scene=...)` 不会跟着换帧）。渲染在 Blender 的主线程上跑，期间窗口没有响应。
-- 加一个地点：在 `SITES` 里加一项（经纬度、目标建筑的名字或 OSM 编号、镜头方位），其余同上，把它的文件夹加到 `join.py` 的参数里。
-- `tools/cover-loop/` 是之前那段等高线山体的循环动画，已经不用了。
+- RTX 3080 上每帧 3–6 秒（降噪在显卡上），五个地点约 3 小时。母版在 `film60/master/`：ProRes 422 HQ（约 2.7 GB）和 crf 10 的 H.264。
+- 网页版每个文件都要小于 25 MiB（Cloudflare 静态文件的上限）：AV1 24.2 MiB、HEVC 22.8 MiB、H.264 21.9 MiB。用码率模式压的 AV1 在飞行段会出方块，所以 AV1 用恒定质量。
+- 加一个地点：在 `SITES` 里加一项（经纬度、目标建筑的 OSM 编号、`far` 镜头、`tag` 坐标文字），跑一次 `streets.py`，再加进 `render60.bat` 和拼接的参数。
 
 **幻灯片这边**：
 
-- 解锁页分两步（`#gate[data-step]`）。第一步：左边标题和三项信息，右边是动画，右下角 Next（也可以按 →、Enter、空格、Page Down）。第二步：日历卡片从右侧滑入，视频整体左移，办公楼落在标题和卡片之间；Esc 或右下角的圆形按钮返回。第一步时表单是 `inert` 的。
-- 视频的位置：办公楼在视频正中，CSS 指定这个中点放在哪（第一步 `66vw`，第二步 `38.5vw − 70px`，即标题列和卡片之间空位的中点），视频宽度取 `max(252vh, 132vw, …)`，保证两种位置下都盖满整个页面。
-- 压暗：左下角三项信息后面一团、标题后面一团、顶部、左侧；第二步时右侧再加一层。右边的办公楼不被压暗。
-- 手机和平板竖屏（宽度 ≤ 900px）：视频只占标题和三项信息之间的窗口（高 360px），往下淡出；Next 是一个通栏按钮，点了之后日历出现在下面并滚动到位。
-- 封面：`.cv-loop` 显示视频的左边 1920 像素（办公楼在右侧 2/3 处），每次进入封面从头播放；视频能播的时候静帧不显示（视频从空地图开始，静帧是建成后的样子）。进入时用圆形裁切从标记的位置（853, 140）向外打开。
-- 系统开了“减少动态效果”时两处都不播放，显示建成后的静帧（`media/cover-still.jpg` 和 `src/img/cover-loop.webp`）；导出的 PPT 和 PDF 里封面也是这张静帧，压暗直接画进图里（`coverShade()`，和 `.cv-loop::after` 是同一组参数）。
+- 视频有三个来源，浏览器挑第一个能放的：AV1（Chrome、Edge、Firefox；同样大小下最清楚，恒定质量 crf 35）、HEVC（Safari）、H.264（其余）。
+- 解锁页分两步（`#gate[data-step]`）。第一步：左边大标题和 Presenter，右边动画，底部正中 Next；右下角是当前地点的卡片（编号、地名、刻度尺），右边缘是整屏高的描边地名。卡片和描边字按视频时间切换（`PLACE`：每段 452/60 秒，从 1.95 秒显示到 5.25 秒）；地名出现时像解码一样跳字，描边字一笔笔画出来。第二步：日历卡片滑入。
+- 封面：`.cv-loop` 显示视频中间偏左的一段（`object-position: 24.5%`），卡片也在右下角。系统开了“减少动态效果”时两处都显示建成后的静帧（`media/cover-still.jpg` 和 `src/img/cover-loop.webp`）；导出的 PPT 和 PDF 里也是这张。
 - 视频不加密（`public/media/`），因为解锁之前就要播放；它只是这段动画，不含任何作品内容。
 
 ## 第 4 页的 partner portal
