@@ -96,7 +96,7 @@ Ontario Wood 这部分的讲法：我设计并开发了 partner portal；portal 
 | 9 | Arknights, in Traditional Chinese（Part 2 的 intro） | 版式和第 3 页相同：左边五行（Listen、Measure、Coordinate、Produce，来自简历，加一行指向下一页），右边四张素材图。一步：点击（或按 →），深色的作品墙从四张图的位置铺开到整页，四张图飞到下面一排，上面再进来三张（`src/img/hg/gl-*.webp`）；点任何一张放大，再点一下缩回；← 收起。导出的 PPT 和 PDF 只有作品墙打开之前的样子 |
 | 10 | One key visual, from sketch to final | 左边：竖着的流程四站（Sketch → Base art → Rough layout → Final），当前一站在白卡片上。右边：画框里依次是三张设计工具画布的示意图（草图和各团队评论、选底图、嵌字和间距），第四步擦到成稿 KV；第五次按 →（或点图）画框展开成整张 KV |
 | 11 | Arknights posts, in the feed | 左边：三类图文贴（Gameplay explainer、Event announcement、Character showcase）。中间：手机里是 Facebook 页面模块，能滚动、点图放大。右边：手机里当前这条帖子的英文和它的几张图。按 → 走三类（两步），手机滚到那条帖子 |
-| 12 | FireRanger poster, three seconds at a career board（Part 3，只有这一页；Frontier Messenger 那页 2026-12-11 删掉了） | 左边：刻度尺（3 秒，再加停下来读的 30 秒）和四行（读者依次问什么、海报怎么回答）；中间：Letter 海报（Figma 的 v1 Letter），上面画着阅读路线（水轰炸机和标题 → 四个数字 → 橙色申请栏和 QR 码 → 停下来的人读两列清单）；右边：Instagram 4:5 版，以及三处文字的对比度和海报的五个颜色。按 → 走四步，每步点亮一行、刻度尺那一段、路线那一段和海报上那块区域。导出时显示完整路线 |
+| 12 | FireRanger poster, three seconds at a career board（Part 3，只有这一页；Frontier Messenger 那页 2026-12-11 删掉了） | 左边：五行信息表（Product、Audience、Demographics、Technology、Distribution，Distribution 里有三个尺寸的小图），下面是两项规范（Ontario Visual Identity 的五个颜色；最弱几处文字对比度和 AA 线的条形图）。中间：Letter 海报。右边：一条分段的竖线和四条标注，每条对着海报的一层（什么时候读到、读者问什么、海报怎么答）。进入时一条光线从上到下扫过海报，竖线和标注跟着出现；按 → 走四步，每步点亮一层，其余变暗 |
 | 13 | Thank you | 深色底、等高线背景和路线，三站都走过了；catalogue 封面和 KV 两张卡片飞入 |
 
 导出的 PPT 和 PDF 里，这些都是静止的完成画面（标题固定为 Hi,，portal 是首屏的截图，帖子墙是 6 张的网格，影片是剧照加展开的剪辑时间线，第 9 页是半屏的 KV，第 10 页是 feed 的最上面两条）。
@@ -245,9 +245,13 @@ ffmpeg -i web/cover-loop-hevc-crf31.mp4 -c copy -tag:v hvc1 -movflags +faststart
 
 海报来自 Figma 文件 “Ontario FireRanger recruitment poster”（hz9qeJkpCzIsCB78fEm0SH）：幻灯片用 frame “v1 Letter (8.5 x 11 in) - CL-415 aerial hero”（44:118，按 3 倍导出），右边是 “Instagram 4:5 (1080 x 1350) - CL-415 hero”（39:2）。存成 `src/img/poster/fr-letter.webp`（1224 × 1584）和 `fr-social.webp`（810 × 1013）。Figma 里改了海报以后，要重新导出、换这两个文件。海报上的截止日期还是 [CLOSING DATE] 占位符。
 
-阅读路线画在海报上面的 SVG 里（`.pz-eye`，坐标用 Letter 的点 612 × 792），每一段是一个 `g[data-pt]`；`.pz-zone` 的位置是海报宽高的百分比。海报版式改了，这两处要跟着改。
+版式是“标注展品”（样式 `.fr-*`，在 `src/template.html`）。海报的四层和位置都写在 `src/slides.html` 这一页里，单位是海报高度的比例：Hook 0–35.4%，数字 35.4–46.84%，两栏清单 46.84–76.26%，申请栏 76.26–91.92%。同一组数字用在三处：`.fr-zone` 的 top / height，竖线 `.fr-rail i` 的 `--s`（起点）和 `--h`（高度），标注 `.fr-notes li` 的 `--c`（这一层的中点）。海报版式改了，这三处要一起改。
 
-右下的三个对比度用的是海报设计说明里的数字（在渲染图上量的最差值）：照片上的主标题 6.7 : 1，照片上的黄色大号数字 4.6 : 1 以上（大字标准是 3 : 1），深橙底上的白字 5.2 : 1。下面一行是海报用的 Ontario Visual Identity System 2.0 五个颜色（#F15A22、#CC3300、#FEE1D9、#FCAF17、#1A1A1A）。左栏的理由（暑期工而不是使命感、数字都来自 ontario.ca、二维码旁保留完整网址、六条要求配勾号）也都出自那份设计说明；受众是 18–25 岁、大学和学院的 career board。
+动效：`.fr` 上的 `--t0`（光线出发的时间，1.5 秒）和 `--T`（扫完整张海报的时间，2.2 秒）。竖线每一段按自己的位置和高度跟着光线长出来，标注在光线经过这一层中点时出现。导出和打印时没有光线，其余都是完成后的样子。
+
+图片：`fr-letter.webp`（Figma v1 Letter，1224 × 1584）是主图；Distribution 行的三张小图是 `fr-letter-s.webp`、`fr-tabloid.webp`（11 × 17 v1，节点 7:2）、`fr-social.webp`（Instagram 4:5，节点 39:2）。
+
+左下的对比度条形图用的是海报设计说明里的数字（在渲染图上量的最差值）：照片上的主标题 6.7 : 1，深橙底上的白字 5.2 : 1，照片上的黄色大号数字 4.6 : 1（大字标准是 3 : 1）。条从 1 : 1 画起，到 8 : 1 为满，红线是 AA 的 4.5 : 1。旁边是 Ontario Visual Identity System 2.0 的五个颜色（#F15A22、#CC3300、#FEE1D9、#FCAF17、#1A1A1A）。四条标注的理由（暑期工而不是使命感、数字都来自 ontario.ca、六条要求可以逐条对照、网址加二维码、可以先申请后补训练）都出自那份设计说明；受众是 18–25 岁、大学和学院的 career board。讲稿最后一句说发布前还缺截止日期、法文版和带标签的 PDF，也来自说明的待确认事项。
 
 更早那张黑底树线海报（`tools/poster/poster.py` 画的，`src/img/poster/poster.webp`）不再用；它的两页在提交 2f9ae02 的 `src/slides.html` 里。
 
