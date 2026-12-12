@@ -96,7 +96,7 @@ Ontario Wood 这部分的讲法：我设计并开发了 partner portal；portal 
 | 9 | Arknights, in Traditional Chinese（Part 2 的 intro） | 版式和第 3 页相同：左边五行（Listen、Measure、Coordinate、Produce，来自简历，加一行指向下一页），右边四张素材图。一步：点击（或按 →），深色的作品墙从四张图的位置铺开到整页，四张图飞到下面一排，上面再进来三张（`src/img/hg/gl-*.webp`）；点任何一张放大，再点一下缩回；← 收起。导出的 PPT 和 PDF 只有作品墙打开之前的样子 |
 | 10 | One key visual, from sketch to final | 左边：竖着的流程四站（Sketch → Base art → Rough layout → Final），当前一站在白卡片上。右边：画框里依次是三张设计工具画布的示意图（草图和各团队评论、选底图、嵌字和间距），第四步擦到成稿 KV；第五次按 →（或点图）画框展开成整张 KV |
 | 11 | Arknights posts, in the feed | 左边：三类图文贴（Gameplay explainer、Event announcement、Character showcase）。中间：手机里是 Facebook 页面模块，能滚动、点图放大。右边：手机里当前这条帖子的英文和它的几张图。按 → 走三类（两步），手机滚到那条帖子 |
-| 12 | FireRanger poster, three seconds at a bulletin board（Part 3，只有这一页；Frontier Messenger 那页 2026-12-11 删掉了） | 左边：刻度尺（3 秒，再加停下来读的 30 秒）和四行（读者依次问什么、海报怎么回答）；中间：Letter 海报（Figma 的 v1 Letter），上面画着阅读路线（水轰炸机和标题 → 四个数字 → 橙色申请栏和 QR 码 → 停下来的人读两列清单）；右边：Instagram 4:5 版，以及三处文字在最弱位置的对比度。按 → 走四步，每步点亮一行、刻度尺那一段、路线那一段和海报上那块区域。导出时显示完整路线 |
+| 12 | FireRanger poster, three seconds at a career board（Part 3，只有这一页；Frontier Messenger 那页 2026-12-11 删掉了） | 左边：刻度尺（3 秒，再加停下来读的 30 秒）和四行（读者依次问什么、海报怎么回答）；中间：Letter 海报（Figma 的 v1 Letter），上面画着阅读路线（水轰炸机和标题 → 四个数字 → 橙色申请栏和 QR 码 → 停下来的人读两列清单）；右边：Instagram 4:5 版，以及三处文字的对比度和海报的五个颜色。按 → 走四步，每步点亮一行、刻度尺那一段、路线那一段和海报上那块区域。导出时显示完整路线 |
 | 13 | Thank you | 深色底、等高线背景和路线，三站都走过了；catalogue 封面和 KV 两张卡片飞入 |
 
 导出的 PPT 和 PDF 里，这些都是静止的完成画面（标题固定为 Hi,，portal 是首屏的截图，帖子墙是 6 张的网格，影片是剧照加展开的剪辑时间线，第 9 页是半屏的 KV，第 10 页是 feed 的最上面两条）。
@@ -247,7 +247,7 @@ ffmpeg -i web/cover-loop-hevc-crf31.mp4 -c copy -tag:v hvc1 -movflags +faststart
 
 阅读路线画在海报上面的 SVG 里（`.pz-eye`，坐标用 Letter 的点 612 × 792），每一段是一个 `g[data-pt]`；`.pz-zone` 的位置是海报宽高的百分比。海报版式改了，这两处要跟着改。
 
-右下的三个对比度是在导出图上量的：文字后面背景最亮的地方（去掉字边 5 px，取第 99 百分位）。标题压在烟上 6.2 : 1，数字 7.7 : 1，橙色申请栏上的白字 5.2 : 1，都过 4.5 : 1。
+右下的三个对比度用的是海报设计说明里的数字（在渲染图上量的最差值）：照片上的主标题 6.7 : 1，照片上的黄色大号数字 4.6 : 1 以上（大字标准是 3 : 1），深橙底上的白字 5.2 : 1。下面一行是海报用的 Ontario Visual Identity System 2.0 五个颜色（#F15A22、#CC3300、#FEE1D9、#FCAF17、#1A1A1A）。左栏的理由（暑期工而不是使命感、数字都来自 ontario.ca、二维码旁保留完整网址、六条要求配勾号）也都出自那份设计说明；受众是 18–25 岁、大学和学院的 career board。
 
 更早那张黑底树线海报（`tools/poster/poster.py` 画的，`src/img/poster/poster.webp`）不再用；它的两页在提交 2f9ae02 的 `src/slides.html` 里。
 
