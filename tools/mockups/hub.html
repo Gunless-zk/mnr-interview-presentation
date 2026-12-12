@@ -1,0 +1,55 @@
+<!doctype html><meta charset="utf-8"><style>
+*{box-sizing:border-box;margin:0;padding:0}body{width:960px;height:600px;overflow:hidden;font-family:Inter,system-ui,sans-serif;color:#1B1F24;background:#fff;-webkit-font-smoothing:antialiased}
+.tabs{height:30px;background:#DEE1E6;display:flex;align-items:flex-end;padding-left:70px;position:relative}
+.tabs:before{content:"";position:absolute;left:12px;top:10px;width:10px;height:10px;border-radius:50%;background:#EC6A5E;box-shadow:16px 0 #F4BF4F,32px 0 #61C554}
+.tab{height:24px;padding:0 34px 0 10px;background:#fff;border-radius:8px 8px 0 0;font-size:10.5px;line-height:24px;display:flex;gap:7px;align-items:center;position:relative}
+.tab i{width:11px;height:11px;border-radius:3px;background:#1FB5A3}.tab:after{content:"×";position:absolute;right:9px;color:#666;font-size:12px}
+.tab2{height:24px;padding:0 30px 0 10px;font-size:10.5px;line-height:24px;color:#555}
+.addr{height:30px;background:#fff;border-bottom:1px solid #E3E5E8;display:flex;align-items:center;gap:10px;padding:0 12px;font-size:10.5px;color:#5F6368}
+.addr b{font-weight:400;font-size:14px;color:#8A8F96;letter-spacing:6px}
+.addr p{flex:1;height:21px;border-radius:11px;background:#F1F3F4;line-height:21px;padding:0 12px;color:#30343A}.addr p span{color:#80868B}
+.top{height:42px;background:#0C2B2A;color:#fff;display:flex;align-items:center;padding:0 16px;gap:22px;font-size:11px}
+.logo{display:flex;align-items:center;gap:8px;font-weight:700;font-size:13.5px;letter-spacing:-.01em;margin-right:8px}
+.logo i{width:20px;height:20px;border-radius:5px;background:#1FB5A3;display:grid;place-items:center;font-style:normal;font-size:10px;font-weight:700;color:#0C2B2A}
+.top a{color:#C9DAD8}.top a.on{color:#fff;font-weight:600;box-shadow:0 14px 0 -12px #1FB5A3}
+.me{margin-left:auto;display:flex;align-items:center;gap:8px;color:#C9DAD8}.me i{width:22px;height:22px;border-radius:50%;background:#28504D}
+.wrap{display:grid;grid-template-columns:158px 1fr 356px;height:498px;background:#F3F5F6}
+.side{background:#fff;border-right:1px solid #E3E5E8;padding:12px 0;font-size:10.5px;color:#3B4148}
+.side p{padding:7px 16px}.side .h{font-size:9px;letter-spacing:.06em;text-transform:uppercase;color:#8A9097;padding-top:12px}
+.side .on{background:#E6F4F2;color:#0C4F49;font-weight:600;box-shadow:inset 3px 0 #0E6B63}.side .sub{padding-left:28px}
+.side em{float:right;font-style:normal;font-size:9px;background:#EEF0F2;border-radius:8px;padding:1px 6px;color:#555}
+.main{padding:14px 16px;min-width:0}
+.crumb{font-size:9.5px;color:#737A82;margin-bottom:9px}.crumb b{color:#1B1F24;font-weight:500}
+.card{background:#fff;border:1px solid #E3E5E8;border-radius:8px}
+.head{padding:14px 16px;display:grid;grid-template-columns:40px 1fr;gap:0 12px}
+.ic{grid-row:1/4;width:40px;height:40px;display:grid;place-items:center}.ic img{width:40px;height:40px;object-fit:contain}.ic i{width:16px;height:20px;border-radius:8px 8px 9px 9px;background:#CC3300;clip-path:polygon(50% 0,100% 55%,82% 100%,18% 100%,0 55%)}
+.head h1{font-size:16px;letter-spacing:-.02em;font-weight:700}.head .org{font-size:10.5px;color:#5A6169;margin-top:3px}
+.chips{display:flex;gap:5px;margin-top:9px}.chips span{font-size:9px;font-weight:600;padding:3px 7px;border-radius:4px;background:#EEF0F2;color:#3B4148}.chips .g{background:#E3F5E9;color:#17663A}.chips .o{background:#FFF1EA;color:#A62B00}
+.acts{grid-column:1/3;display:flex;gap:8px;margin-top:13px;padding-top:12px;border-top:1px solid #EEF0F2}
+.btn{font-size:10.5px;font-weight:600;padding:7px 12px;border-radius:6px;background:#0E6B63;color:#fff}.btn.l{background:#fff;color:#1B1F24;border:1px solid #CFD4D9}
+.acts small{margin-left:auto;align-self:center;font-size:9.5px;color:#737A82}
+.info{margin-top:10px;font-size:10.5px}.info h2{font-size:11px;padding:10px 14px;border-bottom:1px solid #EEF0F2}
+.info div{display:grid;grid-template-columns:86px 1fr;padding:7px 14px;border-bottom:1px solid #F1F3F4;line-height:1.4}.info div:last-child{border:0}.info dt{color:#5A6169}.info dd{font-weight:500}
+.info a{color:#0E6B63;font-weight:600}
+.view{background:#2A2E33;display:flex;flex-direction:column}
+.vbar{height:30px;flex:none;display:flex;align-items:center;gap:10px;padding:0 12px;background:#1E2226;color:#D5D9DD;font-size:9.5px}
+.vbar b{font-weight:600;color:#fff}.vbar span{margin-left:auto}.vbar i{font-style:normal;padding:3px 7px;border-radius:4px;background:#343A40}
+.vpage{flex:1;display:grid;place-items:center}
+.vpage img{display:block;height:436px;width:337px;box-shadow:0 8px 24px rgba(0,0,0,.55)}
+</style>
+<div class="tabs"><div class="tab"><i></i>Ontario FireRanger · Summer jobs</div><div class="tab2">Course schedule</div><div class="tab2">Library</div></div>
+<div class="addr"><b>‹›</b><p>careerhub.campus.example<span>/jobs/summer/ontario-fireranger</span></p><b>⋯</b></div>
+<div class="top"><div class="logo"><i>CH</i>Campus Career Hub</div><a>Overview</a><a class="on">Jobs</a><a>My documents</a><a>My applications</a><a>Appointments</a><a>Events</a><div class="me">Student account<i></i></div></div>
+<div class="wrap">
+  <div class="side"><p>Dashboard</p><p class="h">Jobs and recruitment</p><p class="sub on">Summer jobs <em>48</em></p><p class="sub">On-campus jobs</p><p class="sub">Work study</p><p class="sub">Volunteer postings</p><p class="h">Plan</p><p>Appointments</p><p>Events and workshops</p><p>Experience record</p><p class="h">Help</p><p>Student resources</p></div>
+  <div class="main">
+    <p class="crumb">Jobs / Summer jobs / <b>Ontario FireRanger</b></p>
+    <div class="card head"><div class="ic"><img src="crest.png" alt=""></div><h1>Ontario FireRanger</h1><p class="org">Ministry of Natural Resources · Aviation, Forest Fire and Emergency Services</p><p class="chips"><span class="g">Approved</span><span>Summer</span><span>Outdoors</span><span class="o">New</span></p>
+      <div class="acts"><span class="btn">Apply on ontario.ca</span><span class="btn l">Save posting</span><small>1 attachment</small></div></div>
+    <dl class="card info"><h2>Posting information</h2>
+      <div><dt>Position</dt><dd>Wildland Firefighter 2</dd></div><div><dt>Job type</dt><dd>Summer, seasonal contract</dd></div><div><dt>Season</dt><dd>April to September</dd></div>
+      <div><dt>Pay</dt><dd>$27.36 an hour to start, rising to $30.48</dd></div><div><dt>Where</dt><dd>17 locations across Northern Ontario</dd></div>
+      <div><dt>You need</dt><dd>18 or older · G2 licence · SP100 training · WFX-FIT · First Aid with CPR-A and AED</dd></div><div><dt>How to apply</dt><dd><a>ontario.ca/fireranger</a></dd></div></dl>
+  </div>
+  <div class="view"><div class="vbar"><b>FireRanger-poster-letter.pdf</b>1 / 1<span><i>Fit page</i></span><i>Download</i></div><div class="vpage"><img id="poster" src="poster.png"></div></div>
+</div>
