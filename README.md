@@ -96,7 +96,7 @@ Ontario Wood 这部分的讲法：我设计并开发了 partner portal；portal 
 | 9 | Arknights, in Traditional Chinese（Part 2 的 intro） | 版式和第 3 页相同：左边五行（Listen、Measure、Coordinate、Produce，来自简历，加一行指向下一页），右边四张素材图。一步：点击（或按 →），深色的作品墙从四张图的位置铺开到整页，四张图飞到下面一排，上面再进来三张（`src/img/hg/gl-*.webp`）；点任何一张放大，再点一下缩回；← 收起。导出的 PPT 和 PDF 只有作品墙打开之前的样子 |
 | 10 | One key visual, from sketch to final | 左边：竖着的流程四站（Sketch → Base art → Rough layout → Final），当前一站在白卡片上。右边：画框里依次是三张设计工具画布的示意图（草图和各团队评论、选底图、嵌字和间距），第四步擦到成稿 KV；第五次按 →（或点图）画框展开成整张 KV |
 | 11 | Arknights posts, in the feed | 左边：三类图文贴（Gameplay explainer、Event announcement、Character showcase）。中间：手机里是 Facebook 页面模块，能滚动、点图放大。右边：手机里当前这条帖子的英文和它的几张图。按 → 走三类（两步），手机滚到那条帖子 |
-| 12 | An event campaign, first post to a full room（Part 3，Frontier Messenger，只有这一页） | 左边：五行（Product、Audience、Demographics、Technology、Distribution，年龄段还标着 To confirm）。右边：三张活动照片和三个结果（约 500 人、200K+ 曝光、400+ 报名和订单，来自简历） |
+| 12 | FireRanger poster, three seconds at a bulletin board（Part 3，只有这一页；Frontier Messenger 那页 2026-12-11 删掉了） | 左边：刻度尺（3 秒，再加停下来读的 30 秒）和四行（读者依次问什么、海报怎么回答）；中间：Letter 海报（Figma 的 v1 Letter），上面画着阅读路线（水轰炸机和标题 → 四个数字 → 橙色申请栏和 QR 码 → 停下来的人读两列清单）；右边：Instagram 4:5 版，以及三处文字在最弱位置的对比度。按 → 走四步，每步点亮一行、刻度尺那一段、路线那一段和海报上那块区域。导出时显示完整路线 |
 | 13 | Thank you | 深色底、等高线背景和路线，三站都走过了；catalogue 封面和 KV 两张卡片飞入 |
 
 导出的 PPT 和 PDF 里，这些都是静止的完成画面（标题固定为 Hi,，portal 是首屏的截图，帖子墙是 6 张的网格，影片是剧照加展开的剪辑时间线，第 9 页是半屏的 KV，第 10 页是 feed 的最上面两条）。
@@ -239,21 +239,17 @@ ffmpeg -i web/cover-loop-hevc-crf31.mp4 -c copy -tag:v hvc1 -movflags +faststart
 
 第 9 页最后一步 KV 展开到整页；按 → 时，KV 直接缩小、飞到手机里第一条帖子的大图上（同一张图的贴文版），深色的框同时收窄成手机的机身、再淡出露出真的手机。← 从第 10 页第一步回去时倒着放。实现是 `matchCut()`：两个元素用同样的 `data-match="kv-phone"` 配对，转场画在幻灯片上面一层（`.mt`），两页在下面淡入淡出；落点用手机里那张图的实际位置（页面还没加载时用 `data-hit`）。减少动态效果（reduced motion）时照常用擦除转场。
 
-## FireRanger 海报（暂时不放进演示）
+## FireRanger 海报（第 12 页）
 
-2026-12-09 先拿掉了：封面、路线和结尾页现在只有三个部分。原来的两页（brief 和海报，海报那页按 → 逐个框出四个设计决定）在提交 2f9ae02 的 `src/slides.html` 里，要恢复就从那里取回，再把封面和结尾页的路线加回第 04 站。海报图片（`src/img/poster/`）和样式（`.qa`、`.pz-*`）都还留着。顶部的进度点按各页 `data-stop` 的最大值自动算站数。
+2026-12-11 替换 Frontier Messenger 那一页，封面和结尾页路线的第 03 站改成 FireRanger poster。
 
-海报本身由 `tools/poster/poster.py` 画出来（Inter 字体，背景的树线、火光、余烬、等高线都是代码画的，没有用照片）：
+海报来自 Figma 文件 “Ontario FireRanger recruitment poster”（hz9qeJkpCzIsCB78fEm0SH）：幻灯片用 frame “v1 Letter (8.5 x 11 in) - CL-415 aerial hero”（44:118，按 3 倍导出），右边是 “Instagram 4:5 (1080 x 1350) - CL-415 hero”（39:2）。存成 `src/img/poster/fr-letter.webp`（1224 × 1584）和 `fr-social.webp`（810 × 1013）。Figma 里改了海报以后，要重新导出、换这两个文件。海报上的截止日期还是 [CLOSING DATE] 占位符。
 
-```
-python3 tools/poster/poster.py src <输出文件夹>
-```
+阅读路线画在海报上面的 SVG 里（`.pz-eye`，坐标用 Letter 的点 612 × 792），每一段是一个 `g[data-pt]`；`.pz-zone` 的位置是海报宽高的百分比。海报版式改了，这两处要跟着改。
 
-输出 `poster.jpg`（1100 × 1700）、`poster-social.jpg`（1080 × 1350）、`poster-11x17.pdf`（11 × 17 英寸打印版，QR 码是矢量），各附一份 `.html`。幻灯片用的是 `src/img/poster/` 里的 `poster.webp`、`poster-social.webp`，改了海报以后要重新转成 webp 放进去。
+右下的三个对比度是在导出图上量的：文字后面背景最亮的地方（去掉字边 5 px，取第 99 百分位）。标题压在烟上 6.2 : 1，数字 7.7 : 1，橙色申请栏上的白字 5.2 : 1，都过 4.5 : 1。
 
-海报上的事实都来自 ontario.ca/page/become-fireranger（2026 年 12 月查的）：18 岁以上、可以先申请再上培训、Wildland firefighter 2 起薪 $27.36/小时（4 月到 9 月）、3 月到 5 月入职、北安省 17 个基地、G2 驾照、40 小时 SP100、WFX-FIT。QR 码打开 https://www.ontario.ca/fireranger。2027 季的工资和日期可能变，发出去之前再查一次。
-
-第 13 页四块框的位置写在 `src/slides.html` 里（`.pz-zone` 的 left/top/width/height，单位是海报宽高的百分比），海报版式改了以后要跟着改。
+更早那张黑底树线海报（`tools/poster/poster.py` 画的，`src/img/poster/poster.webp`）不再用；它的两页在提交 2f9ae02 的 `src/slides.html` 里。
 
 ## 社媒页的平台图标
 
