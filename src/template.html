@@ -64,49 +64,84 @@ button,input{font:inherit;color:inherit;letter-spacing:inherit}
 .kv dt{margin-bottom:4px;color:var(--on-dark);font-weight:500;font-size:clamp(13px,.92vw,16px);letter-spacing:0;white-space:nowrap}
 .kv dd{margin:0;font-weight:600}
 .gate__form{position:relative;display:flex;align-items:center;justify-content:center;padding:40px 28px}
-.cal{width:384px;max-width:100%;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:24px 24px 26px;box-shadow:0 44px 80px -52px rgba(0,0,0,.4);transition:opacity .5s ease .3s,transform 1s var(--ease) .2s,visibility 0s}
+.cal{--day:44px;position:relative;width:400px;max-width:100%;padding:24px;background:var(--card);border-radius:24px;box-shadow:0 24px 68px rgba(0,0,0,.25);transition:opacity .5s ease .3s,transform 1s var(--ease) .2s,visibility 0s}
 /* Two steps. First the title beside the model, with Next in the corner; Next brings the form in, and the model moves over. */
 .gate[data-step="1"] .cal{opacity:0;visibility:hidden;transform:translateX(64px);transition:opacity .3s ease,transform .5s var(--ease),visibility 0s .5s}
 .gate__go{position:absolute;right:52px;bottom:44px;display:inline-flex;align-items:center;gap:clamp(14px,1vw,20px);height:clamp(66px,8.6vh,104px);padding:0 clamp(30px,2.3vw,44px) 0 clamp(38px,2.9vw,56px);border:0;border-radius:999px;background:#fff;color:var(--ink);font:600 clamp(22px,1.8vw,34px)/1 var(--font);letter-spacing:-.01em;cursor:pointer;box-shadow:0 22px 34px -18px rgba(0,0,0,.7);transition:transform .35s var(--ease),box-shadow .35s var(--ease)}
 .gate__go svg{width:clamp(22px,1.8vw,34px);height:clamp(22px,1.8vw,34px);transition:transform .35s var(--ease)}
-.gate__go--back svg{width:18px;height:18px}
 .gate__go:hover{transform:translateY(-2px);box-shadow:0 28px 40px -18px rgba(0,0,0,.7)}.gate__go:hover svg{transform:translateX(4px)}
 .gate__go:active{transform:none}
 .gate__go:focus-visible{outline:2px solid #fff;outline-offset:3px}
-.gate__go--back{right:28px;width:46px;height:46px;padding:0;justify-content:center;border:1px solid rgba(255,255,255,.4);background:rgba(12,12,12,.4);color:#fff;box-shadow:none}
-.gate__go--back:hover{background:rgba(255,255,255,.12);box-shadow:none}.gate__go--back:hover svg{transform:translateX(-3px)}
-.gate__go[hidden]{display:none}
-.cal__title{margin:0 0 4px;font:var(--dw) 22px/1.2 var(--display);letter-spacing:-.03em}
-.cal__hint{margin:0 0 14px;font-size:14.5px;line-height:1.45;color:var(--mut)}
-.cal__nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px}
-.cal__month{margin:0;font:600 16px/1 var(--font)}
-.cal__btn{width:40px;height:40px;display:grid;place-items:center;border:0;border-radius:50%;background:none;color:var(--mut);cursor:pointer}
-.cal__btn:hover{background:var(--paper);color:var(--ink)}
-.cal__dow,.cal__grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
-.cal__dow span{padding:8px 0;text-align:center;font-size:13.5px;line-height:1;color:var(--mut)}
-.day{position:relative;aspect-ratio:1;min-width:0;border:0;border-radius:50%;background:none;color:var(--ink);font:500 15.5px/1 var(--font);font-variant-numeric:tabular-nums;cursor:pointer;transition:background .15s ease,color .15s ease,transform .3s var(--ease)}
-.day:hover{background:var(--paper)}
-.day.is-out{color:var(--mut)}
-.day.is-today::after{content:"";position:absolute;left:50%;bottom:6px;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:var(--fire-2)}
-.day.is-selected{background:var(--ink);color:#fff;font-weight:700;transform:scale(1.05)}
-.cal__time{display:flex;align-items:center;gap:14px;margin-top:14px;padding-top:16px;border-top:1px solid var(--line)}
-.cal__time label{font-size:15px;font-weight:600;white-space:nowrap}
-.timefield{position:relative;flex:1;min-width:0}
-.timefield svg{position:absolute;left:14px;top:50%;margin-top:-9px;color:var(--mut);pointer-events:none}
-.timefield input{width:100%;height:46px;padding:0 12px 0 42px;border:1px solid #BDBDB8;border-radius:12px;background:var(--card);font-size:16px;font-weight:500;font-variant-numeric:tabular-nums}
-.timefield input::-webkit-calendar-picker-indicator{display:none}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:12px 26px;border:0;border-radius:999px;background:var(--ink);color:#fff;font:500 16.5px/1.2 var(--font);cursor:pointer;box-shadow:0 22px 34px -18px rgba(0,0,0,.6);transition:transform .35s var(--ease),box-shadow .35s var(--ease)}
-.btn:hover{transform:translateY(-2px);box-shadow:0 28px 40px -18px rgba(0,0,0,.6)}
-.btn:active{transform:none}
-.btn[disabled]{opacity:.65;cursor:progress}
-.cal .btn{width:100%;margin-top:18px}
-.cal__error{display:flex;gap:8px;align-items:flex-start;margin:14px 0 0;padding:10px 12px;border-radius:10px;background:#FBEDEC;color:var(--ink);font-size:14.5px;line-height:1.45}
-.cal__error strong{color:var(--alert)}
-.cal.is-wrong{animation:shake .36s ease}
-@keyframes shake{20%{transform:translateX(-7px)}45%{transform:translateX(6px)}70%{transform:translateX(-4px)}100%{transform:none}}
+.cal__title{margin:0 34px 5px 0;font:var(--dw) clamp(19px,5.5vw,22px)/1.25 var(--display);letter-spacing:-.035em}
+.cal__hint{margin:0;color:var(--mut);font-size:14px;line-height:1.45}
+.cal__hint.has-date{color:var(--ink-2);font-weight:500}
+.cal__hint.has-date::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:8px;background:var(--fire);vertical-align:2px}
+.cal__nav{display:flex;align-items:center;gap:6px;margin:18px 0 4px;padding-top:12px;border-top:1px solid var(--soft)}
+.cal__month{margin:0 auto 0 0;font:600 17px/1.2 var(--font);letter-spacing:-.025em}
+.cal__btn{width:38px;height:38px;display:grid;place-items:center;border:1px solid var(--soft);border-radius:50%;background:var(--card);color:var(--ink);cursor:pointer;transition:background .15s}
+.cal__close{position:absolute;top:17px;right:17px;border:0;color:var(--ink-2)}
+.cal__btn:hover{background:var(--paper)}
+.cal__btn:active{background:var(--soft)}
+.cal__dow,.cal__grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));text-align:center}
+.cal__dow span{padding:9px 0 6px;color:var(--mut);font:500 12px/1.25 var(--font)}
+.cal__grid{height:calc(var(--day) * 5);grid-auto-rows:1fr}
+.day{position:relative;isolation:isolate;min-width:0;padding:0;border:0;border-radius:12px;background:none;font:500 15px/1 var(--font);font-variant-numeric:tabular-nums;cursor:pointer}
+.day::before{content:"";position:absolute;z-index:-1;inset:0;margin:auto;height:min(calc(100% - 4px),var(--day) - 4px);max-width:100%;aspect-ratio:1;border-radius:50%;transition:background .15s}
+.day:focus-visible{outline-width:2px;outline-offset:-2px}
+.day.is-out{color:var(--mut);font-weight:400}
+.day.is-today{color:var(--fire-2);font-weight:600}
+.day.is-today::after{content:"";position:absolute;left:50%;bottom:10%;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:currentColor}
+@media (hover:hover){.day:hover::before{background:var(--paper)}}
+.day.is-selected{color:#fff;font-weight:600}
+.day.is-selected::before{background:var(--ink)}
+.cal__time{display:flex;align-items:center;gap:10px;margin-top:14px;padding-top:18px;border-top:1px solid var(--soft)}
+.cal__label{display:flex;align-items:center;gap:7px;margin-right:auto;font:600 15px/1.2 var(--font);white-space:nowrap}
+.timefield,.period{display:flex;align-items:center;height:46px;padding:3px;border-radius:13px}
+.timefield{border:1px solid #BDBDB8;font:600 17px/1 var(--font);font-variant-numeric:tabular-nums}
+.timefield input{width:38px;height:100%;padding:0;border:0;border-radius:9px;background:transparent;text-align:center;caret-color:var(--fire-2)}
+.timefield:focus-within{border-color:var(--ink)}
+.timefield input:focus{background:var(--paper);outline:2px solid var(--ink);outline-offset:0}
+.period{background:var(--paper)}
+.period label{cursor:pointer}
+.period span{display:grid;place-items:center;width:50px;height:40px;border-radius:10px;color:var(--mut);font:600 14px/1 var(--font);transition:background .2s,color .2s}
+.period input:checked + span{color:#fff;background:var(--ink)}
+.period input:focus-visible + span{outline:2px solid var(--ink);outline-offset:2px}
+@media (forced-colors:active){
+  .day.is-selected,.period input:checked + span{border:2px solid Highlight}
+}
+.cal .btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:50px;margin-top:18px;padding:12px;border:0;border-radius:999px;background:var(--ink);color:#fff;font:600 16px/1.2 var(--font);cursor:pointer;transition:background .2s}
+.cal .btn svg{transition:transform .25s var(--ease)}
+.cal .btn:hover{background:#282828}
+.cal .btn:hover svg{transform:translateX(3px)}
+.cal .btn:disabled{opacity:.7;cursor:progress}
+.cal .btn:disabled svg{display:none}
+.cal__error{margin:14px 0 0;color:var(--alert);font-size:14px;line-height:1.4}
 .curtain{position:fixed;inset:0;z-index:50;background:var(--dark);pointer-events:none}
-@media (min-width:901px) and (max-height:710px){       /* a short laptop window: a smaller calendar, so the unlock screen still fits without scrolling */
-  .gate__form{padding:14px 28px}.cal{width:340px;padding:18px 22px 20px}.cal__hint{margin-bottom:8px}
+@media (max-height:710px){
+  .gate__form{padding:14px 28px}
+  .cal{--day:40px;padding-block:18px}
+  .cal__nav{margin-top:12px;padding-top:8px}
+  .cal__time,.cal .btn{margin-top:12px}
+  .cal__time{padding-top:12px}
+  .cal__close{top:12px}
+}
+@media (max-width:420px), (min-width:901px) and (max-width:954px){
+  .cal{padding-inline:16px}
+  .cal__close{right:9px}
+  .cal__time{gap:6px}
+  .cal__label svg{display:none}
+  .period span{width:44px}
+}
+@media (max-width:365px){
+  .cal__label{font-size:14px}
+  .cal__time{gap:4px}
+  .timefield input{width:33px}
+  .period span{width:40px}
+  .cal__dow span{font-size:11px}
+}
+@media (max-width:319px){
+  .cal__time{flex-wrap:wrap}
+  .cal__label{width:100%}
 }
 @media (max-width:900px){
   .gate{grid-template-columns:minmax(0,1fr)}
@@ -117,7 +152,11 @@ button,input{font:inherit;color:inherit;letter-spacing:inherit}
   .kv{grid-template-columns:minmax(0,1fr)}.kv div{padding:7px 0}
   .gate__form{flex-direction:column;gap:16px;padding:8px 18px 44px}
   .gate[data-step="1"] .cal{display:none}
-  .gate__go{position:static;justify-content:center;width:100%}.gate__go--back{width:46px}
+  .gate__go{position:static;justify-content:center;width:100%}
+  .gate[data-step="2"] .gate__side{display:none}
+  .gate[data-step="2"] .gate__form{padding:16px 12px;min-height:100svh}
+  .gate[data-step="2"] .gate-loop{height:100%}
+  .gate[data-step="2"] .gate-loop video{top:50%;height:100%;transform:translate(-50%,-50%);left:50%;opacity:.45}
   .gate__head{padding:18px 0 0}
   .gate > .place{display:none}
   .gate[data-step="1"] #gate-next{right:auto;width:100%;margin-inline:0}
@@ -1195,28 +1234,36 @@ button.io-tile:hover .io-th img{transform:scale(1.045)}
     </div>
   </div>
   <div class="gate__form">
-    <form class="cal" id="cal" novalidate inert>
-      <h2 class="cal__title">Interview date and time</h2>
-      <p class="cal__hint" id="cal-hint">Use the date and time on the interview invitation.</p>
+    <form class="cal" id="cal" aria-labelledby="cal-title" novalidate inert>
+      <h2 class="cal__title" id="cal-title">Interview date and time</h2>
+      <button type="button" class="cal__btn cal__close" id="gate-back" aria-label="Back to introduction" title="Back (Esc)" hidden><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="m4 4 10 10M4 14 14 4"/></svg></button>
+      <p class="cal__hint" id="cal-hint" role="status">Use the details from your invitation.</p>
       <div class="cal__nav">
-        <button type="button" class="cal__btn" id="cal-prev" aria-label="Previous month"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4 6 9l5 5"/></svg></button>
         <p class="cal__month" id="cal-month" aria-live="polite"></p>
+        <button type="button" class="cal__btn" id="cal-prev" aria-label="Previous month"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4 6 9l5 5"/></svg></button>
         <button type="button" class="cal__btn" id="cal-next" aria-label="Next month"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 4 5 5-5 5"/></svg></button>
       </div>
-      <div class="cal__dow" aria-hidden="true"><span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span></div>
+      <div class="cal__dow" aria-hidden="true"><span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span></div>
       <div class="cal__grid" id="cal-grid" role="group" aria-label="Interview date" aria-describedby="cal-hint"></div>
-      <div class="cal__time">
-        <label for="cal-time">Enter time</label>
+      <div class="cal__time" role="group" aria-labelledby="cal-label">
+        <span class="cal__label" id="cal-label">
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="9" r="7"/><path d="M9 5v4l2.5 2"/></svg>
+          Start time
+        </span>
         <div class="timefield">
-          <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="9" r="7"/><path d="M9 5v4l2.500 2"/></svg>
-          <input type="time" id="cal-time" value="12:00" step="60" required>
+          <input id="cal-hour" aria-label="Hour, 1 to 12" inputmode="numeric" autocomplete="off" maxlength="2" placeholder="hh" value="12" required>
+          <span aria-hidden="true">:</span>
+          <input id="cal-minute" aria-label="Minutes, 0 to 59" inputmode="numeric" autocomplete="off" maxlength="2" placeholder="mm" value="00" required>
+        </div>
+        <div class="period">
+          <label><input class="sr-only" type="radio" name="period" value="AM" checked><span>AM</span></label>
+          <label><input class="sr-only" type="radio" name="period" value="PM"><span>PM</span></label>
         </div>
       </div>
-      <button type="submit" class="btn" id="cal-go">View presentation</button>
       <p class="cal__error" id="cal-error" role="alert" hidden></p>
+      <button type="submit" class="btn" id="cal-go"><span>View presentation</span><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h12M10.5 4.5 15 9l-4.5 4.5"/></svg></button>
     </form>
     <button type="button" class="gate__go" id="gate-next" title="Next (Right arrow or Enter)">Next<svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h12M10.5 4.5 15 9l-4.5 4.5"/></svg></button>
-    <button type="button" class="gate__go gate__go--back" id="gate-back" aria-label="Back" title="Back (Esc)" hidden><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 9H3M7.5 4.5 3 9l4.5 4.5"/></svg></button>
   </div>
 </main>
 
@@ -1277,9 +1324,11 @@ const grid = $('#cal-grid');
 function drawCal(moveFocus) {
   const y = cal.view.getFullYear(), m = cal.view.getMonth();
   $('#cal-month').textContent = `${MONTHS[m]} ${y}`;
-  const start = new Date(y, m, 1 - new Date(y, m, 1).getDay());
+  const offset = new Date(y, m, 1).getDay();
+  const start = new Date(y, m, 1 - offset);
+  const cells = Math.ceil((offset + new Date(y, m + 1, 0).getDate()) / 7) * 7;
   grid.textContent = '';
-  for (let i = 0; i < 42; i++) {
+  for (let i = 0; i < cells; i++) {
     const d = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i);
     const key = iso(d), b = document.createElement('button');
     b.type = 'button'; b.className = 'day'; b.textContent = d.getDate(); b.dataset.date = key;
@@ -1289,7 +1338,7 @@ function drawCal(moveFocus) {
     if (on) b.classList.add('is-selected');
     b.setAttribute('aria-pressed', on ? 'true' : 'false');
     b.setAttribute('aria-label', d.toLocaleDateString('en-CA', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }) + (key === iso(today) ? ', today' : ''));
-    b.tabIndex = key === cal.focus ? 0 : -1;
+    b.tabIndex = key === cal.focus && d.getMonth() === m ? 0 : -1;
     grid.append(b);
   }
   if (!$('.day[tabindex="0"]', grid)) $('.day:not(.is-out)', grid).tabIndex = 0;
@@ -1301,6 +1350,9 @@ grid.addEventListener('click', e => {
   const b = e.target.closest('.day'); if (!b) return;
   cal.selected = cal.focus = b.dataset.date;
   const d = parseKey(b.dataset.date); cal.view = new Date(d.getFullYear(), d.getMonth(), 1);
+  const hint = $('#cal-hint');
+  hint.classList.add('has-date');
+  hint.textContent = d.toLocaleDateString('en-CA', { weekday: 'long', month: 'short', day: 'numeric', year: 'numeric' });
   drawCal(true); gateError('');
 });
 grid.addEventListener('keydown', e => {
@@ -1308,8 +1360,11 @@ grid.addEventListener('keydown', e => {
   const d = parseKey(b.dataset.date);
   const move = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }[e.key];
   if (move) d.setDate(d.getDate() + move);
-  else if (e.key === 'PageUp') d.setMonth(d.getMonth() - 1);
-  else if (e.key === 'PageDown') d.setMonth(d.getMonth() + 1);
+  else if (e.key === 'PageUp' || e.key === 'PageDown') {
+    const day = d.getDate();
+    d.setMonth(d.getMonth() + (e.key === 'PageUp' ? -1 : 1), 1);
+    d.setDate(Math.min(day, new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate()));
+  }
   else if (e.key === 'Home') d.setDate(d.getDate() - d.getDay());
   else if (e.key === 'End') d.setDate(d.getDate() + 6 - d.getDay());
   else return;
@@ -1319,11 +1374,43 @@ $('#cal-prev').addEventListener('click', () => { cal.view.setMonth(cal.view.getM
 $('#cal-next').addEventListener('click', () => { cal.view.setMonth(cal.view.getMonth() + 1); drawCal(); });
 drawCal();
 
+// Explicit 12-hour controls keep the same AM/PM choice across browser locales.
+const hour = $('#cal-hour'), minute = $('#cal-minute');
+function setupDigits(field, min, max) {
+  field.addEventListener('focus', () => field.select());
+  // WebKit otherwise places the caret inside the existing two digits after click.
+  field.addEventListener('mousedown', e => {
+    if (e.button !== 0) return;
+    e.preventDefault(); field.focus(); field.select();
+  });
+  field.addEventListener('input', () => {
+    gateError('');
+    if (/\D/.test(field.value)) field.value = field.value.replace(/\D/g, '');
+    if (field === hour && field.value.length === 2 && +field.value >= 1 && +field.value <= 12) minute.focus();
+  });
+  field.addEventListener('blur', () => {
+    if (field.value) field.value = pad(field.value);
+  });
+  field.addEventListener('keydown', e => {
+    if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+      e.preventDefault();
+      const next = Number(field.value) + (e.key === 'ArrowUp' ? 1 : -1);
+      field.value = pad(next > max ? min : next < min ? max : next);
+      field.select();
+      gateError('');
+    } else if (e.key === ':') {
+      e.preventDefault(); minute.focus(); minute.select();
+    }
+  });
+}
+setupDigits(hour, 1, 12);
+setupDigits(minute, 0, 59);
+$('.period').addEventListener('change', () => gateError(''));
+
 function gateError(msg) {
   const el = $('#cal-error');
-  if (!msg) { el.hidden = true; el.textContent = ''; return; }
-  el.textContent = ''; const s = document.createElement('strong'); s.textContent = 'Error:'; el.append(s, ' ' + msg); el.hidden = false;
-  const c = $('#cal'); c.classList.remove('is-wrong'); void c.offsetWidth; c.classList.add('is-wrong');
+  el.textContent = msg;
+  el.hidden = !msg;
 }
 
 const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
@@ -1354,13 +1441,25 @@ async function unlock(pass, quiet) {
 }
 $('#cal').addEventListener('submit', async e => {
   e.preventDefault();
-  const time = $('#cal-time').value;
-  if (!cal.selected) return gateError('Select the interview date.');
-  if (!time) return gateError('Enter the interview time.');
-  const go = $('#cal-go'); go.disabled = true; go.textContent = 'Checking…';
-  const ok = await unlock(`${cal.selected}T${time.slice(0, 5)}`);
-  go.disabled = false; go.textContent = 'View presentation';
-  if (!ok && !$('#gate').hidden && $('#cal-error').hidden) gateError('That date and time do not match the interview. Check the invitation and try again.');
+  const go = $('#cal-go');
+  if (go.disabled) return;
+  gateError('');
+  if (!cal.selected) {
+    $('.day[tabindex="0"]', grid).focus();
+    return gateError('Select your interview date.');
+  }
+  if (!hour.value || +hour.value < 1 || +hour.value > 12) {
+    hour.focus(); return gateError('Enter an hour from 1 to 12.');
+  }
+  if (!minute.value || +minute.value > 59) {
+    minute.focus(); return gateError('Enter minutes from 00 to 59.');
+  }
+  const h = Number(hour.value) % 12 + (e.currentTarget.elements.period.value === 'PM' ? 12 : 0);
+  const pass = `${cal.selected}T${pad(h)}:${pad(minute.value)}`;
+  go.disabled = true; $('span', go).textContent = 'Checking…';
+  const ok = await unlock(pass);
+  go.disabled = false; $('span', go).textContent = 'View presentation';
+  if (!ok && !$('#gate').hidden && $('#cal-error').hidden) gateError('No match. Check the date, start time and AM or PM on your invitation.');
 });
 /* The unlock screen's two steps: 1, the title beside the model; 2, the form (Next, or the Right arrow, Enter, Space or
    Page Down; back with the round button or Esc). */
@@ -1369,7 +1468,10 @@ function gateStep(n, focus) {
   gate.dataset.step = n; $('#cal').inert = n === 1; gateNext.hidden = n !== 1; gateBack.hidden = n !== 2;
   if (!focus) return;
   const narrow = matchMedia('(max-width:900px)').matches, how = reduced() ? 'auto' : 'smooth';
-  if (n === 2) { ($('.day[tabindex="0"]', grid) || $('#cal-time')).focus({ preventScroll: true }); if (narrow) $('#cal').scrollIntoView({ block: 'start', behavior: how }); }
+  if (n === 2) {
+    if (narrow) window.scrollTo(0, 0);
+    $('.day[tabindex="0"]', grid).focus({ preventScroll: true });
+  }
   else { gateNext.focus({ preventScroll: true }); if (narrow) window.scrollTo({ top: 0, behavior: how }); }
 }
 gateNext.addEventListener('click', () => gateStep(2, true));
