@@ -30,7 +30,8 @@ python -m http.server 8765 -d public   # 或任何静态服务器；必须用 ht
 
 打开 `http://localhost:8765/`：
 1. 点 **Next**。
-2. 日历选 **2026 年 12 月 16 日**，时间填 **11:00**，确定。（页面用这个值解密。）
+2. 日历选 **2026 年 12 月 16 日**，时间填 **11 : 00**，选 **AM**，点 **View presentation**。（页面用这个值解密。）
+   用 Playwright 自动解锁：`#gate-next` → `.day[data-date="2026-12-16"]` → `#cal-hour` 填 `11`、`#cal-minute` 填 `00`（AM 默认已选）→ `#cal-go`。
 3. 跳页：浏览器控制台 `window.__deck.show(13)`（从 0 数，13 就是第 14 页）。也可以用底栏 “All slides”。
 
 `src/portal/`、`src/feed/`、`src/aoda/` 不在仓库里，这是正常的：构建会保留 `public/` 里已有的 `.bin`。
